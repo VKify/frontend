@@ -58,7 +58,7 @@ export default function Privacy() {
         {/* Sections */}
         <div className="space-y-4 sm:space-y-5">
           {sections.map((section, index) => {
-            const Icon = sectionIcons[index]
+            const Icon = sectionIcons[index] || Shield
             return (
               <motion.div
                 key={index}

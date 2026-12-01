@@ -1,3 +1,4 @@
+import privacyPolicy from '../privacy-policy.js'
 // English dictionary. Mirror of ru.js structure.
 export const en = {
   langName: 'English',
@@ -868,37 +869,7 @@ export const en = {
   },
 
   legal: {
-    privacy: {
-      seoTitle: 'Privacy policy',
-      seoDescription: "Learn how VKify protects your privacy. We don't collect any data.",
-      titleTop: 'Privacy',
-      titleAccent: 'policy',
-      lastUpdated: 'Last updated: January 28, 2026',
-      keyLabel: 'In short:',
-      keyText: "VKify doesn't collect, store or share any of your data. Your privacy is our priority.",
-      sections: [
-        {
-          title: 'What data we collect',
-          content: 'VKify does not collect or share any personal data. We follow a “zero data collection” principle. All extension settings are stored exclusively on your device, in your browser.',
-        },
-        {
-          title: 'How we use data',
-          content: 'Since we do not collect data, there is nothing for us to use. The extension works fully offline. All your preferences, theme settings and other configurations stay on your device.',
-        },
-        {
-          title: 'Data storage',
-          content: 'All data is stored locally in your browser storage (chrome.storage.local). This means your settings are accessible only to you and never leave your device. When you uninstall the extension, all data is removed with it.',
-        },
-        {
-          title: 'Third-party services',
-          content: 'VKify does not use third-party analytics, ad networks or trackers. We do not integrate with any external platforms that could collect information about you.',
-        },
-        {
-          title: 'Contacts for questions',
-          content: 'If you have any questions about privacy or how the extension works, you can reach us via Telegram (@vkify) or our VK community. We are always happy to help.',
-        },
-      ],
-    },
+    privacy: privacyPolicy.en,
     terms: {
       seoTitle: 'Terms of use',
       seoDescription: 'Terms of use of the VKify browser extension.',
