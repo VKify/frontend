@@ -42,7 +42,7 @@ async function generate(){
   const browsers=`<div class="browsers">${chrome}${firefox}${edge}</div>`
   const credits = `Android is a trademark of Google LLC. ${androidAttribution}`
   const statuses=Object.fromEntries(products.map(p=>[p.id,ru.ecosystem.status[p.status]]))
-  const productTitle=(id)=>ru.ecosystem.platforms[id].name
+  const productTitle=(id)=>id==='android'?'Android™':ru.ecosystem.platforms[id].name
   const head=(text, sub, options={})=>`<div class="copy ${options.className||''}">${options.eyebrow?`<div class="eyebrow">${esc(options.eyebrow)}</div>`:''}<h1 style="--title-size:${options.size||82}px">${text}</h1>${sub?`<p class="subtitle">${sub}</p>`:''}${options.extra||''}</div>`
   const svg=(draw, box='0 0 540 440')=>`<svg class="editorial-art" viewBox="${box}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${draw}</svg>`
   const productPages = {
@@ -53,12 +53,12 @@ async function generate(){
       `<div class="art browser-art"><div class="large-vk">${logo()}</div><div class="popup-frame">${await image('docs/view/overview.png','popup-shot','Снимок реального расширения VKify')}</div><div class="art-note">VKify · интерфейс расширения</div></div>`}),
     lampa: async () => ({kind:'lampa',category:'ПЛАГИН',color:'#ffc36c',mode:'ink',link:'vkify.ru/lampa',content:head('VK Видео<br><i>в Lampa.</i>','Фильмы, сериалы и телеканалы.',{size:87,extra:`<div class="logo-pair">${logo()}<span>×</span>${lampa}</div>`})+
       `<div class="art lampa-art"><div class="film-frame">${await image('products/lampa/example-2.webp','lampa-shot','Реальный интерфейс Lampa')}</div><div class="film-foot">Поиск и каталог VK Видео <span>Lampa</span></div></div>`}),
-    android: async () => ({kind:'android',category:'ПЛАТФОРМЫ',color:'#84baff',mode:'ink',link:'vkify.ru/android',credit:credits,content:head('VKify для<br><i>Android.</i>','Отдельный клиент ВКонтакте.',{eyebrow:statuses.android,size:83})+
-      `<div class="art platform-hero android-hero"><div class="device-field"></div>${await device('android')}</div>`}),
-    'android-tv': async () => ({kind:'android-tv',category:'ПЛАТФОРМЫ',color:'#a9c8ff',mode:'ink',link:'vkify.ru/android-tv',credit:credits,content:head('VKify для<br><i>Android TV.</i>','VK Видео на большом экране.',{eyebrow:statuses['android-tv'],size:78})+
-      `<div class="art platform-hero tv-hero"><div class="device-field"></div>${await device('android-tv')}</div>`}),
+    android: async () => ({kind:'android',category:'ПЛАТФОРМЫ',color:'#84baff',mode:'ink',link:'vkify.ru/android',credit:credits,content:head('VKify для<br><i>Android<sup class="trademark">™</sup>.</i>','Отдельный клиент ВКонтакте.',{eyebrow:statuses.android,size:83})+
+      `<div class="art platform-hero android-hero">${await device('android')}</div>`}),
+    'android-tv': async () => ({kind:'android-tv',category:'ПЛАТФОРМЫ',color:'#a9c8ff',mode:'ink',link:'vkify.ru/android-tv',credit:credits,content:head('VKify для<br><i>Android<sup class="trademark">™</sup> TV.</i>','VK Видео на большом экране.',{eyebrow:statuses['android-tv'],size:78})+
+      `<div class="art platform-hero tv-hero">${await device('android-tv')}</div>`}),
     desktop: async () => ({kind:'desktop',category:'ПЛАТФОРМЫ',color:'#80bbff',mode:'ink',link:'vkify.ru/desktop',content:head('VKify для<br><i>компьютеров.</i>','Windows · macOS · Linux',{eyebrow:statuses.desktop,size:66})+
-      `<div class="art platform-hero desktop-hero"><div class="device-field"></div>${await device('desktop')}</div>`}),
+      `<div class="art platform-hero desktop-hero">${await device('desktop')}</div>`}),
     fallback: async () => ({kind:'fallback',category:'VKIFY',color:'#0876f4',mode:'paper',link:'vkify.ru',content:head('Ваш VK.<br><i>Ваш стиль.</i>','Оформление и возможности ВКонтакте.',{size:92})+
       `<div class="art fallback-art"><div class="brand-cover">${logo()}</div><div class="color-spine"><span></span><span></span><span></span><span></span></div></div>`}),
   }
@@ -90,11 +90,13 @@ async function generate(){
     .footer{position:absolute;left:64px;right:64px;bottom:40px;display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:650;color:var(--muted)}
     .footer:before{content:"";position:absolute;top:-18px;left:0;right:0;border-top:1px solid var(--rule)}
     .footer strong{font-weight:750;color:var(--fg)}
-    .credit{position:absolute;bottom:11px;left:64px;right:64px;font-size:12px;font-weight:500;line-height:1.2;color:var(--muted)}
+    .poster.has-credit .footer{bottom:72px}
+    .poster.has-credit .art{bottom:120px}
+    .credit{position:absolute;bottom:14px;left:64px;right:64px;font-size:16px;font-weight:500;line-height:1.28;color:var(--muted)}
     .copy{position:absolute;left:64px;top:144px;width:536px;z-index:2;display:flex;flex-direction:column;align-items:flex-start}
     .eyebrow{font-size:20px;letter-spacing:.005em;font-weight:750;color:var(--accent);margin-bottom:20px}
     h1{font-size:var(--title-size);letter-spacing:-.028em;line-height:1.07;font-weight:700;margin:0;max-width:100%;overflow-wrap:normal}
-    h1 i{font-style:normal;color:var(--accent)} h1 em{font-family:Georgia,serif;font-weight:700;font-style:italic;letter-spacing:-.035em}
+    h1 i{font-style:normal;color:var(--accent)} h1 .trademark{font-size:.46em;line-height:0;vertical-align:super;letter-spacing:0;margin-inline-start:.04em} h1 em{font-family:Georgia,serif;font-weight:700;font-style:italic;letter-spacing:-.035em}
     p.subtitle{font-size:25px;line-height:1.3;font-weight:520;letter-spacing:-.012em;margin:26px 0 0;color:var(--muted);max-width:480px}
     .art{position:absolute;left:630px;top:120px;right:64px;bottom:104px;display:grid;place-items:center}
     .browsers{display:flex;align-items:center;gap:14px}.browsers img{width:40px;height:40px;object-fit:contain}
@@ -120,7 +122,7 @@ async function generate(){
     .map-label.future{margin-top:10px}
     .future-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
     .map-future{background:#1d354f;border:1px solid #34516c;border-radius:14px;min-width:0;height:146px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#e3efff;text-align:center}
-    .map-future>span{font-size:11.5px;line-height:1.15;font-weight:650;color:#b8d2ea}
+    .map-future>span{font-size:13px;line-height:1.15;font-weight:650;color:#b8d2ea}
     .map-future .device{height:65px;max-width:120px;width:90%;margin-bottom:7px;color:#7eb3e9}
     .map-future .device.android{width:auto;height:64px;aspect-ratio:9/17}
     .map-future .device-screen{border-width:1.5px;border-radius:5px;background:#152b44}
@@ -139,12 +141,9 @@ async function generate(){
     .os-marks{width:87%;display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:8%;align-items:center;justify-items:center}
     .os-marks img{display:block;height:auto;object-fit:contain;max-width:100%}.os-marks .windows{width:85%}.os-marks .linux{width:84%}.os-marks .macos{width:100%;filter:invert(1)}
     .map-future .os-marks .macos{filter:invert(1)}
-    .platform-hero{left:630px;top:108px;bottom:104px;overflow:hidden;border-radius:26px;background:#173355}
-    .platform-hero .device-field{position:absolute;inset:23px 34px 0;background:#204570;border-radius:190px 190px 0 0}
+    .platform-hero{left:630px;top:108px;bottom:104px;overflow:hidden;border-radius:26px;background:#101f35}
     .platform-hero .device{z-index:1}
     .android-hero .device{height:83%;margin-bottom:0}
-    .tv-hero{background:#1b3555}.tv-hero .device-field{inset:55px 28px 0;border-radius:180px 180px 0 0;background:#294b73}
-    .desktop-hero .device-field{inset:42px 28px 0;background:#28527d}
     .desktop-hero .device{width:89%}
     .fallback-art{overflow:hidden;grid-template-columns:1fr 70px;background:#0876f4;border-radius:30px}
     .brand-cover{display:grid;place-items:center;width:100%;height:100%;color:#fff}.brand-cover svg{width:69%}
@@ -194,7 +193,7 @@ async function generate(){
   function wrap(data){
     const paper=data.mode==='paper'
     const bg=data.bg||(paper?'#f5f8fc':'#101e31'),fg=data.fg||(paper?'#10213b':'#f5f9ff'),muted=data.muted||(paper?'#426280':'#b9cbdd'),rule=data.rule||(paper?'#cfdce9':'#34465b')
-    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>${artCss}</style></head><body><main class="poster ${data.kind}" style="--bg:${bg};--fg:${fg};--accent:${data.color};--muted:${muted};--rule:${rule}">${brand}<div class="category">${esc(data.category)}</div>${data.content}<div class="footer"><strong>${esc(data.link)}</strong><span>${esc(data.footer||'')}</span></div>${data.credit?`<small class="credit">${esc(data.credit)}</small>`:''}</main></body></html>`
+    return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>${artCss}</style></head><body><main class="poster ${data.kind}${data.credit?' has-credit':''}" style="--bg:${bg};--fg:${fg};--accent:${data.color};--muted:${muted};--rule:${rule}">${brand}<div class="category">${esc(data.category)}</div>${data.content}<div class="footer"><strong>${esc(data.link)}</strong><span>${esc(data.footer||'')}</span></div>${data.credit?`<div class="credit">${esc(data.credit)}</div>`:''}</main></body></html>`
   }
   const selection=(env,ids)=>{
     if(!env)return []
@@ -260,7 +259,7 @@ async function generate(){
       const layout=await page.evaluate(()=>{
         const rect=s=>document.querySelector(s).getBoundingClientRect(),c=rect('.copy'),f=rect('.footer'),a=rect('.art'),h=rect('h1'),b=rect('.brand'),cat=rect('.category'),sub=rect('.subtitle'),credit=document.querySelector('.credit')
         const over=[...document.querySelectorAll('h1,.subtitle,.eyebrow,.footer,.map-future strong,.map-future>span')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>[e.textContent,e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight]); const titleRange=document.createRange();titleRange.selectNodeContents(document.querySelector('h1'));const titleBounds=titleRange.getBoundingClientRect();const textFits=over.length===0&&titleBounds.bottom<=sub.top&&titleBounds.right<=a.left
-        return {ok:c.left>=60&&c.right<=a.left+1&&c.bottom<=f.top-17&&h.width>0&&sub.width>0&&b.right<cat.left&&a.right<=1137&&a.bottom<=f.top-17&&textFits&&(!credit||credit.getBoundingClientRect().bottom<=630),copy:[c.x,c.y,c.width,c.height],art:[a.x,a.y,a.width,a.height],footer:f.top,textFits,over,credit:credit?.getBoundingClientRect().bottom}
+        return {ok:c.left>=60&&c.right<=a.left+1&&c.bottom<=f.top-17&&h.width>0&&sub.width>0&&b.right<cat.left&&a.right<=1137&&a.bottom<=f.top-17&&textFits&&(!credit||(credit.getBoundingClientRect().bottom<=630&&credit.getBoundingClientRect().top>=f.bottom+6&&parseFloat(getComputedStyle(credit).fontSize)>=16&&credit.scrollWidth<=credit.clientWidth+1)),copy:[c.x,c.y,c.width,c.height],art:[a.x,a.y,a.width,a.height],footer:f.top,textFits,over,credit:credit?.getBoundingClientRect().bottom}
       })
       if(errors.length||!layout.ok)throw Error(job.rel+' layout or render failed '+JSON.stringify({layout,errors}))
       const webp=job.rel.endsWith('.webp')
