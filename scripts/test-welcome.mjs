@@ -23,6 +23,9 @@ const browser = await puppeteer.launch({
 })
 const origin = 'http://127.0.0.1:49197'
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' }
+const logoSource = await fs.readFile(new URL('../src/components/common/Logo.jsx', import.meta.url), 'utf8')
+const logoPaths = [...logoSource.matchAll(/<path\s+d="([^"]+)"/g)].map(match => match[1])
+assert.equal(logoPaths.length, 2)
 const featured = ['mocha', 'nord', 'dracula', 'tokyo-night', 'gruvbox', 'github-dark'].map(id => {
   const theme = themes.find(item => item.id === id)
   assert.ok(theme, 'Missing catalogue theme: ' + id)
@@ -132,7 +135,7 @@ async function clickFeedbackAction(page, section, key) {
   assert.ok(button, 'Missing feedback action')
   await clickElement(page, button, key)
 }
-async function shot(page, name, section) {
+async function shot(page, name, section, fullPage = false) {
   if (!screenshotDir) return
   if (section) {
     await page.$eval(section, e => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
@@ -141,7 +144,7 @@ async function shot(page, name, section) {
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
     await sleep(350)
   }
-  await page.screenshot({ path: path.join(screenshotDir, name + '.png') })
+  await page.screenshot({ path: path.join(screenshotDir, name + '.png'), fullPage })
 }
 
 try {
@@ -153,9 +156,34 @@ try {
       check('all six catalogue themes', await page.$$eval(buttons, elements => Array.from(elements).map(e => e.innerText.trim())), featured.map(t => t.name))
       const names = await page.$$eval('main button[role="switch"]', elements => Array.from(elements).map(e => e.getAttribute('aria-label')))
       check('eight named switches, compact mode removed', names.length === 8 && names.every(Boolean) && !names.includes('Компактный режим'))
-      await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
-      check('official local icon loaded', await page.$eval('.welcome-hero img', img => ({ src: img.getAttribute('src'), width: img.naturalWidth, height: img.naturalHeight })), { src: '/products/browser/icon300.png', width: 300, height: 300 })
-      await shot(page, 'welcome-new-hero-desktop', null)
+      await page.waitForSelector('[data-welcome-mark] svg')
+      check('actual official vector geometry', await page.$eval('[data-welcome-mark] svg', svg => ({
+        viewBox: svg.getAttribute('viewBox'), paths: [...svg.querySelectorAll('path')].map(path => path.getAttribute('d')),
+        gradients: svg.querySelectorAll('linearGradient,radialGradient,filter,mask').length,
+      })), { viewBox: '0 0 231 148', paths: logoPaths, gradients: 0 })
+      check('logo has no decorative backing layers, extra images, shadow or filter', await page.$eval('[data-welcome-mark]', mark => {
+        const svg = mark.querySelector('svg')
+        return [mark, svg, mark.closest('.welcome-hero')].every(e => {
+          const s = getComputedStyle(e)
+          return s.boxShadow === 'none' && s.filter === 'none' && s.backgroundImage === 'none'
+        }) && mark.children.length === 1 && getComputedStyle(mark).backgroundColor === 'rgba(0, 0, 0, 0)'
+          && getComputedStyle(svg).backgroundColor === 'rgba(0, 0, 0, 0)' && mark.closest('.welcome-hero').querySelectorAll('img').length === 0
+      }))
+      await shot(page, 'welcome-flat-desktop', null)
+      await shot(page, 'welcome-flat-desktop-full', null, true)
+      await shot(page, 'welcome-flat-desktop-settings', downloadsSection)
+      check('desktop media labels share baseline despite variable descriptions', await page.$$eval(downloadsSection + ' [role="group"] > div p:first-child', labels => {
+        const tops = labels.map(e => e.getBoundingClientRect().top)
+        return labels.length === 5 && Math.max(...tops) - Math.min(...tops) < 1
+      }))
+      check('Welcome and footer use one continuous surface', await page.evaluate(() => {
+        const canvas = document.querySelector('.welcome-canvas')
+        const footer = canvas?.querySelector('footer')
+        const main = canvas?.querySelector('main > div')
+        return !!footer && !!main && getComputedStyle(footer).backgroundImage === 'none'
+          && getComputedStyle(main).backgroundImage === 'none' && getComputedStyle(footer).borderTopWidth === '0px'
+      }))
+
       for (let i = 0; i < featured.length; i++) {
         const before = (await requestList(page)).length
         await clickTheme(page, i, i === 0 ? 'Space' : undefined)
@@ -255,8 +283,10 @@ try {
     const { page, context, errors } = await newPage({ width: 390, height: 844, lang: 'ru', theme: 'dark', reduced: true })
     try {
       await waitConnection(page, 'ready')
-      await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
-      await shot(page, 'welcome-new-hero-mobile', null)
+      await page.waitForSelector('[data-welcome-mark] svg')
+      await shot(page, 'welcome-flat-mobile', null)
+      await shot(page, 'welcome-flat-mobile-full', null, true)
+      await shot(page, 'welcome-flat-mobile-settings', downloadsSection)
       await clickTheme(page, 1)
       await waitState(page, themeSection, 'saving')
       const expired = await lastRequest(page)
@@ -336,11 +366,28 @@ try {
       const { page, context, errors } = await newPage({ width, height: 900, lang, theme, reduced: true })
       try {
         await waitConnection(page, 'ready')
-        await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
-        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-new-hero-tablet-light', null)
+        await page.waitForSelector('[data-welcome-mark] svg')
+        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-flat-tablet-light', null)
+        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-flat-tablet-light-full', null, true)
         const screen = await page.evaluate(selector => {
           const picks = [...document.querySelectorAll(selector)]
           const switches = [...document.querySelectorAll('main button[role="switch"]')]
+          // Compare track with its composited row surface and with its knob.
+          const rgb = color => color.match(/[\d.]+/g).map(Number)
+          const luminance = color => color.slice(0, 3).map(v => {
+            v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+          }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0)
+          const contrast = (a, b) => (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05)
+          const surface = (element) => {
+            if (!element) return [255, 255, 255]
+            const color = rgb(getComputedStyle(element).backgroundColor)
+            const alpha = color[3] ?? 1
+            if (alpha >= 1) return color.slice(0, 3)
+            return surface(element.parentElement).map((v, i) => v * (1 - alpha) + color[i] * alpha)
+          }
+          const mark = document.querySelector('[data-welcome-mark]')
+          const svg = mark.querySelector('svg')
+          const rect = svg.getBoundingClientRect()
           return {
             width: document.documentElement.scrollWidth,
             viewport: innerWidth,
@@ -348,13 +395,26 @@ try {
             theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
             themes: picks.length,
             controls: switches.length,
-            logo: document.querySelector('.welcome-hero img')?.naturalWidth,
+            logo: svg.getAttribute('viewBox') === '0 0 231 148' && svg.querySelectorAll('path').length === 2 && rect.width >= 100 && Math.abs(rect.width / rect.height - 231 / 148) < 0.05,
+            flat: [mark, svg, mark.closest('.welcome-hero')].every(e => {
+              const s = getComputedStyle(e)
+              return s.boxShadow === 'none' && s.filter === 'none' && s.backgroundImage === 'none' && s.perspective === 'none'
+            }) && mark.children.length === 1 && getComputedStyle(mark).backgroundColor === 'rgba(0, 0, 0, 0)',
+            switchContrast: switches.every(e => {
+              const track = e.firstElementChild
+              const trackColor = rgb(getComputedStyle(track).backgroundColor)
+              const knob = rgb(getComputedStyle(track.firstElementChild).backgroundColor)
+              return contrast(trackColor, surface(e)) >= 3 && contrast(trackColor, knob) >= 3
+            }),
+            steps: document.querySelectorAll('main section ol > li').length,
+            reducedTransitions: matchMedia('(prefers-reduced-motion: reduce)').matches && switches.every(e => [e.firstElementChild, e.firstElementChild.firstElementChild].every(part => getComputedStyle(part).transitionDuration.split(',').every(duration => parseFloat(duration) <= (duration.trim().endsWith('ms') ? 0.01 : 0.00001)))),
+            links: [...document.querySelectorAll('main section a')].every(e => e.getBoundingClientRect().height >= 44),
             sizes: switches.every(e => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 }),
             labels: switches.every(e => !!e.getAttribute('aria-label')),
             statuses: document.querySelectorAll('main [data-save-state][role="status"][aria-live="polite"]').length,
           }
         }, buttons)
-        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, logo: screen.logo, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 8, logo: 300, targets44: true, labels: true, statuses: 3, errors: [] })
+        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, logo: screen.logo, flat: screen.flat, switchContrast: screen.switchContrast, steps: screen.steps, reducedTransitions: screen.reducedTransitions, linkTargets44: screen.links, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 8, logo: true, flat: true, switchContrast: true, steps: 3, reducedTransitions: true, linkTargets44: true, targets44: true, labels: true, statuses: 3, errors: [] })
       } finally { await context.close() }
     })))
   }

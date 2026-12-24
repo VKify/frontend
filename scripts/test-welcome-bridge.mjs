@@ -20,6 +20,14 @@ import { themes } from '../src/data/themes.js'
 const buildDir = path.resolve(process.argv[2] || 'dist')
 const extension = path.resolve(process.argv[3] || '../vkify-extension')
 await fs.access(path.join(buildDir, 'index.html'))
+const websiteLogo = await fs.readFile(new URL('../src/components/common/Logo.jsx', import.meta.url), 'utf8')
+const extensionIcons = await fs.readFile(path.join(extension, 'src/popup/components/icons/Icons.tsx'), 'utf8')
+const extensionLogo = extensionIcons.slice(extensionIcons.indexOf('export const VKifyLogo ='), extensionIcons.indexOf('// Brand icons for external links'))
+const paths = source => [...source.matchAll(/<path\s+d="([^"]+)"/g)].map(match => match[1])
+assert.equal(paths(websiteLogo).length, 2)
+assert.deepEqual(paths(websiteLogo), paths(extensionLogo), 'Website vectors differ from extension VKifyLogo')
+console.log('PASS official website and extension VKifyLogo path geometry identical')
+
 const manifest = JSON.parse(await fs.readFile(path.join(extension, 'manifest/base.json'), 'utf8'))
 const pkg = JSON.parse(await fs.readFile(path.join(extension, 'package.json'), 'utf8'))
 

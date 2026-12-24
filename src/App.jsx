@@ -48,9 +48,10 @@ function App() {
     const isPrerender = window.__PRERENDER_INJECTED?.isPrerender
     const { pathname } = useLocation()
     const isHome = pathname === '/'
+    const isWelcome = pathname === '/welcome' || pathname === '/welcome/'
 
     return (
-        <div className={`min-h-screen flex flex-col ${isHome ? 'home-canvas' : 'bg-primary'}`}>
+        <div className={`min-h-screen flex flex-col ${isHome ? 'home-canvas' : isWelcome ? 'welcome-canvas' : 'bg-primary'}`}>
             {!isPrerender && <Analytics />}
             <ScrollToTop />
             <Header />
@@ -90,7 +91,7 @@ function App() {
                     {isPrerender && <PrerenderReady />}
                 </Suspense>
             </main>
-            <Footer seamless={isHome} />
+            <Footer seamless={isHome || isWelcome} />
         </div>
     )
 }
