@@ -6,6 +6,7 @@
   "scripts": {
     "test:theme-share": "node scripts/test-theme-share.mjs",
     "test:welcome": "node scripts/test-welcome.mjs",
+    "test:welcome-bridge": "node scripts/test-welcome-bridge.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "dev": "vite",
     "generate-og": "node scripts/generate-og.js",

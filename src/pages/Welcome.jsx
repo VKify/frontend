@@ -20,10 +20,8 @@ import {
   XCircle,
   Loader2,
   Plug,
-  Eye,
   Bug,
   Download,
-  Sparkles,
   Video,
   Music2,
   Image,
@@ -39,18 +37,18 @@ import config from '../config'
 import { themes } from '../data/themes'
 import { useTranslation } from '../i18n'
 
-const FEATURED_IDS = [
-  'mocha',
-  'nord',
-  'dracula',
-  'tokyo-night',
-  'gruvbox',
-  'github-dark',
-]
+const FEATURED_IDS = ['mocha', 'nord', 'dracula', 'tokyo-night', 'gruvbox', 'github-dark']
+const featuredThemes = FEATURED_IDS.map(id => themes.find(theme => theme.id === id)).filter(Boolean)
 
-const featuredThemes = FEATURED_IDS
-  .map(id => themes.find(t => t.id === id))
-  .filter(Boolean)
+// Match the released and current popup's non-default preset action: only
+// ID, background and accent are changed. Do not reset opacity or glass.
+function themePatch(theme) {
+  const { custom_theme_id, custom_theme, custom_accent } = theme.config
+  return { custom_theme_id, custom_theme, custom_accent }
+}
+
+// The two primary ad/API filters, not the extension's whole protection group.
+const AD_FILTER_KEYS = ['block_left_ads', 'block_feed_ads_api']
 
 const DOWNLOAD_FEATURES = [
   { id: 'video_download', Icon: Video },
@@ -226,7 +224,7 @@ export default function Welcome() {
     if (activeRequest.current) return
     setSelectedTheme(theme.id)
     if (ready) {
-      runSave({ section: 'themes', themeId: theme.id, partial: theme.config })
+      runSave({ section: 'themes', themeId: theme.id, partial: themePatch(theme) })
     } else {
       // Local selection is a preview, not a queued write. Wait for the user
       // to explicitly apply it once the extension is detected.
@@ -248,11 +246,10 @@ export default function Welcome() {
   const themeMessage = themeMessages[themePhase] ? t(themeMessages[themePhase], { name: chosen?.name }) : ''
   const themeAction = themePhase === 'error' ? t('welcome.retrySave') : themePhase === 'selected' ? t('welcome.applyChosenTheme') : undefined
 
-  const adProtectionEnabled = ['block_left_ads', 'block_feed_ads_api']
-    .every(key => settings[key] ?? true)
+  const adProtectionEnabled = AD_FILTER_KEYS.every(key => settings[key] ?? true)
 
   function setAdProtection(enabled) {
-    runSave({ section: 'quick', partial: { block_left_ads: enabled, block_feed_ads_api: enabled } })
+    runSave({ section: 'quick', partial: Object.fromEntries(AD_FILTER_KEYS.map(key => [key, enabled])) })
   }
 
   const allDownloadsEnabled = DOWNLOAD_FEATURES.every(({ id }) => settings[id] ?? false)
@@ -278,37 +275,44 @@ export default function Welcome() {
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
         <motion.div
-          initial={reduced ? false : { opacity: 0, y: 24 }}
+          initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 p-7 shadow-2xl shadow-blue-950/5 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/75 sm:p-10 lg:p-12"
+          className="welcome-hero relative isolate overflow-hidden rounded-[2rem] border border-blue-200/70 px-6 py-7 shadow-xl shadow-blue-950/10 dark:border-blue-300/15 dark:shadow-black/25 sm:px-10 sm:py-10 lg:px-12 lg:py-11"
         >
-          <div className="absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-[#0077ff]/15 blur-3xl" />
-          <div className="relative mx-auto max-w-3xl text-center">
-            <motion.div
-              initial={reduced ? false : { opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.1 }}
-              className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0077ff] shadow-xl shadow-blue-500/25"
-            >
-              <Sparkles className="h-8 w-8 text-white" />
-            </motion.div>
-
-            <div className="mb-5 flex flex-wrap items-center justify-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-[#0077ff]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#0077ff]">
-                {t(ready ? 'welcome.kicker' : 'welcome.setupKicker')}
-              </span>
-              <div ref={connectionStatusRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" data-connection={ready ? 'ready' : notConnected ? 'not-installed' : 'detecting'}>
-                <ExtensionStatusBadge detected={detected} version={version} />
+          <div aria-hidden="true" className="welcome-hero-grid pointer-events-none absolute inset-0" />
+          <div className="relative grid items-center gap-6 md:grid-cols-[1.12fr_0.88fr] md:gap-8">
+            <div className="min-w-0 text-center md:text-left">
+              <div className="mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:justify-start">
+                <span className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700 dark:text-blue-300">
+                  {t('welcome.setupKicker')}
+                </span>
+                <span aria-hidden="true" className="hidden size-1 rounded-full bg-blue-500/40 sm:block" />
+                <div ref={connectionStatusRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" data-connection={ready ? 'ready' : notConnected ? 'not-installed' : 'detecting'}>
+                  <ExtensionStatusBadge detected={detected} version={version} />
+                </div>
               </div>
+
+              <h1 className="font-display font-black text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] tracking-tight text-gray-950 dark:text-white">
+                <span className="block font-serif font-bold italic">{t('welcome.titlePre')}</span>
+                <span className="mt-1 block">{t('welcome.titleConnector')}{' '}<span className="text-[#0077ff] dark:text-[#60a5fa]">{t('welcome.titleAccent')}</span></span>
+              </h1>
+              <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-gray-600 dark:text-gray-300 md:mx-0 sm:text-lg">
+                {t('welcome.subtitle')}
+              </p>
             </div>
 
-            <h1 className="mb-4 text-4xl font-black tracking-tight text-gray-950 dark:text-white sm:text-6xl">
-              {t('welcome.titlePre')}{' '}
-              <span className="text-[#0077ff]">{t('welcome.titleAccent')}</span>
-            </h1>
-            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-              {t('welcome.subtitle')}
-            </p>
+            {/* The exact 300px icon declared by the extension manifest.
+                Decorative layers are CSS; the brand asset is not redrawn. */}
+            <div aria-hidden="true" className="relative order-first mx-auto grid aspect-[1.35] w-full max-w-[190px] place-items-center sm:max-w-[270px] md:order-none md:aspect-square md:max-w-[290px] lg:max-w-[320px]">
+              <div className="welcome-icon-halo absolute inset-0" />
+              <div className="absolute inset-[7%] rounded-full border border-blue-500/20 dark:border-blue-300/20" />
+              <div className="absolute inset-[19%] rounded-full border border-blue-500/20 dark:border-blue-300/25" />
+              <div className="absolute inset-[30%] rounded-full border border-blue-500/15 dark:border-blue-300/15" />
+              <div className="absolute inset-x-0 top-1/2 border-t border-blue-500/10 dark:border-blue-300/10" />
+              <div className="absolute inset-y-0 left-1/2 border-l border-blue-500/10 dark:border-blue-300/10" />
+              <img src="/products/browser/icon300.png" alt="" width="300" height="300" draggable={false}
+                className="relative block w-[62%] max-w-[200px] rounded-[26%] shadow-2xl shadow-blue-900/30 dark:shadow-blue-500/20 md:w-[66%]" />
+            </div>
           </div>
 
           {/* Баннер «расширение не найдено» */}
@@ -321,7 +325,7 @@ export default function Welcome() {
                 transition={{ duration: reduced ? 0 : 0.2 }}
                 className="relative mt-6"
               >
-                <div className="mx-auto max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-700/50 dark:bg-amber-900/20">
+                <div className="max-w-3xl rounded-2xl border border-amber-200 bg-amber-50/95 p-4 text-left dark:border-amber-700/50 dark:bg-amber-950/40 sm:p-5">
                   <div className="flex items-start gap-3">
                     <Plug aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
                     <p className="text-sm leading-relaxed text-amber-800 dark:text-amber-300">{t('welcome.notConnectedHint')}</p>
@@ -444,7 +448,7 @@ export default function Welcome() {
 
           <div role="group" aria-label={t('welcome.quickSettings')} aria-busy={feedback.quick?.phase === 'saving'} className="divide-y divide-gray-100 dark:divide-gray-800">
 
-            {/* Единый пользовательский переключатель включает все слои блокировки рекламы. */}
+            {/* Primary feed and sidebar API filters. Other protection settings remain in the popup. */}
             <div className="flex items-center justify-between py-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#0077ff]/10 flex items-center justify-center flex-shrink-0">
@@ -479,25 +483,6 @@ export default function Welcome() {
                 onChange={enabled => setToggle('quick', 'block_trackers', enabled)}
                 disabled={controlsDisabled}
                 label={t('welcome.settings.block_trackers.title')}
-              />
-            </div>
-
-            {/* Компактный режим */}
-            <div className="flex items-center justify-between py-4 last:pb-0">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0077ff]/10 flex items-center justify-center flex-shrink-0">
-                  <Eye className="w-5 h-5 text-[#0077ff]" />
-                </div>
-                <div>
-                  <p className="font-medium text-gray-900 dark:text-white text-sm">{t('welcome.settings.compact_spacing.title')}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">{t('welcome.settings.compact_spacing.desc')}</p>
-                </div>
-              </div>
-              <Toggle
-                checked={settings.compact_spacing ?? false}
-                onChange={enabled => setToggle('quick', 'compact_spacing', enabled)}
-                disabled={controlsDisabled}
-                label={t('welcome.settings.compact_spacing.title')}
               />
             </div>
 

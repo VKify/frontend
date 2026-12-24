@@ -57,6 +57,49 @@
   --home-foot-glow: rgb(99 102 241 / 8%);
 }
 
+/* Welcome keeps the extension's exact icon on a focused, branded canvas. */
+.welcome-hero {
+  background:
+    radial-gradient(ellipse 75% 100% at 88% 40%, rgb(37 99 235 / 17%), transparent 72%),
+    radial-gradient(ellipse 70% 80% at 75% 100%, rgb(124 58 237 / 10%), transparent 72%),
+    linear-gradient(120deg, #f8fbff 0%, #eff6ff 50%, #e0eaff 100%);
+}
+
+.dark .welcome-hero {
+  background:
+    radial-gradient(ellipse 75% 100% at 88% 40%, rgb(37 99 235 / 38%), transparent 72%),
+    radial-gradient(ellipse 65% 85% at 75% 100%, rgb(99 102 241 / 20%), transparent 75%),
+    linear-gradient(120deg, #081020 0%, #0c1932 50%, #10234a 100%);
+}
+
+.welcome-hero-grid {
+  background-image:
+    linear-gradient(rgb(0 119 255 / 8%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 119 255 / 8%) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 55% 75% at 84% 50%, #000 12%, transparent 90%);
+}
+
+.dark .welcome-hero-grid {
+  background-image:
+    linear-gradient(rgb(147 197 253 / 10%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(147 197 253 / 10%) 1px, transparent 1px);
+}
+
+.welcome-icon-halo {
+  background: radial-gradient(circle, rgb(0 119 255 / 27%) 12%, rgb(56 189 248 / 12%) 42%, transparent 70%);
+}
+
+.dark .welcome-icon-halo {
+  background: radial-gradient(circle, rgb(0 119 255 / 50%) 10%, rgb(96 165 250 / 18%) 42%, transparent 72%);
+}
+
+@media (max-width: 767px) {
+  .welcome-hero-grid {
+    mask-image: radial-gradient(ellipse 70% 52% at 50% 15%, #000 10%, transparent 90%);
+  }
+}
+
 .home-hero-pattern {
   mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 92%);
 }

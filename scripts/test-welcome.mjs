@@ -26,7 +26,9 @@ const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
 const featured = ['mocha', 'nord', 'dracula', 'tokyo-night', 'gruvbox', 'github-dark'].map(id => {
   const theme = themes.find(item => item.id === id)
   assert.ok(theme, 'Missing catalogue theme: ' + id)
-  return theme
+  // The actual popup applies only identity and colours for a normal preset.
+  const { custom_theme_id, custom_theme, custom_accent } = theme.config
+  return { ...theme, config: { custom_theme_id, custom_theme, custom_accent } }
 })
 const themeSection = 'main section:nth-of-type(1)'
 const downloadsSection = 'main section:nth-of-type(2)'
@@ -150,7 +152,10 @@ try {
       await waitConnection(page, 'ready')
       check('all six catalogue themes', await page.$$eval(buttons, elements => Array.from(elements).map(e => e.innerText.trim())), featured.map(t => t.name))
       const names = await page.$$eval('main button[role="switch"]', elements => Array.from(elements).map(e => e.getAttribute('aria-label')))
-      check('nine named switches', names.length === 9 && names.every(Boolean))
+      check('eight named switches, compact mode removed', names.length === 8 && names.every(Boolean) && !names.includes('Компактный режим'))
+      await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
+      check('official local icon loaded', await page.$eval('.welcome-hero img', img => ({ src: img.getAttribute('src'), width: img.naturalWidth, height: img.naturalHeight })), { src: '/products/browser/icon300.png', width: 300, height: 300 })
+      await shot(page, 'welcome-new-hero-desktop', null)
       for (let i = 0; i < featured.length; i++) {
         const before = (await requestList(page)).length
         await clickTheme(page, i, i === 0 ? 'Space' : undefined)
@@ -235,7 +240,7 @@ try {
       await send(page, await lastRequest(page))
       await waitState(page, downloadsSection, 'saved')
       check('all download switches show confirmed values', await page.$$eval(downloadsSection + ' button[role="switch"]', els => Array.from(els).every(e => e.getAttribute('aria-checked') === 'true')))
-      const ad = await page.$(quickSection + ' button[aria-label="Чистая лента без рекламы"]')
+      const ad = await page.$(quickSection + ' button[aria-label="Основная блокировка рекламы"]')
       await clickElement(page, ad)
       await waitState(page, quickSection, 'saving')
       check('ad protection changes both existing keys', (await lastRequest(page)).settings, { block_left_ads: false, block_feed_ads_api: false })
@@ -250,6 +255,8 @@ try {
     const { page, context, errors } = await newPage({ width: 390, height: 844, lang: 'ru', theme: 'dark', reduced: true })
     try {
       await waitConnection(page, 'ready')
+      await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
+      await shot(page, 'welcome-new-hero-mobile', null)
       await clickTheme(page, 1)
       await waitState(page, themeSection, 'saving')
       const expired = await lastRequest(page)
@@ -329,6 +336,8 @@ try {
       const { page, context, errors } = await newPage({ width, height: 900, lang, theme, reduced: true })
       try {
         await waitConnection(page, 'ready')
+        await page.waitForFunction(() => document.querySelector('.welcome-hero img')?.naturalWidth === 300)
+        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-new-hero-tablet-light', null)
         const screen = await page.evaluate(selector => {
           const picks = [...document.querySelectorAll(selector)]
           const switches = [...document.querySelectorAll('main button[role="switch"]')]
@@ -339,12 +348,13 @@ try {
             theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
             themes: picks.length,
             controls: switches.length,
+            logo: document.querySelector('.welcome-hero img')?.naturalWidth,
             sizes: switches.every(e => { const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 }),
             labels: switches.every(e => !!e.getAttribute('aria-label')),
             statuses: document.querySelectorAll('main [data-save-state][role="status"][aria-live="polite"]').length,
           }
         }, buttons)
-        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 9, targets44: true, labels: true, statuses: 3, errors: [] })
+        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, logo: screen.logo, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 8, logo: 300, targets44: true, labels: true, statuses: 3, errors: [] })
       } finally { await context.close() }
     })))
   }
