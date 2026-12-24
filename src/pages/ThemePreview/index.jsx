@@ -114,8 +114,8 @@ export default function ThemePreview() {
                 actions={
                     <button
                         onClick={handleCopy}
-                        className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors"
-                        title={t('detail.copyLink')}
+                        className="site-focus site-icon-control text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
+                        aria-label={t('detail.copyLink')} title={t('detail.copyLink')}
                     >
                         {link.copied ? <Check className="w-4 h-4 text-green-500" /> : <ExternalLink className="w-4 h-4" />}
                     </button>
@@ -231,7 +231,7 @@ export default function ThemePreview() {
                                     <span className="flex-1 min-w-0 text-[10px] font-mono text-gray-500 dark:text-gray-400 truncate">
                                         {shareUrl}
                                     </span>
-                                    <button onClick={handleCopy} className="shrink-0 text-[#0077ff] hover:text-blue-500 transition-colors">
+                                    <button type="button" aria-label={t('detail.copyLink')} onClick={handleCopy} className="site-focus site-icon-control text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
                                         {link.copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                                     </button>
                                 </div>

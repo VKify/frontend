@@ -174,7 +174,7 @@ try{
     if(width<1024){
       const label=lang==='ru'?'Меню':'Menu'
       await click(page,'button[aria-label="'+label+'"]')
-      const navLink='[class*="max-w-sm"][class*="xl:hidden"] a[href="/themes"]'
+      const navLink='dialog[open][data-site-menu] a[href="/themes"]'
       await page.waitForSelector(navLink)
       check(tag+' mobile menu has themes and no retired catalog',await noCatalogLinks(page))
       await click(page,navLink)

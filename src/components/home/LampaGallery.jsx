@@ -58,8 +58,8 @@ export default function LampaGallery() {
             <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 text-white sm:px-6">
               <div aria-live="polite"><span className="mr-3 font-mono text-xs text-orange-400">{String(selected + 1).padStart(2, '0')} / 07</span><span className="text-sm font-semibold">{shot.title[en ? 1 : 0]}</span></div>
               <div className="flex gap-1">
-                <button aria-label={en ? 'Previous screenshot' : 'Предыдущий снимок'} onClick={() => {setSelected(i=>(i+shots.length-1)%shots.length);viewport.current.scrollTop=0}} className="rounded-full p-2 hover:bg-white/10"><ChevronLeft className="size-5"/></button>
-                <button aria-label={en ? 'Next screenshot' : 'Следующий снимок'} onClick={() => {setSelected(i=>(i+1)%shots.length);viewport.current.scrollTop=0}} className="rounded-full p-2 hover:bg-white/10"><ChevronRight className="size-5"/></button>
+                <button aria-label={en ? 'Previous screenshot' : 'Предыдущий снимок'} onClick={() => {setSelected(i=>(i+shots.length-1)%shots.length);viewport.current.scrollTop=0}} className="site-focus site-icon-control rounded-full hover:bg-white/10"><ChevronLeft className="size-5"/></button>
+                <button aria-label={en ? 'Next screenshot' : 'Следующий снимок'} onClick={() => {setSelected(i=>(i+1)%shots.length);viewport.current.scrollTop=0}} className="site-focus site-icon-control rounded-full hover:bg-white/10"><ChevronRight className="size-5"/></button>
               </div>
             </div>
             <div ref={viewport} tabIndex={0} role="region" aria-label={en ? 'Screenshot — scroll to explore' : 'Скриншот — прокрутите для просмотра'} className="aspect-[4/3] overflow-y-auto [overflow-anchor:none] bg-[#1c2028] outline-offset-[-3px] focus-visible:outline-orange-500 sm:aspect-video">
@@ -69,7 +69,7 @@ export default function LampaGallery() {
             </div>
             <figcaption className="flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3 text-xs text-gray-400">
               <span>{en ? 'Scroll to see the full screenshot' : 'Прокрутите, чтобы увидеть весь снимок'}</span>
-              <button type="button" onClick={() => { setZoomed(false); dialog.current.showModal() }} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-white hover:bg-white/10"><Maximize2 className="size-4" />{en ? 'Enlarge' : 'Увеличить'}</button>
+              <button type="button" onClick={() => { setZoomed(false); dialog.current.showModal() }} className="site-focus inline-flex min-h-11 sm:min-h-0 shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-white hover:bg-white/10"><Maximize2 className="size-4" />{en ? 'Enlarge' : 'Увеличить'}</button>
             </figcaption>
           </figure>
           <div ref={thumbnails} className="flex gap-3 overflow-x-auto scroll-auto pb-3" aria-label={en ? 'Screenshots' : 'Скриншоты'}>

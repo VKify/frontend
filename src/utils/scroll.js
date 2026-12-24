@@ -1,6 +1,5 @@
 // Константы
 const HEADER_HEIGHT = 80
-const SCROLL_THRESHOLD = 50
 
 /**
  * Фактическая высота навбара. Меряется вживую по элементу <nav> внутри
@@ -16,34 +15,13 @@ function getHeaderOffset() {
   return nav ? Math.round(nav.getBoundingClientRect().height) : HEADER_HEIGHT
 }
 
-/**
- * Плавно скроллит к DOM-элементу с учётом фиксированного хедера.
- *
- * Если страница в самом верху (виден AnnouncementBar) — сначала мгновенно
- * уходим за порог, чтобы бар схлопнулся, и пересчитываем позицию уже после
- * перерасчёта layout (двойной requestAnimationFrame).
- *
- * @param {HTMLElement|null} element - целевой элемент
- * @param {number} offset - отступ сверху
- */
+// The header is fixed; its version announcement never contributes to page
+// layout. Scroll directly to the real nav height instead of first jumping 51px.
 function smoothScrollToElement(element, offset) {
   if (!element) return
-
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const scrollToTarget = () => {
-    const elementTop = element.getBoundingClientRect().top + window.scrollY
-    const targetPosition = Math.max(0, elementTop - offset)
-    window.scrollTo({ top: targetPosition, behavior: reduced ? 'instant' : 'smooth' })
-  }
-
-  if (window.scrollY < SCROLL_THRESHOLD) {
-    // Мгновенно проскроллим за порог, чтобы AnnouncementBar исчез,
-    // затем дождёмся перерасчёта layout перед плавным скроллом.
-    window.scrollTo({ top: SCROLL_THRESHOLD + 1, behavior: 'instant' })
-    requestAnimationFrame(() => requestAnimationFrame(scrollToTarget))
-  } else {
-    scrollToTarget()
-  }
+  const top = Math.max(0, element.getBoundingClientRect().top + window.scrollY - offset)
+  window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' })
 }
 
 /**
@@ -64,45 +42,11 @@ export function scrollWithOffset(el) {
   smoothScrollToElement(el, getHeaderOffset())
 }
 
-/**
- * Плавный скролл в самый верх страницы.
- *
- * Тонкость: когда позиция уходит ниже SCROLL_THRESHOLD (50px), в шапке
- * раскрывается баннер «Вышла версия…» — это асинхронно (framer-motion
- * height 0 → auto) и добавляет ~40px к layout уже ПОСЛЕ того, как
- * плавная прокрутка завершилась. В итоге scrollY оставался положительным
- * на высоту баннера.
- *
- * Решение: после scrollend в течение ~1 секунды принудительно дотягиваем
- * позицию до 0 на каждом кадре — это покрывает анимацию появления баннера
- * и любой другой layout-shift (загрузка изображений, lazy-секции).
- */
-const SETTLE_WINDOW_MS = 1000
-
+// Native smooth scrolling respects an interruption by the user. No timer
+// forcibly returns the user to the top after the action is complete.
 export function scrollToTop() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.scrollTo({ top: 0, behavior: 'instant' })
-    return
-  }
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-
-  const settle = () => {
-    const start = Date.now()
-    const tick = () => {
-      if (Date.now() - start > SETTLE_WINDOW_MS) return
-      if (window.scrollY !== 0) window.scrollTo({ top: 0 })
-      requestAnimationFrame(tick)
-    }
-    tick()
-  }
-
-  if ('onscrollend' in window) {
-    window.addEventListener('scrollend', settle, { once: true })
-  } else {
-    // Фолбэк для движков без scrollend (старые Safari) — даём smooth-анимации
-    // время завершиться, затем включаем окно дотягивания.
-    setTimeout(settle, 600)
-  }
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({top:0, behavior:reduced?'instant':'smooth'})
 }
 
 /**

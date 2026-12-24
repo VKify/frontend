@@ -1,6 +1,7 @@
 import React from 'react'
 import { hydrateRoot, createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { MotionConfig } from 'framer-motion'
 import { HelmetProvider } from 'react-helmet-async'
 import App from './App'
 import { ThemeProvider } from './context/ThemeContext'
@@ -14,10 +15,10 @@ const app = (
   <React.StrictMode>
     <ErrorBoundary>
       <HelmetProvider>
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true }}>
           <LanguageProvider>
             <ThemeProvider>
-              <App />
+              <MotionConfig reducedMotion="user"><App /></MotionConfig>
             </ThemeProvider>
           </LanguageProvider>
         </BrowserRouter>

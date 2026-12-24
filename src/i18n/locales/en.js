@@ -267,6 +267,7 @@ export const en = {
   },
 
   donate: {
+    close: 'Close support dialog',
     vkDonut: { description: 'Support the project through the VKify community', badge: 'VK' },
     title: 'Support VKify',
     subtitle: 'Choose a convenient payment method',
@@ -285,6 +286,8 @@ export const en = {
   },
 
   header: {
+    theme: { light: 'Light', dark: 'Dark', system: 'System', change: 'Theme: {theme}. Change theme' },
+    closeMenu: 'Close menu',
     tagline: 'Extension for VK',
     announcement: 'Version {version} is out with new features',
     menu: 'Menu',

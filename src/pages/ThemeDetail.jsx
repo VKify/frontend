@@ -143,8 +143,8 @@ export default function ThemeDetail() {
                 actions={
                     <button
                         onClick={handleCopyUrl}
-                        className="text-sm text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 transition-colors flex items-center gap-1.5"
-                        title={t('detail.copyPageLink')}
+                        className="site-focus site-icon-control text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-white transition-colors"
+                        aria-label={t('detail.copyPageLink')} title={t('detail.copyPageLink')}
                     >
                         {pageLink.copied ? <Check className="w-4 h-4 text-green-500" /> : <ExternalLink className="w-4 h-4" />}
                     </button>
@@ -239,11 +239,11 @@ export default function ThemeDetail() {
                             {shareUrl && (
                                 <div className="p-4 bg-gray-50 dark:bg-gray-900 rounded-2xl">
                                     <p className="text-xs text-gray-400 dark:text-gray-500 mb-2 font-medium">{t('themeDetail.themeLink')}</p>
-                                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg px-3 py-2 border border-gray-200 dark:border-gray-700">
+                                    <div className="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-lg px-3 py-1 border border-gray-200 dark:border-gray-700">
                     <span className="flex-1 min-w-0 text-[10px] font-mono text-gray-500 dark:text-gray-400 truncate">
                       {shareUrl}
                     </span>
-                                        <button onClick={handleCopyLink} className="flex-shrink-0 text-blue-500 hover:text-blue-600 transition-colors">
+                                        <button type="button" aria-label={t('detail.copyLink')} onClick={handleCopyLink} className="site-focus site-icon-control text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">
                                             {shareLink.copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                                         </button>
                                     </div>

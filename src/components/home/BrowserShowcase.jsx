@@ -25,7 +25,7 @@ export default function BrowserShowcase() {
 
   return (
     <div className="relative mx-auto w-full max-w-2xl min-w-0">
-      <div aria-hidden="true" className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-cyan-400/20 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -inset-3 sm:-inset-6 rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/20 to-cyan-400/20 blur-3xl" />
       <div className="relative overflow-hidden rounded-3xl border border-white/60 bg-white/80 p-2 shadow-2xl shadow-blue-900/15 backdrop-blur-xl dark:border-gray-700/70 dark:bg-gray-800/70 sm:p-3">
         <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-gray-50 dark:border-gray-700 dark:bg-gray-900">
           <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3 dark:border-gray-700">

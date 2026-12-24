@@ -267,6 +267,7 @@ export const ru = {
   },
 
   donate: {
+    close: 'Закрыть окно поддержки',
     vkDonut: { description: 'Поддержка проекта через сообщество VKify', badge: 'ВКонтакте' },
     title: 'Поддержать VKify',
     subtitle: 'Выберите удобный способ оплаты',
@@ -285,6 +286,8 @@ export const ru = {
   },
 
   header: {
+    theme: { light: 'Светлая', dark: 'Тёмная', system: 'Системная', change: 'Тема: {theme}. Сменить тему' },
+    closeMenu: 'Закрыть меню',
     tagline: 'Расширение для VK',
     announcement: 'Вышла версия {version} с новыми функциями',
     menu: 'Меню',

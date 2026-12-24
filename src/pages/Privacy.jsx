@@ -31,7 +31,7 @@ export default function Privacy() {
           <div className="inline-flex items-center justify-center w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-400 shadow-xl shadow-blue-500/25 mb-6">
             <Shield className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
+          <h1 className="text-[clamp(1.5rem,7.5vw,1.875rem)] sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
             {t('legal.privacy.titleTop')}{' '}
             <span className="bg-gradient-to-r from-[#0077ff] to-blue-400 bg-clip-text text-transparent">
               {t('legal.privacy.titleAccent')}

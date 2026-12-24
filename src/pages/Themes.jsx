@@ -138,7 +138,7 @@ export default function Themes() {
                     <button
                         onClick={() => setActiveCategory('all')}
                         aria-pressed={activeCategory === 'all'}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150
+                        className={`site-focus min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150
                             ${activeCategory === 'all'
                                 ? 'bg-gray-950 dark:bg-white text-white dark:text-gray-950 shadow-sm'
                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
@@ -150,7 +150,7 @@ export default function Themes() {
                             key={cat.id}
                             onClick={() => setActiveCategory(cat.id)}
                             aria-pressed={activeCategory === cat.id}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all duration-150
+                            className={`site-focus min-h-11 sm:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-semibold capitalize transition-all duration-150
                                 ${activeCategory === cat.id
                                     ? 'bg-gray-950 dark:bg-white text-white dark:text-gray-950 shadow-sm'
                                     : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'}`}

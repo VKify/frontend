@@ -1,156 +1,57 @@
-import { useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { X, Heart, ChevronRight, Shield, CreditCard, Wallet } from 'lucide-react'
+import { useLayoutEffect, useRef } from 'react'
+import { X, Heart, ExternalLink, Shield, CreditCard, Wallet } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 
-// Описания и бейджи — из i18n: donate.<id>.*
+// Keep the existing payment destinations. No payment is started until a
+// visitor explicitly follows one of the external links.
 const donateOptions = [
-  {
-    id: 'vkDonut',
-    title: 'VK Donut',
-    href: 'https://vk.ru/vkify?analytics_screen=profile&levelId=3650&source=donut_banner&w=donut_payment822543105',
-    icon: Heart,
-    color: 'from-blue-500 to-violet-500',
-  },
-  {
-    id: 'cloudtips',
-    title: 'CloudTips',
-    href: 'https://pay.cloudtips.ru/p/b59e1765',
-    icon: CreditCard,
-    color: 'from-blue-500 to-cyan-500',
-  },
-  {
-    id: 'tribute',
-    title: 'Tribute',
-    href: 'https://t.me/tribute/app?startapp=dE4k',
-    icon: Wallet,
-    color: 'from-purple-500 to-pink-500',
-  },
+  { id: 'vkDonut', title: 'VK Donut', href: 'https://vk.ru/vkify?analytics_screen=profile&levelId=3650&source=donut_banner&w=donut_payment822543105', icon: Heart, color: 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300' },
+  { id: 'cloudtips', title: 'CloudTips', href: 'https://pay.cloudtips.ru/p/b59e1765', icon: CreditCard, color: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300' },
+  { id: 'tribute', title: 'Tribute', href: 'https://t.me/tribute/app?startapp=dE4k', icon: Wallet, color: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
 ]
 
 export default function DonateModal({ isOpen, onClose }) {
   const { t } = useTranslation()
-  const handleClose = useCallback(() => {
-    onClose()
-  }, [onClose])
-
-  const handleEscape = useCallback((e) => {
-    if (e.key === 'Escape') {
-      handleClose()
+  const dialog = useRef(null)
+  const closeButton = useRef(null)
+  useLayoutEffect(() => {
+    if (!isOpen || !dialog.current) return
+    const node = dialog.current
+    const previousOverflow = document.body.style.overflow
+    if (!node.open) node.showModal()
+    document.body.style.overflow = 'hidden'
+    closeButton.current?.focus({ preventScroll: true })
+    return () => {
+      if (node.open) node.close()
+      document.body.style.overflow = previousOverflow
     }
-  }, [handleClose])
+  }, [isOpen])
 
-  const handleBackdropClick = useCallback((e) => {
-    if (e.target === e.currentTarget) {
-      handleClose()
-    }
-  }, [handleClose])
-
-  useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleEscape)
-      
-      return () => {
-        document.body.style.overflow = ''
-        window.removeEventListener('keydown', handleEscape)
-      }
-    }
-  }, [isOpen, handleEscape])
-
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[9999] overflow-y-auto bg-black/60 backdrop-blur-sm"
-          onClick={handleBackdropClick}
-        >
-          <div className="min-h-full flex items-center justify-center p-4">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Header */}
-              <div className="relative bg-gradient-to-br from-pink-500 to-rose-500 px-5 py-6">
-                {/* Close button */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    handleClose()
-                  }}
-                  className="absolute top-4 right-4 z-50 w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 transition-colors"
-                >
-                  <X className="w-5 h-5 text-white" />
-                </button>
-
-                {/* Header content */}
-                <div className="text-center">
-                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/20 mb-3">
-                    <Heart className="w-7 h-7 text-white" fill="white" />
-                  </div>
-                  
-                  <h2 className="text-xl font-bold text-white mb-1">
-                    {t('donate.title')}
-                  </h2>
-                  <p className="text-sm text-white/80">
-                    {t('donate.subtitle')}
-                  </p>
-                </div>
-              </div>
-
-              {/* Body */}
-              <div className="p-5 space-y-3">
-                {donateOptions.map((option) => (
-                  <a
-                    key={option.id}
-                    href={option.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 p-4 rounded-xl border-2 border-gray-200 dark:border-gray-700 
-                      hover:border-pink-400 dark:hover:border-pink-500 hover:bg-pink-50 dark:hover:bg-pink-500/10
-                      transition-all group"
-                  >
-                    <div className={`flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br ${option.color} flex items-center justify-center shadow-lg`}>
-                      <option.icon className="w-6 h-6 text-white" />
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-gray-900 dark:text-white">
-                          {option.title}
-                        </span>
-                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r ${option.color} text-white`}>
-                          {t(`donate.${option.id}.badge`)}
-                        </span>
-                      </div>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                        {t(`donate.${option.id}.description`)}
-                      </p>
-                    </div>
-                    
-                    <ChevronRight className="flex-shrink-0 w-5 h-5 text-gray-400 group-hover:text-pink-500 transition-colors" />
-                  </a>
-                ))}
-
-                <div className="flex items-center justify-center gap-2 pt-2 text-xs text-gray-400">
-                  <Shield className="w-4 h-4" />
-                  <span>{t('donate.secure')}</span>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
+  return <dialog ref={dialog} id="donate-dialog" data-donate-dialog aria-labelledby="donate-title" aria-describedby="donate-subtitle"
+    onCancel={event => {event.preventDefault();onClose()}}
+    onClick={event => {if(event.target === event.currentTarget) onClose()}}
+    className="site-donate-dialog rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-xl dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+    {isOpen && <div className="p-3 sm:p-5">
+      <header className="border-b border-gray-200 pb-3 dark:border-gray-800 sm:pb-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"><Heart className="size-5" aria-hidden="true" /></span>
+          <h2 id="donate-title" className="min-w-0 flex-1 text-lg font-bold leading-tight sm:text-xl">{t('donate.title')}</h2>
+          <button type="button" ref={closeButton} onClick={onClose} aria-label={t('donate.close')} className="site-focus site-icon-control size-11 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"><X className="size-5" aria-hidden="true" /></button>
+        </div>
+        <p id="donate-subtitle" className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('donate.subtitle')}</p>
+      </header>
+      <div className="space-y-2 py-3 sm:py-4">
+        {donateOptions.map(option => <a key={option.id} data-donate-option={option.id} href={option.href} target="_blank" rel="noopener noreferrer"
+          className="site-focus grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-gray-200 px-2.5 py-3 transition-colors hover:border-blue-300 hover:bg-gray-50 dark:border-gray-800 dark:hover:border-blue-800 dark:hover:bg-gray-800/60 sm:gap-3 sm:px-3">
+          <span className={`grid size-9 shrink-0 place-items-center rounded-lg sm:size-10 ${option.color}`}><option.icon className="size-5" aria-hidden="true" /></span>
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5"><span className="font-semibold leading-tight">{option.title}</span><span className="text-xs font-medium text-gray-600 dark:text-gray-400">{t(`donate.${option.id}.badge`)}</span></span>
+            <span className="mt-1 block text-sm leading-5 text-gray-600 dark:text-gray-400">{t(`donate.${option.id}.description`)}</span>
+          </span>
+          <ExternalLink className="size-3.5 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+        </a>)}
+      </div>
+      <p className="flex items-center gap-2 px-1 text-xs leading-relaxed text-gray-600 dark:text-gray-400"><Shield className="size-4 shrink-0" aria-hidden="true" />{t('donate.secure')}</p>
+    </div>}
+  </dialog>
 }

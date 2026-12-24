@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, X, ZoomIn, Palette, ShieldOff, Code, Eye, Type, Download, Check } from 'lucide-react'
 import Section from '../common/Section'
 import { VK_ICONS } from '../common/vkMenuIcons'
@@ -468,7 +468,7 @@ function BrowserFrame({ screenshot, contentKey, compact, onZoom }) {
         <div className={`flex-shrink-0 flex justify-end ${compact ? 'w-12' : 'w-14'}`}>
           <button
             onClick={onZoom}
-            className={`hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors ${compact ? 'p-1 rounded-md' : 'p-1.5 rounded-lg'}`}
+            className="site-focus site-icon-control hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
             aria-label={t('screenshots.openFullscreen')}
           >
             <ZoomIn className={`text-gray-500 ${compact ? 'w-3.5 h-3.5' : 'w-4 h-4'}`} />
@@ -512,39 +512,26 @@ function BrowserFrame({ screenshot, contentKey, compact, onZoom }) {
 // Индикатор-точки под превью. compact — мобильный вариант (без авто-прогресса).
 function ProgressDots({ compact, currentIndex, isAutoPlaying, onSelect }) {
   const { t } = useTranslation()
-  return (
-    <div className={`flex justify-center ${compact ? 'gap-1.5 mt-4' : 'gap-2 mt-6'}`}>
-      {screenshots.map((_, index) => {
-        const active = index === currentIndex
-        return (
-          <button
-            key={index}
-            onClick={() => onSelect(index)}
-            className={`relative rounded-full overflow-hidden transition-all duration-150 ${compact ? 'h-1.5' : 'h-2'}`}
-            style={{ width: active ? (compact ? 24 : 32) : (compact ? 6 : 8) }}
-            aria-label={t('screenshots.goTo', { n: index + 1 })}
-          >
-            <div className="absolute inset-0 bg-gray-300 dark:bg-gray-700" />
-            {active && !compact && isAutoPlaying && (
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 5, ease: 'linear' }}
-                className="absolute inset-0 bg-blue-500 origin-left"
-              />
-            )}
-            {active && (compact || !isAutoPlaying) && (
-              <div className="absolute inset-0 bg-blue-500" />
-            )}
-          </button>
-        )
-      })}
-    </div>
-  )
+  return <div className="flex justify-center gap-0 sm:gap-1 mt-2 sm:mt-4">
+    {screenshots.map((_, index) => {
+      const active = index === currentIndex
+      return <button key={index} type="button" onClick={() => onSelect(index)}
+        className="site-focus site-dot-target rounded-lg"
+        aria-label={t('screenshots.goTo', { n: index + 1 })} aria-pressed={active}>
+        <span aria-hidden="true" className={'relative block overflow-hidden rounded-full bg-gray-300 dark:bg-gray-700 ' + (compact ? 'h-1.5' : 'h-2')}
+          style={{width:active ? (compact ? 24 : 32) : (compact ? 6 : 8)}}>
+          {active && !compact && isAutoPlaying
+            ? <motion.span initial={{scaleX:0}} animate={{scaleX:1}} transition={{duration:5,ease:'linear'}} className="absolute inset-0 origin-left bg-blue-500" />
+            : active && <span className="absolute inset-0 bg-blue-500" />}
+        </span>
+      </button>
+    })}
+  </div>
 }
 
 export default function Screenshots() {
   const { t } = useTranslation()
+  const reduced = useReducedMotion()
   const getText = useScreenshotText()
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
@@ -560,24 +547,28 @@ export default function Screenshots() {
   }, [])
 
   useEffect(() => {
-    if (!isAutoPlaying || isLightboxOpen) return
+    if (reduced || !isAutoPlaying || isLightboxOpen) return
     const timer = setInterval(next, 5000)
     return () => clearInterval(timer)
-  }, [isAutoPlaying, isLightboxOpen, next])
+  }, [reduced, isAutoPlaying, isLightboxOpen, next])
 
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowLeft') prev()
-      if (e.key === 'ArrowRight') next()
-      if (e.key === 'Escape') setIsLightboxOpen(false)
+      if (e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (e.key === 'Escape' && isLightboxOpen) { setIsLightboxOpen(false); return }
+      if (!isLightboxOpen && !document.getElementById('screenshots')?.contains(document.activeElement)) return
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev() }
+      if (e.key === 'ArrowRight') { e.preventDefault(); next() }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [next, prev])
+  }, [next, prev, isLightboxOpen])
 
   useEffect(() => {
-    document.body.style.overflow = isLightboxOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
+    if (!isLightboxOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
   }, [isLightboxOpen])
 
   const handleTouchStart = (e) => {
@@ -675,7 +666,7 @@ export default function Screenshots() {
           <ProgressDots
             compact
             currentIndex={currentIndex}
-            isAutoPlaying={isAutoPlaying}
+            isAutoPlaying={!reduced && isAutoPlaying}
             onSelect={selectScreenshot}
           />
 
@@ -769,13 +760,9 @@ export default function Screenshots() {
                       e.stopPropagation()
                       setCurrentIndex(index)
                     }}
-                    className={`h-2 rounded-full transition-all ${
-                      index === currentIndex 
-                        ? 'bg-white w-6' 
-                        : 'bg-white/30 hover:bg-white/50 w-2'
-                    }`}
-                    aria-label={t('screenshots.goTo', { n: index + 1 })}
-                  />
+                    className="site-focus site-dot-target rounded-lg"
+                    aria-label={t('screenshots.goTo', { n: index + 1 })} aria-pressed={index===currentIndex}
+                  ><span aria-hidden="true" className={'block h-2 rounded-full ' + (index===currentIndex?'bg-white w-6':'bg-white/40 w-2')} /></button>
                 ))}
               </div>
             </div>

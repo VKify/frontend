@@ -5,8 +5,10 @@ const ThemeContext = createContext()
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('vkify-theme')
-      if (saved) return saved
+      try {
+        const saved = localStorage.getItem('vkify-theme')
+        if (['light', 'dark', 'system'].includes(saved)) return saved
+      } catch { /* Storage can be unavailable in private contexts. */ }
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
     }
     return 'light'
@@ -23,7 +25,7 @@ export function ThemeProvider({ children }) {
       root.classList.add(theme)
     }
     
-    localStorage.setItem('vkify-theme', theme)
+    try { localStorage.setItem('vkify-theme', theme) } catch { /* Current visit still works. */ }
   }, [theme])
 
   useEffect(() => {

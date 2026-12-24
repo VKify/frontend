@@ -15,7 +15,8 @@
     "generate-og": "node scripts/generate-og.js",
     "build": "node scripts/generate-og.js && vite build",
     "preview": "vite preview",
-    "test:og": "node scripts/test-social-previews.mjs"
+    "test:og": "node scripts/test-social-previews.mjs",
+    "test:site-polish": "node scripts/test-site-polish.mjs"
   },
   "dependencies": {
     "@vkontakte/icons": "^3.59.0",

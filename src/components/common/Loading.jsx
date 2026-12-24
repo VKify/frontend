@@ -1,22 +1,11 @@
-import { motion } from 'framer-motion'
 import { Sparkles } from 'lucide-react'
-
+import { useTranslation } from '../../i18n'
 export default function Loading() {
-  return (
-    <div className="min-h-screen flex items-center justify-center">
-      <motion.div
-        animate={{ 
-          rotate: 360,
-          scale: [1, 1.1, 1],
-        }}
-        transition={{ 
-          rotate: { duration: 2, repeat: Infinity, ease: 'linear' },
-          scale: { duration: 1, repeat: Infinity },
-        }}
-        className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-blue-400 flex items-center justify-center shadow-xl"
-      >
-        <Sparkles className="w-8 h-8 text-white" />
-      </motion.div>
+  const { lang } = useTranslation()
+  return <div className="flex min-h-[65vh] items-center justify-center" role="status" aria-live="polite">
+    <div className="flex items-center gap-3 rounded-xl text-sm font-medium text-gray-500 dark:text-gray-400">
+      <Sparkles className="size-5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+      {lang === 'ru' ? 'Загрузка…' : 'Loading…'}
     </div>
-  )
+  </div>
 }

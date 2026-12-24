@@ -267,8 +267,8 @@ export default function NotFound() {
               whileHover={{ rotate: 180 }}
               whileTap={{ scale: 0.9 }}
               onClick={refreshMessage}
-              className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              title={t('notFound.refreshMessage')}
+              className="site-focus site-icon-control hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+              aria-label={t('notFound.refreshMessage')} title={t('notFound.refreshMessage')}
               type="button"
             >
               <RefreshCw className="w-4 h-4 text-gray-400" />

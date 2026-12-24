@@ -55,7 +55,6 @@ function App() {
     return (
         <div className={`min-h-screen flex flex-col ${isHome ? 'home-canvas' : isWelcome ? 'welcome-canvas' : 'bg-primary'}`}>
             {!isPrerender && <Analytics />}
-            <ScrollToTop />
             <Header />
             <main className="flex-1">
                 <Suspense fallback={<Loading />}>
@@ -85,6 +84,7 @@ function App() {
                         <Route path="/firefox" element={<FirefoxInstall />} />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
+                    <ScrollToTop />
                     {isPrerender && <PrerenderReady />}
                 </Suspense>
             </main>

@@ -44,20 +44,20 @@ export default function DetailNavbar({ backTo, title, accent, actions }) {
 
     return (
         <div
-            className="fixed top-0 left-0 right-0 z-50 h-16 flex items-center px-4 sm:px-6 lg:px-8
+            className="fixed top-0 left-0 right-0 z-50 h-16 grid grid-cols-[minmax(4rem,1fr)_minmax(0,2fr)_minmax(4rem,1fr)] items-center px-4 sm:px-6 lg:px-8
                 bg-white/80 dark:bg-gray-950/80 backdrop-blur-md
                 border-b border-gray-100 dark:border-gray-900"
         >
             <button
                 onClick={() => location.state?.fromCatalog === backTo ? navigate(-(location.state.catalogHops || 1)) : navigate(backTo)}
-                className="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400
+                className="site-focus justify-self-start flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-gray-500 dark:text-gray-400
                     hover:text-gray-900 dark:hover:text-white transition-colors"
             >
                 <ArrowLeft className="w-4 h-4" />
                 {t('common.back')}
             </button>
 
-            <div className="mx-auto flex items-center gap-2 text-sm font-semibold
+            <div className="min-w-0 flex justify-center items-center gap-2 text-sm font-semibold
                 text-gray-900 dark:text-white truncate px-4">
                 {accent && (
                     <span
@@ -65,11 +65,11 @@ export default function DetailNavbar({ backTo, title, accent, actions }) {
                         style={{ background: accent }}
                     />
                 )}
-                {title}
+                <span className="min-w-0 truncate">{title}</span>
             </div>
 
             {/* Правый слот: сохраняет симметрию с кнопкой «Назад», даже если actions пустой. */}
-            <div className="flex items-center justify-end min-w-[4rem]">
+            <div className="flex items-center justify-end min-w-0">
                 {actions}
             </div>
 

@@ -1,4 +1,4 @@
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion'
+import { motion, useMotionValue, useTransform, useSpring, useReducedMotion } from 'framer-motion'
 import { useRef, useState, useEffect } from 'react'
 import {
   Palette,
@@ -18,6 +18,7 @@ import { useTranslation } from '../../i18n'
 
 // 3D Card с эффектом наклона
 function TiltCard({ children }) {
+  const reduced = useReducedMotion()
   const ref = useRef(null)
   const x = useMotionValue(0)
   const y = useMotionValue(0)
@@ -29,7 +30,7 @@ function TiltCard({ children }) {
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-12deg', '12deg'])
 
   const handleMouseMove = (e) => {
-    if (!ref.current) return
+    if (reduced || !ref.current) return
     const rect = ref.current.getBoundingClientRect()
     const mouseX = e.clientX - rect.left
     const mouseY = e.clientY - rect.top
@@ -47,7 +48,7 @@ function TiltCard({ children }) {
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+      style={reduced ? undefined : { rotateX, rotateY, transformStyle: 'preserve-3d' }}
       className="relative"
     >
       {children}
@@ -97,10 +98,12 @@ const cardPositions = [
 
 export default function Hero3DCard() {
   const { t } = useTranslation()
+  const reduced = useReducedMotion()
   const [currentFeatures, setCurrentFeatures] = useState([0, 1, 2])
   
   // Меняем карточки каждые 3 секунды
   useEffect(() => {
+    if (reduced) return
     const interval = setInterval(() => {
       setCurrentFeatures(prev => {
         const nextIndices = prev.map((index, i) => {
@@ -116,11 +119,11 @@ export default function Hero3DCard() {
     }, 3000)
     
     return () => clearInterval(interval)
-  }, [])
+  }, [reduced])
 
   return (
     <motion.div
-      initial={{ opacity: 0, x: 50 }}
+      initial={reduced ? false : { opacity: 0, x: 50 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.8, delay: 0.3 }}
       className="relative flex items-center justify-center"
@@ -130,17 +133,14 @@ export default function Hero3DCard() {
         <div className="relative">
           {/* Glow Effect */}
           <motion.div 
-            animate={{ 
-              opacity: [0.5, 0.8, 0.5],
-              scale: [1, 1.1, 1],
-            }}
+            animate={reduced ? undefined : { opacity: [0.5, 0.8, 0.5], scale: [1, 1.1, 1] }}
             transition={{ duration: 3, repeat: Infinity }}
             className="absolute inset-0 scale-125 bg-gradient-to-r from-blue-500/30 via-purple-500/30 to-cyan-500/30 blur-3xl rounded-full" 
           />
           
           {/* Main Card */}
           <motion.div
-            animate={{ y: [-10, 10, -10] }}
+            animate={reduced ? undefined : { y: [-10, 10, -10] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
             className="relative"
           >
@@ -157,9 +157,7 @@ export default function Hero3DCard() {
                     background: 'linear-gradient(90deg, transparent, rgba(0,119,255,0.3), transparent)',
                     backgroundSize: '200% 100%',
                   }}
-                  animate={{
-                    backgroundPosition: ['200% 0', '-200% 0'],
-                  }}
+                  animate={reduced ? undefined : { backgroundPosition: ['200% 0', '-200% 0'] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'linear' }}
                 />
               </div>
@@ -177,7 +175,7 @@ export default function Hero3DCard() {
                   
                   <div 
                     className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-3xl bg-gradient-to-br from-[#0077ff] via-blue-500 to-blue-600 shadow-2xl shadow-blue-500/50 flex items-center justify-center"
-                    style={{ transform: 'translateZ(50px)' }}
+                    style={reduced ? undefined : { transform: 'translateZ(50px)' }}
                   >
                     {/* Shine overlay */}
                     <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/25 to-transparent" />
@@ -196,11 +194,7 @@ export default function Hero3DCard() {
             return (
               <motion.div
                 key={`position-${i}`}
-                animate={{ 
-                  y: pos.animateY, 
-                  x: pos.animateX,
-                  rotate: [-2, 2, -2],
-                }}
+                animate={reduced ? undefined : { y: pos.animateY, x: pos.animateX, rotate: [-2, 2, -2] }}
                 transition={{ 
                   duration: pos.duration, 
                   repeat: Infinity, 
@@ -209,11 +203,11 @@ export default function Hero3DCard() {
                 }}
                 whileHover={{ scale: 1.1, rotate: 0 }}
                 className={`absolute ${pos.position} cursor-pointer`}
-                style={{ transform: 'translateZ(75px)' }}
+                style={reduced ? undefined : { transform: 'translateZ(75px)' }}
               >
                 <motion.div 
                   key={currentFeatures[i]}
-                  initial={{ opacity: 0, scale: 0.8, rotateY: -90 }}
+                  initial={reduced ? false : { opacity: 0, scale: 0.8, rotateY: -90 }}
                   animate={{ opacity: 1, scale: 1, rotateY: 0 }}
                   exit={{ opacity: 0, scale: 0.8, rotateY: 90 }}
                   transition={{ duration: 0.5 }}
@@ -239,7 +233,7 @@ export default function Hero3DCard() {
 
           {/* Orbit Ring */}
           <motion.div
-            animate={{ rotate: 360 }}
+            animate={reduced ? undefined : { rotate: 360 }}
             transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
             className="absolute inset-0 pointer-events-none"
           >
@@ -248,7 +242,7 @@ export default function Hero3DCard() {
           
           {/* Second Orbit Ring */}
           <motion.div
-            animate={{ rotate: -360 }}
+            animate={reduced ? undefined : { rotate: -360 }}
             transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
             className="absolute inset-8 pointer-events-none"
           >

@@ -1,16 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
-export default function FloatingMenu({ open, onClose, anchorRef, children, dropUp = false, block = false, align = 'right', id, label }) {
+export default function FloatingMenu({ open, onClose, anchorRef, children, dropUp = false, block = false, align = 'right', id, label, narrow = false }) {
   const reduced = useReducedMotion()
   const menuRef = useRef(null)
   const [coords, setCoords] = useState(null)
+  const focusedOpen = useRef(false)
+  const portalTarget = anchorRef.current?.closest('dialog[open]') || document.body
   const position = useCallback(() => {
     const anchor = anchorRef.current
     if (!anchor) return
     const rect = anchor.getBoundingClientRect()
-    const width = Math.min(block ? rect.width : 288, window.innerWidth - 16)
+    const width = Math.min(block ? rect.width : narrow ? 190 : 288, window.innerWidth - 16)
     const height = menuRef.current?.scrollHeight || 320
     const above = dropUp || (rect.bottom + height + 8 > innerHeight && rect.top > innerHeight - rect.bottom)
     setCoords({
@@ -19,7 +21,14 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
       ...(above ? { bottom: innerHeight - rect.top + 8 } : { top: rect.bottom + 8 }),
       maxHeight: Math.max(80, above ? rect.top - 16 : innerHeight - rect.bottom - 16),
     })
-  }, [anchorRef, block, dropUp, align])
+  }, [anchorRef, block, dropUp, align, narrow])
+
+  useLayoutEffect(() => {
+    if (!open) { focusedOpen.current = false; setCoords(null); return }
+    if (!coords || !menuRef.current || focusedOpen.current) return
+    focusedOpen.current = true
+    menuRef.current.querySelector('[role^=menuitem]')?.focus({preventScroll:true})
+  }, [open, coords])
 
   useEffect(() => {
     if (!open) return
@@ -28,15 +37,18 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
       if (!anchorRef.current?.contains(event.target) && !menuRef.current?.contains(event.target)) onClose()
     }
     const keyboard = event => {
-      if (event.key === 'Escape') {
+      const inMenu = anchorRef.current?.contains(document.activeElement) || menuRef.current?.contains(document.activeElement)
+      if (event.key === 'Escape' && inMenu) {
+        event.preventDefault()
+        event.stopPropagation()
         onClose()
         const trigger = anchorRef.current?.querySelector('button[aria-haspopup="menu"]') || anchorRef.current?.querySelector('button')
-        trigger?.focus()
+        trigger?.focus({preventScroll:true})
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
-      if (!anchorRef.current?.contains(document.activeElement) && !menuRef.current?.contains(document.activeElement)) return
+      if (!inMenu) return
       event.preventDefault()
-      const items = [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])]
+      const items = [...(menuRef.current?.querySelectorAll('[role^=menuitem]') || [])]
       if (!items.length) return
       const current = items.indexOf(document.activeElement)
       let index = current
@@ -76,6 +88,6 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
         </motion.div>
       )}
     </AnimatePresence>,
-    document.body,
+    portalTarget,
   )
 }

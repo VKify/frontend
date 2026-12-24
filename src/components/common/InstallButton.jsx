@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
 import FloatingMenu from './FloatingMenu'
-import { primaryActionSurface } from './Button'
+import { primaryActionSurface, actionSizeClasses } from './Button'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ExternalLink, Check, Copy, Layers } from 'lucide-react'
 import { HashLink } from 'react-router-hash-link'
@@ -11,11 +11,7 @@ import BrowserLogo from './BrowserLogo'
 import { browserIcons } from './BrowserIcons'
 
 // Размеры зеркалят Button, чтобы сплит-кнопка совпадала с обычными по высоте.
-const sizes = {
-  sm: 'px-4 py-2 text-sm gap-1.5',
-  md: 'px-5 py-2.5 text-base gap-2',
-  lg: 'px-7 py-3.5 text-base gap-2',
-}
+const sizes = { sm: actionSizeClasses.sm + ' gap-1.5', md: actionSizeClasses.md + ' gap-2', lg: actionSizeClasses.lg + ' gap-2' }
 const caretSizes = { sm: 'px-2', md: 'px-2.5', lg: 'px-3' }
 const logoSizes = { sm: 'w-4 h-4', md: 'w-5 h-5', lg: 'w-5 h-5' }
 
@@ -119,16 +115,16 @@ export default function InstallButton({
     <div className={`min-w-0 ${block ? 'w-full' : ''} ${className}`}>
       <div ref={ref} className="relative flex w-full rounded-xl shadow-lg shadow-blue-500/25 overflow-hidden">
         {handoff ? (
-          <button type="button" onClick={copyDesktopLink} className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
+          <button type="button" onClick={copyDesktopLink} className={`min-w-0 flex-auto inline-flex items-center justify-center text-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
             {copyState === 'copied' ? <Check className="size-5 shrink-0" /> : <Copy className="size-5 shrink-0" />}
             <span>{copyState === 'copied' ? t('detail.copied') : mainLabel}</span>
           </button>
         ) : internal ? <Link to={href}
-          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
+          className={`min-w-0 flex-auto inline-flex items-center justify-center text-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
           <MainLogo className={`${logoSizes[size]} shrink-0`} />
           <span>{mainLabel}</span>
         </Link> : <a href={href} target="_blank" rel="noopener noreferrer"
-          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
+          className={`min-w-0 flex-auto inline-flex items-center justify-center text-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
           <MainLogo className={`${logoSizes[size]} shrink-0`} />
           <span>{mainLabel}</span>
         </a>}
