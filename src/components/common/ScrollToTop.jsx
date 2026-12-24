@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
 import { isCatalog } from '../../hooks/useCatalogLocation'
+import { isNewsList } from '../../hooks/useNewsLocation'
 
 // Same-visit history only. Documentation and the theme catalog own their
 // specialized anchor/filter restoration. No persistent user tracking.
@@ -17,7 +18,7 @@ export default function ScrollToTop() {
     const changedPath = previous.current.pathname !== pathname
     const changedEntry = previous.current.key !== key
     previous.current = {pathname, key}
-    if (/^\/docs(?:\/|$)/.test(pathname) || isCatalog(pathname)) {
+    if (/^\/docs(?:\/|$)/.test(pathname) || isCatalog(pathname) || isNewsList(pathname)) {
       if (isCatalog(pathname) && changedPath && navigationType !== 'POP' && !hash) window.scrollTo({top:0, behavior:'instant'})
       return
     }

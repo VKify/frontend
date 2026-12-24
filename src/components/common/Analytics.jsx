@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { isCatalog } from '../../hooks/useCatalogLocation'
+import { isNewsList } from '../../hooks/useNewsLocation'
 import { config } from '../../config'
 
 const { googleAnalytics: GA_ID, yandexMetrika: YM_ID } = config.analytics
@@ -58,7 +59,7 @@ export default function Analytics() {
 
   // Каталожные URL содержат пользовательский поиск; ручные просмотры
   // учитываем по странице, без строки фильтров и без повторов при вводе.
-  const url = location.pathname + (isCatalog(location.pathname) ? '' : location.search)
+  const url = location.pathname + ((isCatalog(location.pathname) || isNewsList(location.pathname)) ? '' : location.search)
   useEffect(() => {
 
     // Google Analytics

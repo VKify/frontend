@@ -1,218 +1,75 @@
-import { useParams, Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, Calendar, Clock, ExternalLink } from 'lucide-react'
+import { useLayoutEffect, useRef } from 'react'
+import { useParams, Link, useNavigationType } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import Button from '../components/common/Button'
 import NewsCard from '../components/news/NewsCard'
+import NewsMeta from '../components/news/NewsMeta'
 import config from '../config'
 import { getNewsBySlug, news } from '../data/news'
 import { useTranslation } from '../i18n'
+import { useNewsReturn } from '../hooks/useNewsLocation'
 
-// Простой инлайн-парсер **жирного** текста для блоков новостей
 function renderRich(text) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={i} className="font-semibold text-gray-900 dark:text-white">
-          {part.slice(2, -2)}
-        </strong>
-      )
-    }
-    return part
-  })
-}
-
-const accentGradients = {
-  orange: 'from-orange-500 via-amber-500 to-yellow-400',
-  blue: 'from-[#0077ff] via-blue-500 to-cyan-400',
-  purple: 'from-purple-500 via-violet-500 to-fuchsia-400',
-  green: 'from-green-500 via-emerald-500 to-teal-400',
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) => part.startsWith('**') && part.endsWith('**') ? <strong key={i} className="font-semibold text-gray-900 dark:text-white">{part.slice(2, -2)}</strong> : part)
 }
 
 function Block({ block }) {
   switch (block.type) {
     case 'h2':
-      return (
-        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mt-10 mb-4">
-          {block.text}
-        </h2>
-      )
+      return <h2 className="mb-3 mt-8 text-xl font-bold leading-tight text-gray-900 dark:text-white sm:mt-10 sm:text-2xl">{block.text}</h2>
     case 'ul':
-      return (
-        <ul className="my-6 space-y-3">
-          {block.items.map((item, i) => (
-            <li key={i} className="flex items-start gap-3">
-              <span className="w-2 h-2 rounded-full mt-2.5 flex-shrink-0 bg-[#0077ff]" />
-              <span className="text-lg text-gray-700 dark:text-gray-300">{renderRich(item)}</span>
-            </li>
-          ))}
-        </ul>
-      )
+      return <ul className="my-5 list-disc space-y-3 pl-5 text-base leading-relaxed text-gray-700 marker:text-blue-600 dark:text-gray-300 dark:marker:text-blue-400 sm:text-lg">{block.items.map((item, i) => <li key={i} className="pl-1 break-words">{renderRich(item)}</li>)}</ul>
     case 'quote':
-      return (
-        <blockquote className="my-8 p-6 rounded-2xl border-l-4 border-[#0077ff] bg-blue-50 dark:bg-blue-900/20 text-lg font-medium text-gray-800 dark:text-gray-200">
-          {block.text}
-        </blockquote>
-      )
-    case 'p':
+      return <blockquote className="my-6 rounded-r-xl border-l-[3px] border-blue-500 bg-blue-50 p-4 text-base font-medium leading-relaxed text-gray-800 dark:bg-blue-500/10 dark:text-gray-200 sm:my-8 sm:p-5 sm:text-lg">{block.text}</blockquote>
     default:
-      return (
-        <p className="my-5 text-lg leading-relaxed text-gray-700 dark:text-gray-300">
-          {renderRich(block.text)}
-        </p>
-      )
+      return <p className="my-4 break-words text-base leading-relaxed text-gray-700 dark:text-gray-300 sm:my-5 sm:text-lg">{renderRich(block.text)}</p>
   }
 }
 
 export default function NewsPost() {
   const { t, lang } = useTranslation()
   const { slug } = useParams()
+  const { goBack, relatedState } = useNewsReturn()
   const post = getNewsBySlug(slug)
+  const heading = useRef(null)
+  const navigationType = useNavigationType()
+  // Move keyboard/screen-reader focus into a newly opened article, without
+  // moving scroll or stealing the saved focus on a history POP.
+  useLayoutEffect(() => {
+    if (navigationType !== 'POP') heading.current?.focus({ preventScroll: true })
+  }, [slug, navigationType])
 
-  if (!post) {
-    return (
-      <div className="min-h-screen pt-24 pb-16 flex items-center justify-center bg-white dark:bg-gray-950">
-        <div className="text-center px-4">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-            {t('newsPage.notFoundTitle')}
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">{t('newsPage.notFoundText')}</p>
-          <Button to="/news">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            {t('newsPage.backToList')}
-          </Button>
-        </div>
-      </div>
-    )
-  }
+  if (!post) return <div className="flex min-h-screen items-center justify-center bg-white px-4 pb-16 pt-24 text-center dark:bg-gray-950">
+    <SEO title={t('newsPage.notFoundTitle')} description={t('newsPage.notFoundText')} url="/news" locale={lang} robots="noindex, follow" />
+    <div><h1 className="mb-3 text-2xl font-bold text-gray-900 dark:text-white sm:text-4xl">{t('newsPage.notFoundTitle')}</h1><p className="mb-6 text-gray-600 dark:text-gray-400">{t('newsPage.notFoundText')}</p><Button to="/news" onClick={goBack} className="gap-2"><ArrowLeft className="size-4" aria-hidden="true" />{t('newsPage.backToList')}</Button></div>
+  </div>
 
-  const { date, category, accent = 'blue', image } = post
+  const { date, category, image } = post
   const tr = post.translations[lang] || post.translations.ru
-  const gradient = accentGradients[accent] || accentGradients.blue
-
-  const formatDate = (dateString) =>
-    new Date(dateString).toLocaleDateString(t('newsPage.locale'), {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-
   const ctaHref = post.cta ? (post.cta.href || config.links[post.cta.linkKey]) : null
   const ctaIsInternal = ctaHref?.startsWith('/')
-  const related = news.filter((n) => n.slug !== post.slug).slice(0, 2)
+  const related = news.filter(n => n.slug !== post.slug).slice(0, 2)
 
-  return (
-    <div className="min-h-screen pt-24 pb-16 bg-white dark:bg-gray-950">
-      <SEO
-        title={t('newsPage.postSeoTitle', { title: tr.title })}
-        description={t('newsPage.postSeoDescription', { excerpt: tr.excerpt })}
-        image={image}
-        url={`/news/${post.slug}`}
-        type="article"
-      />
-
-      <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Back link */}
-        <div className="mb-8">
-          <Link
-            to="/news"
-            className="inline-flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-[#0077ff] dark:hover:text-[#0077ff] transition-colors group"
-          >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            {t('newsPage.allNews')}
-          </Link>
-        </div>
-
-        {/* Cover */}
-        <div className={`relative aspect-[1200/630] rounded-3xl bg-gradient-to-br ${gradient} overflow-hidden mb-8`}>
-          <div
-            className="absolute inset-0 opacity-20"
-            style={{
-              backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-              backgroundSize: '28px 28px',
-            }}
-          />
-          {image && (
-            <img
-              src={image}
-              alt={tr.title}
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          )}
-
-        </div>
-
-        <p className="mb-4 text-sm font-semibold text-blue-600 dark:text-blue-400">{t(`newsPage.categories.${category}`)}</p>
-        {/* Meta */}
-        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 dark:text-gray-400 mb-4">
-          <span className="flex items-center gap-1.5">
-            <Calendar className="w-4 h-4" />
-            {formatDate(date)}
-          </span>
-          {tr.readTime && (
-            <span className="flex items-center gap-1.5">
-              <Clock className="w-4 h-4" />
-              {t('newsPage.readTime', { count: tr.readTime })}
-            </span>
-          )}
-        </div>
-
-        {/* Title */}
-        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 dark:text-white leading-tight mb-8">
-          {tr.title}
-        </h1>
-
-        {/* Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          {tr.blocks.map((block, i) => (
-            <Block key={i} block={block} />
-          ))}
-        </motion.div>
-
-        {/* CTA */}
-        {ctaHref && (
-          <div className="mt-10 p-6 rounded-2xl border border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-900 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-gray-700 dark:text-gray-300 font-medium text-center sm:text-left">
-              {tr.excerpt}
-            </p>
-            <Button
-              {...(ctaIsInternal
-                ? { to: ctaHref }
-                : { href: ctaHref, target: '_blank', rel: 'noopener noreferrer' })}
-              className="gap-2 whitespace-nowrap"
-            >
-              {post.cta.label ? (post.cta.label[lang] || post.cta.label.ru) : t(post.cta.labelKey)}
-              {ctaIsInternal ? <ArrowRight className="w-4 h-4" /> : <ExternalLink className="w-4 h-4" />}
-            </Button>
-          </div>
-        )}
-
-        {/* Related */}
-        {related.length > 0 && (
-          <div className="mt-16">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-              {t('newsPage.relatedTitle')}
-            </h2>
-            <div className="grid gap-6 sm:grid-cols-2">
-              {related.map((n) => (
-                <NewsCard key={n.slug} post={n} />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Back button */}
-        <div className="mt-12 flex justify-center">
-          <Button to="/news" variant="secondary" className="gap-2">
-            <ArrowLeft className="w-4 h-4" />
-            {t('newsPage.allNews')}
-          </Button>
-        </div>
+  return <div className="min-h-screen bg-white pb-16 pt-24 dark:bg-gray-950 sm:pt-28">
+    <SEO title={t('newsPage.postSeoTitle', { title: tr.title })} description={t('newsPage.postSeoDescription', { excerpt: tr.excerpt })} image={image} url={`/news/${post.slug}`} type="article" locale={lang} />
+    <div className="mx-auto max-w-[52rem] px-4 sm:px-6 lg:px-8">
+      <Link to="/news" data-news-back="top" onClick={goBack} className="site-focus mb-4 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-gray-600 transition-colors hover:text-blue-700 dark:text-gray-400 dark:hover:text-blue-300 sm:mb-5"><ArrowLeft className="size-4" aria-hidden="true" />{t('newsPage.allNews')}</Link>
+      <article>
+        <header className="mb-6">
+          <NewsMeta date={date} category={category} readTime={tr.readTime} />
+          <h1 ref={heading} tabIndex={-1} className="mt-4 break-words text-[clamp(1.875rem,5.1vw,3rem)] font-bold leading-tight tracking-tight text-gray-900 dark:text-white">{tr.title}</h1>
+          <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:text-lg">{tr.excerpt}</p>
+        </header>
+        {image && <div className="mb-7 aspect-[1200/630] overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 dark:border-gray-800 dark:bg-gray-900 sm:mb-9"><img src={image} alt="" width="1200" height="630" className="h-full w-full object-contain" /></div>}
+        <div data-news-article-body>{tr.blocks.map((block, i) => <Block key={i} block={block} />)}</div>
+        {ctaHref && <div className="mt-8 border-t border-gray-200 pt-5 dark:border-gray-800 sm:mt-10"><Button {...(ctaIsInternal ? {to:ctaHref} : {href:ctaHref,target:'_blank',rel:'noopener noreferrer'})} className="w-full gap-2 sm:w-auto">{post.cta.label ? (post.cta.label[lang] || post.cta.label.ru) : t(post.cta.labelKey)}{ctaIsInternal ? <ArrowRight className="size-4 shrink-0" aria-hidden="true" /> : <ExternalLink className="size-4 shrink-0" aria-hidden="true" />}</Button></div>}
       </article>
+      {related.length > 0 && <section aria-labelledby="news-related-title" className="mt-10 border-t border-gray-200 pt-7 dark:border-gray-800 sm:mt-12">
+        <h2 id="news-related-title" className="mb-4 text-xl font-bold text-gray-900 dark:text-white">{t('newsPage.relatedTitle')}</h2>
+        <div className="grid auto-rows-fr gap-4 sm:grid-cols-2">{related.map(n => <NewsCard key={n.slug} post={n} state={relatedState} />)}</div>
+      </section>}
+      <div className="mt-8 flex justify-center"><Button to="/news" data-news-back="bottom" onClick={goBack} variant="secondary" className="gap-2"><ArrowLeft className="size-4" aria-hidden="true" />{t('newsPage.allNews')}</Button></div>
     </div>
-  )
+  </div>
 }

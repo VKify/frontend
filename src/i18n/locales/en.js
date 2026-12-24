@@ -822,6 +822,14 @@ export const en = {
   },
 
   newsPage: {
+    categoryEmptyTitle: 'No matches in this category',
+    inArticle: 'In the article:',
+    otherMatches: 'Matches in other categories: {count}',
+    showAllCategories: 'Show all categories',
+    filterLabels: { announcement: 'Announcements', release: 'Releases', feature: 'Features' },
+    searchLabel: 'Search news',
+    searchClear: 'Clear search',
+    categoryLabel: 'News categories',
     seoTitle: 'News',
     seoDescription: 'VKify news and announcements — new features, browser support and updates to the VKontakte extension.',
     titleTop: 'VKify',
@@ -836,7 +844,7 @@ export const en = {
     searchEmptyHint: 'Try a different query or category',
     resetFilters: 'Reset filters',
     featured: 'Featured',
-    latest: 'Fresh',
+    latest: 'Latest news',
     readMore: 'Read',
     readTime: '{count} min read',
     backToList: 'All news',

@@ -822,6 +822,14 @@ export const ru = {
   },
 
   newsPage: {
+    categoryEmptyTitle: 'Нет результатов в этой категории',
+    inArticle: 'В статье:',
+    otherMatches: 'Найдено в других категориях: {count}',
+    showAllCategories: 'Показать все категории',
+    filterLabels: { announcement: 'Анонсы', release: 'Релизы', feature: 'Функции' },
+    searchLabel: 'Поиск по новостям',
+    searchClear: 'Очистить поиск',
+    categoryLabel: 'Категории новостей',
     seoTitle: 'Новости',
     seoDescription: 'Новости и анонсы VKify — новые функции, поддержка браузеров и обновления расширения для ВКонтакте.',
     titleTop: 'Новости',
@@ -836,7 +844,7 @@ export const ru = {
     searchEmptyHint: 'Попробуйте изменить запрос или категорию',
     resetFilters: 'Сбросить фильтры',
     featured: 'Главное',
-    latest: 'Свежее',
+    latest: 'Последние новости',
     readMore: 'Читать',
     readTime: '{count} мин чтения',
     backToList: 'Все новости',

@@ -1,158 +1,26 @@
-import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
-import { Calendar, ArrowRight, Clock } from 'lucide-react'
-import Badge from '../common/Badge'
+import { ArrowRight } from 'lucide-react'
 import { useTranslation } from '../../i18n'
+import NewsMeta from './NewsMeta'
 
-// Акцентные градиенты обложки по полю accent в data/news.js
-const accentGradients = {
-  orange: 'from-orange-500 via-amber-500 to-yellow-400',
-  blue: 'from-[#0077ff] via-blue-500 to-cyan-400',
-  purple: 'from-purple-500 via-violet-500 to-fuchsia-400',
-  green: 'from-green-500 via-emerald-500 to-teal-400',
-}
-
-function CoverPattern() {
-  return (
-    <div
-      className="absolute inset-0 opacity-20"
-      style={{
-        backgroundImage: 'radial-gradient(circle at 1px 1px, white 1px, transparent 0)',
-        backgroundSize: '24px 24px',
-      }}
-    />
-  )
-}
-
-export default function NewsCard({ post, isLatest = false, featured = false }) {
+export default function NewsCard({ post, featured = false, heading = 'h3', state, onSelect, searchResult = false, snippet = null }) {
   const { t, lang } = useTranslation()
-  const { slug, date, category, accent = 'blue', image } = post
+  const { slug, date, category, image } = post
+  const titleId = `news-card-title-${slug}`
   const tr = post.translations[lang] || post.translations.ru
-
-  const formatDate = (dateString) =>
-    new Date(dateString).toLocaleDateString(t('newsPage.locale'), {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-
-  const gradient = accentGradients[accent] || accentGradients.blue
-
-  const meta = (
-    <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
-      <span className="flex items-center gap-1.5">
-        <Calendar className="w-4 h-4" />
-        {formatDate(date)}
-      </span>
-      {tr.readTime && (
-        <span className="flex items-center gap-1.5">
-          <Clock className="w-4 h-4" />
-          {t('newsPage.readTime', { count: tr.readTime })}
-        </span>
-      )}
+  const Heading = featured ? 'h2' : heading
+  return <Link to={`/news/${slug}`} state={state} onClick={event => onSelect?.(slug, event)}
+    data-news-card={slug} aria-labelledby={titleId}
+    className={`site-focus group min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white transition-colors duration-150 hover:border-blue-300 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-blue-800 ${featured ? 'grid items-center gap-4 p-3 sm:gap-6 sm:p-4 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]' : searchResult ? 'grid items-center gap-3 p-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] sm:gap-4 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto]' : 'flex h-full flex-col'}`}>
+    <div className={`relative aspect-[1200/630] w-full overflow-hidden bg-gray-100 dark:bg-gray-800 ${featured || searchResult ? 'rounded-xl' : 'border-b border-gray-200 dark:border-gray-800'}`}>
+      {image && <img src={image} alt="" width="1200" height="630" loading={featured ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-contain" />}
     </div>
-  )
-
-  const chips = (
-    <div className="flex items-center gap-2">
-      <span className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-semibold">
-        {t(`newsPage.categories.${category}`)}
-      </span>
-      {featured && (
-        <span className="px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold">
-          {t('newsPage.featured')}
-        </span>
-      )}
-      {isLatest && !featured && <Badge variant="new">{t('newsPage.latest')}</Badge>}
+    <div className={`flex min-w-0 flex-col gap-3 ${featured ? 'px-2 pb-2 sm:px-2 md:py-2 md:pr-3 lg:pr-5' : searchResult ? 'px-1 pb-1 sm:gap-2 sm:p-1' : 'flex-1 p-4 sm:p-5'}`}>
+      <NewsMeta date={date} category={category} readTime={tr.readTime} featured={featured} />
+      <Heading id={titleId} className={`font-bold leading-snug text-gray-900 transition-colors group-hover:text-blue-700 dark:text-white dark:group-hover:text-blue-300 ${featured ? 'text-xl sm:text-2xl lg:text-3xl' : 'line-clamp-3 text-lg sm:text-xl'}`}>{tr.title}</Heading>
+      <p data-news-snippet={snippet ? 'body' : undefined} className={`text-sm leading-relaxed text-gray-600 dark:text-gray-400 ${featured ? 'line-clamp-3 sm:text-base' : searchResult ? 'line-clamp-3' : 'line-clamp-2'}`}>{snippet ? <><span className="font-medium text-blue-700 dark:text-blue-300">{t('newsPage.inArticle')} </span>{snippet}</> : tr.excerpt}</p>
+      {featured ? <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 dark:text-blue-300">{t('newsPage.readMore')}<ArrowRight className="size-4" aria-hidden="true" /></span> : <span className={`mt-auto inline-flex justify-end pt-1 text-gray-500 group-hover:text-blue-700 dark:text-gray-400 dark:group-hover:text-blue-300 ${searchResult ? 'sm:hidden' : ''}`}><ArrowRight className="size-4" aria-hidden="true" /></span>}
     </div>
-  )
-
-  const readMore = (
-    <span className="inline-flex items-center gap-1 text-[#0077ff] text-sm font-semibold">
-      {t('newsPage.readMore')}
-      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-    </span>
-  )
-
-  // ── Featured (широкая горизонтальная карточка) ──────────────────────
-  if (featured) {
-    return (
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <Link
-          to={`/news/${slug}`}
-          className="group grid lg:grid-cols-5 rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:shadow-2xl hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-200"
-        >
-          <div className={`relative lg:col-span-2 aspect-[1200/630] self-center bg-gradient-to-br ${gradient} overflow-hidden`}>
-            <CoverPattern />
-            {image && (
-              <img
-                src={image}
-                alt=""
-                loading="eager"
-                className="absolute inset-0 h-full w-full object-cover"
-              />
-            )}
-
-
-          </div>
-
-          <div className="lg:col-span-3 p-7 sm:p-9 flex flex-col justify-center gap-4">
-            {chips}
-            {meta}
-            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white group-hover:text-[#0077ff] transition-colors">
-              {tr.title}
-            </h2>
-            <p className="text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-3">
-              {tr.excerpt}
-            </p>
-            {readMore}
-          </div>
-        </Link>
-      </motion.div>
-    )
-  }
-
-  // ── Обычная карточка ────────────────────────────────────────────────
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-    >
-      <Link
-        to={`/news/${slug}`}
-        className="group flex flex-col h-full rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-150"
-      >
-        <div className={`relative aspect-[1200/630] bg-gradient-to-br ${gradient} overflow-hidden`}>
-          <CoverPattern />
-          {image && (
-            <img
-              src={image}
-              alt=""
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          )}
-
-
-        </div>
-
-        <div className="flex flex-col flex-1 p-6">
-          <div className="mb-3">{chips}</div>
-          <div className="mb-3">{meta}</div>
-          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-[#0077ff] transition-colors">
-            {tr.title}
-          </h3>
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed line-clamp-3">
-            {tr.excerpt}
-          </p>
-          <div className="mt-4 pt-2">{readMore}</div>
-        </div>
-      </Link>
-    </motion.div>
-  )
+    {searchResult && <ArrowRight className="hidden size-4 shrink-0 text-gray-500 group-hover:text-blue-700 dark:text-gray-400 dark:group-hover:text-blue-300 sm:block" aria-hidden="true" />}
+  </Link>
 }

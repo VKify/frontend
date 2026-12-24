@@ -1,188 +1,85 @@
-import { useMemo, useState, useDeferredValue } from 'react'
-import { Search, X, Newspaper } from 'lucide-react'
+import { useMemo, useRef } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
+import { Search, X, SearchX } from 'lucide-react'
 import SEO from '../components/common/SEO'
+import Button from '../components/common/Button'
 import NewsCard from '../components/news/NewsCard'
 import { news } from '../data/news'
 import { useTranslation } from '../i18n'
+import { useNewsList } from '../hooks/useNewsLocation'
+import { searchNews } from '../utils/newsSearch'
 
-export default function News() {
+const categoryIds = ['all', ...new Set(news.map(post => post.category))]
+
+function NewsList({ entryKey, navType }) {
   const { t, lang } = useTranslation()
-  const [query, setQuery] = useState('')
-  const [category, setCategory] = useState('all')
-  const deferredQuery = useDeferredValue(query)
+  const { query, category, update, rememberClick, articleState } = useNewsList(entryKey, navType)
+  const search = useRef(null)
+  const matches = useMemo(() => searchNews(news, query, lang), [query, lang])
+  const categories = categoryIds.map(id => ({ id, count: id === 'all' ? matches.length : matches.filter(hit => hit.post.category === id).length }))
+  const filtered = category === 'all' ? matches : matches.filter(hit => hit.post.category === category)
+  const isSearching = !!query.trim()
+  const isDefault = category === 'all' && !isSearching
+  const featured = isDefault ? filtered[0]?.post : null
+  const rest = featured ? filtered.slice(1) : filtered
+  const hasOtherMatches = category !== 'all' && matches.length > 0
+  const clearSearch = () => { update({ query: '' }); search.current?.focus({ preventScroll: true }) }
+  const reset = () => { update({ query: '', category: 'all' }); search.current?.focus({ preventScroll: true }) }
+  const showAllMatches = () => { update({ category: 'all' }); search.current?.focus({ preventScroll: true }) }
 
-  // Категории, реально присутствующие в новостях, + счётчики
-  const categories = useMemo(() => {
-    const counts = news.reduce((acc, p) => {
-      acc[p.category] = (acc[p.category] || 0) + 1
-      return acc
-    }, {})
-    return [
-      { id: 'all', count: news.length },
-      ...Object.keys(counts).map((id) => ({ id, count: counts[id] })),
-    ]
-  }, [])
-
-  const filtered = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    return news.filter((post) => {
-      if (category !== 'all' && post.category !== category) return false
-      if (!q) return true
-      const tr = post.translations[lang] || post.translations.ru
-      return (
-        tr.title.toLowerCase().includes(q) ||
-        tr.excerpt.toLowerCase().includes(q)
-      )
-    })
-  }, [deferredQuery, category, lang])
-
-  const isDefaultView = category === 'all' && !deferredQuery.trim()
-  const hasFeatured = isDefaultView && filtered.length > 0
-  const featured = hasFeatured ? filtered[0] : null
-  const rest = hasFeatured ? filtered.slice(1) : filtered
-
-  const resetFilters = () => {
-    setQuery('')
-    setCategory('all')
-  }
-
-  return (
-    <div className="relative min-h-screen overflow-hidden pt-24 pb-20 bg-white dark:bg-gray-950">
-      <SEO
-        title={t('newsPage.seoTitle')}
-        description={t('newsPage.seoDescription')}
-        url="/news"
-      />
-
-      {/* Декоративный градиент за шапкой */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden">
-        <div className="absolute left-1/2 top-[-140px] h-[360px] w-[760px] max-w-[130vw] -translate-x-1/2 rounded-full bg-[#0077ff]/15 blur-[120px] dark:bg-[#0077ff]/25" />
+  return <div className="min-h-screen bg-white pb-16 pt-24 dark:bg-gray-950 sm:pb-20 sm:pt-28">
+    <SEO title={t('newsPage.seoTitle')} description={t('newsPage.seoDescription')} url="/news" locale={lang} />
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+        <div>
+          <h1 className="text-[clamp(2rem,6.6vw,3rem)] font-bold leading-tight tracking-tight text-gray-900 dark:text-white">{t('newsPage.titleTop')} <span className="text-blue-700 dark:text-blue-300">{t('newsPage.titleAccent')}</span></h1>
+          <p className="mt-2 max-w-xl text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:text-lg">{t('newsPage.subtitle')}</p>
+        </div>
+        <div role="search" aria-label={t('newsPage.searchLabel')} className="ym-hide-content relative w-full shrink-0 lg:w-[min(100%,25rem)]">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-gray-500 dark:text-gray-400" aria-hidden="true" />
+          <input ref={search} type="search" data-news-search className="site-focus ym-disable-keys min-h-12 w-full rounded-xl border border-gray-200 bg-gray-50 py-2 pl-11 pr-14 text-base text-gray-900 placeholder:text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-white dark:placeholder:text-gray-400 [&::-webkit-search-cancel-button]:hidden" autoComplete="off" spellCheck={false} aria-label={t('newsPage.searchLabel')} placeholder={t('newsPage.searchPlaceholder')} value={query} onChange={event => update({ query: event.target.value })} onKeyDown={event => { if (event.key === 'Escape' && query) {event.preventDefault();clearSearch()} }} />
+          {!!query && <button type="button" data-news-clear onClick={clearSearch} aria-label={t('newsPage.searchClear')} className="site-focus ym-disable-clickmap absolute right-0.5 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-lg text-gray-600 hover:bg-gray-200 dark:text-gray-400 dark:hover:bg-gray-800"><X className="size-4" aria-hidden="true" /></button>}
+        </div>
       </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-8 sm:mb-10">
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white mb-4">
-            {t('newsPage.titleTop')}{' '}
-            <span className="bg-gradient-to-r from-[#0077ff] to-blue-400 bg-clip-text text-transparent">
-              {t('newsPage.titleAccent')}
-            </span>
-          </h1>
-          <p className="text-base sm:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            {t('newsPage.subtitle')}
-          </p>
-        </div>
-
-        {/* Toolbar: поиск + фильтр категорий */}
-        <div className="flex flex-col lg:flex-row lg:items-center gap-4 mb-6">
-          {/* Search */}
-          <div className="relative w-full lg:max-w-sm">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 pointer-events-none" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('newsPage.searchPlaceholder')}
-              className="w-full pl-12 pr-10 py-3 rounded-2xl bg-gray-100 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#0077ff] focus:border-transparent transition-all"
-            />
-            {query && (
-              <button
-                onClick={() => setQuery('')}
-                aria-label="Clear"
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors"
-              >
-                <X className="w-4 h-4" />
+      {/* Both entered text and query-dependent results are excluded from replay. */}
+      <div className="ym-hide-content">
+        <div className="mb-6 flex flex-col gap-3 border-b border-gray-200 pb-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+          <div role="group" aria-label={t('newsPage.categoryLabel')} className="grid auto-rows-fr grid-cols-2 gap-2 min-[540px]:flex min-[540px]:flex-wrap">
+            {categories.map(cat => {
+              const active = category === cat.id
+              const label = cat.id === 'all' ? t('newsPage.allCategory') : t(`newsPage.filterLabels.${cat.id}`)
+              return <button key={cat.id} data-news-filter={cat.id} type="button" aria-pressed={active} onClick={() => update({ category: cat.id })}
+                className={`site-focus ym-disable-clickmap flex min-h-11 min-w-0 items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-medium leading-tight sm:text-sm transition-colors sm:min-h-9 sm:justify-center sm:px-3 ${active ? 'site-primary-action border-transparent' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800'}`}>
+                <span>{label}</span><span className={`shrink-0 rounded px-1.5 py-0.5 text-xs ${active ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'}`}>{cat.count}</span>
               </button>
-            )}
+            })}
           </div>
-
-          {/* Category chips — горизонтальная прокрутка на узких экранах вместо переноса */}
-          <div className="-mx-4 px-4 lg:mx-0 lg:px-0 lg:ml-auto overflow-x-auto scrollbar-hide">
-            <div className="flex items-center gap-2 w-max lg:w-auto lg:flex-wrap lg:justify-end">
-              {categories.map((cat) => {
-                const active = category === cat.id
-                const label =
-                  cat.id === 'all'
-                    ? t('newsPage.allCategory')
-                    : t(`newsPage.categories.${cat.id}`)
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => setCategory(cat.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap flex-shrink-0 transition-all duration-150 ${
-                      active
-                        ? 'bg-[#0077ff] text-white shadow-lg shadow-blue-500/25'
-                        : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-                    }`}
-                  >
-                    {label}
-                    <span
-                      className={`text-xs px-1.5 py-0.5 rounded-full ${
-                        active
-                          ? 'bg-white/25'
-                          : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
-                      }`}
-                    >
-                      {cat.count}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          </div>
+          <p role="status" aria-live="polite" aria-atomic="true" data-news-count className={isDefault ? 'sr-only' : 'shrink-0 text-sm text-gray-600 dark:text-gray-400'}>{t('newsPage.found', { count: filtered.length, total: news.length })}</p>
         </div>
-
-        {/* Счётчик результатов при активном фильтре/поиске */}
-        {!isDefaultView && filtered.length > 0 && (
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-            {t('newsPage.found', { count: filtered.length, total: news.length })}
-          </p>
-        )}
-
-        {/* Results */}
-        {filtered.length > 0 ? (
-          <div className="space-y-6">
-            {featured && <NewsCard post={featured} featured isLatest />}
-
-            {rest.length > 0 && (
-              <>
-                {hasFeatured && (
-                  <h2 className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 pt-2">
-                    {t('newsPage.latest')}
-                  </h2>
-                )}
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {rest.map((post) => (
-                    <NewsCard key={post.slug} post={post} />
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gray-100 dark:bg-gray-800 mb-5">
-              <Newspaper className="w-8 h-8 text-gray-400" />
+        <div data-news-results>
+          {filtered.length ? <div className="space-y-6">
+            {featured && <NewsCard post={featured} featured state={articleState} onSelect={rememberClick} />}
+            {rest.length > 0 && <section aria-label={featured ? t('newsPage.latest') : t('newsPage.searchLabel')}>
+              {featured && <h2 className="mb-3 text-base font-semibold text-gray-900 dark:text-white">{t('newsPage.latest')}</h2>}
+              <div className={isSearching ? 'grid gap-3 sm:gap-4' : 'grid auto-rows-fr gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5'}>
+                {rest.map(({post,snippet}) => <NewsCard post={post} key={post.slug} heading={featured ? 'h3' : 'h2'} state={articleState} onSelect={rememberClick} searchResult={isSearching} snippet={snippet} />)}
+              </div>
+            </section>}
+          </div> : <div data-news-empty className="grid min-h-[260px] place-items-center rounded-2xl border border-gray-200 bg-gray-50 p-6 text-center dark:border-gray-800 dark:bg-gray-900/60 sm:p-10">
+            <div className="max-w-sm">
+              <span className="mx-auto mb-4 grid size-12 place-items-center rounded-xl bg-white text-gray-500 dark:bg-gray-800 dark:text-gray-400"><SearchX className="size-6" aria-hidden="true" /></span>
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">{news.length ? t(hasOtherMatches ? 'newsPage.categoryEmptyTitle' : 'newsPage.searchEmptyTitle') : t('newsPage.empty')}</h2>
+              {!!news.length && <><p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{hasOtherMatches ? t('newsPage.otherMatches', {count:matches.length}) : t('newsPage.searchEmptyHint')}</p>{hasOtherMatches ? <Button variant="secondary" onClick={showAllMatches} className="ym-disable-clickmap mt-4" data-news-show-all>{t('newsPage.showAllCategories')}</Button> : <Button variant="secondary" onClick={reset} className="ym-disable-clickmap mt-4" data-news-reset>{t('newsPage.resetFilters')}</Button>}</>}
             </div>
-            <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2">
-              {news.length === 0 ? t('newsPage.empty') : t('newsPage.searchEmptyTitle')}
-            </h3>
-            {news.length > 0 && (
-              <>
-                <p className="text-gray-500 dark:text-gray-400 mb-6">
-                  {t('newsPage.searchEmptyHint')}
-                </p>
-                <button
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0077ff] text-white text-sm font-medium hover:bg-[#0066dd] transition-colors"
-                >
-                  {t('newsPage.resetFilters')}
-                </button>
-              </>
-            )}
-          </div>
-        )}
+          </div>}
+        </div>
       </div>
     </div>
-  )
+  </div>
+}
+
+export default function News() {
+  const { key } = useLocation()
+  const navType = useNavigationType()
+  return <NewsList key={key} entryKey={key} navType={navType} />
 }
