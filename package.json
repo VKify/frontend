@@ -8,6 +8,7 @@
     "test:welcome": "node scripts/test-welcome.mjs",
     "test:welcome-bridge": "node scripts/test-welcome-bridge.mjs",
     "check:docs": "node scripts/check-docs.mjs",
+    "test:docs-gate": "node --test scripts/test-docs-reference.mjs",
     "dev": "vite",
     "generate-og": "node scripts/generate-og.js",
     "build": "node scripts/generate-og.js && vite build",

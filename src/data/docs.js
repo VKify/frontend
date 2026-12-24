@@ -343,7 +343,6 @@ const hidingDocs = {
         items: [
           { title: 'Истории', desc: 'Полоса историй вверху ленты' },
           { title: 'Добавление поста', desc: 'Поле «Что у вас нового»' },
-          { title: 'Комментарии', desc: 'Комментарии под постами' },
           { title: 'Правая колонка', desc: 'Колонка с фильтрами тем — лента станет шире' },
         ],
         access: 'Ctrl/Cmd + K по названию пункта или хаб «Скрытие» → «Лента».',
@@ -354,7 +353,6 @@ const hidingDocs = {
         items: [
           { title: 'Stories', desc: 'The stories strip at the top of the feed' },
           { title: 'Post box', desc: 'The “What’s new” composer' },
-          { title: 'Comments', desc: 'Comments under posts' },
           { title: 'Right column', desc: 'The topic-filter column — the feed gets wider' },
         ],
         access: 'Ctrl/Cmd + K by item name, or the “Hiding” hub → “Feed”.',
@@ -964,22 +962,30 @@ const centerDocs = {
       subfeatures: [
         { id: 'communities_swap_columns', title: 'Поменять колонки местами', description: 'Узкая колонка сообщества слева.' },
         { id: 'communities_my_groups_redirect', title: 'Сразу в «Мои сообщества»', description: 'Пропускает страницу рекомендаций.' },
+        { id: 'community-inbox', title: 'Входящие сообществ', description: 'Получение сообщений подключённых групп.' },
+        { id: 'community_sidebar_groups', title: 'Сообщества в боковом меню', description: 'До 50 закреплённых сообществ.' },
       ],
       ru: {
         title: 'Сообщества',
-        lead: 'Настраивает раскладку страниц групп и сокращает путь к списку ваших сообществ.',
+        lead: 'Настраивает раскладку страниц групп, закрепляет сообщества и объединяет их входящие сообщения.',
         items: [
           { title: 'Поменять колонки местами', desc: 'переносит узкую колонку сообщества влево, основной контент — вправо' },
           { title: 'Сразу в «Мои сообщества»', desc: 'пункт «Сообщества» открывает «Мои группы», минуя рекомендации' },
+          { title: 'Входящие сообществ', desc: 'Откройте «Входящие сообществ», загрузите список своих групп и подключите до 20 сообществ, доступных вашему аккаунту. Входящие сообщения можно искать по тексту или отправителю, фильтровать по группе и открывать в VK.' },
+          { title: 'Закрепить в боковом меню', desc: 'Выберите группу и нажмите «В боковое меню». Можно добавить до 50 ссылок; стрелки меняют их порядок.' },
+          { title: 'Подробные сообщения', desc: 'По умолчанию выключены. При вашем включении VKify сохраняет отправителей, текст и вложения для просмотра и выбранной пересылки. Просмотр сводок не отмечает сообщения прочитанными в VK.' },
         ],
         access: 'Ctrl/Cmd + K по названию функции или «Центр» → «Сообщества».',
       },
       en: {
         title: 'Communities',
-        lead: 'Adjusts community-page layout and shortens the path to your own groups.',
+        lead: 'Adjusts community-page layout, pins your groups and brings their incoming messages together.',
         items: [
           { title: 'Swap columns', desc: 'moves the narrow community column left and main content right' },
           { title: 'Open “My communities” directly', desc: 'the Communities menu item skips recommendations and opens your groups' },
+          { title: 'Community inbox', desc: 'Open Community inbox, load your communities and connect up to 20 groups available to your account. Search by sender or text, filter by group, and open the conversation in VK.' },
+          { title: 'Pin to sidebar', desc: 'Choose a group and select Pin to sidebar. Add up to 50 shortcuts and use the arrows to reorder them.' },
+          { title: 'Message details', desc: 'Off by default. When you enable details, VKify saves senders, text and attachments for viewing and the forwarding you select. Viewing summaries does not mark messages read in VK.' },
         ],
         access: 'Ctrl/Cmd + K by feature name, or “Center” → “Communities”.',
       },
@@ -1019,18 +1025,18 @@ const centerDocs = {
       category: 'media',
       subfeatures: [
         { id: 'audio_download', title: 'Сохранение треков', description: 'Один трек или альбом в MP3 либо исходном M4A.' },
-        { id: 'audio_download_id3', title: 'Теги и обложка', description: 'Записывает исполнителя, название и изображение в MP3.' },
+        { id: 'audio_download_id3', title: 'Теги и обложка', description: 'Записывает исполнителя, название, обложку и доступное название альбома в MP3.' },
         { id: 'audio_download_lyrics', title: 'Текст песни', description: 'Подбирает слова из открытых источников.' },
         { id: 'audio_download_bitrate', title: 'Качество MP3', description: '128, 192 или 320 кбит/с.' },
-        { id: 'audio_download_filename', title: 'Имя файла', description: 'Исполнитель — название, обратный порядок или только название.' },
+        { id: 'audio_download_filename', title: 'Имя файла', description: 'Пять схем имени, в том числе с названием альбома, когда оно доступно.' },
         { id: 'audio_multi_upload', title: 'Загрузка нескольких треков', description: 'Пакетная загрузка с защитными задержками.' },
       ],
       ru: {
         title: 'Музыка',
         lead: 'Скачивает треки и альбомы, а также помогает загрузить несколько аудиофайлов в ВК.',
         how: [
-          '**Сохранение.** MP3 собирается прямо в браузере и поддерживает теги, обложку, текст песни и битрейт 128/192/320 кбит/с. Оригинальный M4A сохраняется быстрее и без перекодирования, но без этих метаданных.',
-          '**Имена файлов.** Доступны схемы «Исполнитель — Название», «Название — Исполнитель» и только название; пример виден до скачивания.',
+          '**Сохранение.** MP3 собирается прямо в браузере и поддерживает теги (включая доступное название альбома), обложку, текст песни и битрейт 128/192/320 кбит/с. Оригинальный M4A сохраняется быстрее и без перекодирования, но без этих метаданных.',
+          '**Имена файлов.** Доступны «Исполнитель — Название», «Название — Исполнитель», только название, а также «Исполнитель — Трек — Альбом» и «Альбом — Исполнитель — Трек», если VK передаёт название альбома. Пример виден до скачивания.',
           '**Тексты песен.** Подбираются по исполнителю и названию из открытых источников, поэтому проверяйте результат для редких треков и ремиксов.',
           '**Мультизагрузка.** Добавляет несколько файлов на `vk.ru/audios`. Между файлами ставится минимум 2 секунды, перед сохранением — минимум 0,5 секунды.',
           'Не загружайте больше 10 треков за один запуск: VK может ответить `Flood control` или временно ограничить загрузку.',
@@ -1041,8 +1047,8 @@ const centerDocs = {
         title: 'Music',
         lead: 'Downloads tracks and albums and helps upload several audio files to VK.',
         how: [
-          '**Saving.** MP3 is assembled in the browser and can include tags, cover art, lyrics, and 128/192/320 kbps quality. Original M4A is faster and avoids transcoding but has no added metadata.',
-          '**File names.** Choose Artist — Title, Title — Artist, or title only; a preview appears before download.',
+          '**Saving.** MP3 is assembled in the browser and can include tags (including an available album name), cover art, lyrics, and 128/192/320 kbps quality. Original M4A is faster and avoids transcoding but has no added metadata.',
+          '**File names.** Choose Artist — Title, Title — Artist, title only, Artist — Track — Album or Album — Artist — Track when VK supplies an album name. A preview appears before saving.',
           '**Lyrics.** They are matched from public sources by artist and title, so check rare tracks and remixes.',
           '**Multi-upload.** Adds several files at `vk.ru/audios`, waiting at least two seconds between files and half a second before saving.',
           'Keep each run to no more than ten tracks: VK may return `Flood control` or temporarily limit uploads.',
@@ -1672,7 +1678,7 @@ const moreDocs = {
  */
 const ITEM_IDS_BY_FEATURE = {
   profile: ['hide_emoji_status', 'hide_open_profile_block', 'hide_profile_right_column'],
-  feed: ['hide_stories', 'hide_post_box', 'hide_post_comments', 'hide_feed_right_column'],
+  feed: ['hide_stories', 'hide_post_box', 'hide_feed_right_column'],
   messenger: ['hide_recommended_channels', 'hide_channels_tab', 'hide_business_notifications', 'hide_messenger_actions', 'hide_messenger_filters'],
   friends: ['hide_friends_suggestions'],
   communities: ['hide_recent_groups'],
@@ -1694,6 +1700,8 @@ const MEDIA_BY_FEATURE = {
   'view:clock_enabled': [{ type: 'screenshot', file: 'clock.png' }],
   'view:display_mode': [{ type: 'screenshot', file: 'layout.png' }, { type: 'screenshot', file: 'sidebar.png' }],
   'hiding:profile': [{ type: 'screenshot', file: 'profile.png' }],
+  'hiding:feed': [{ type: 'screenshot', file: 'feed.png' }],
+  'center:communities_swap_columns': [{ type: 'screenshot', file: 'community-inbox.png' }],
   'hiding:messenger': [{ type: 'screenshot', file: 'messenger.png' }],
   'hiding:menu': [{ type: 'screenshot', file: 'menu.png' }],
   'view:custom_background': [{ type: 'screenshot', file: 'background.png' }],

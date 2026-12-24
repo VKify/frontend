@@ -4,13 +4,13 @@ import { ArrowLeft, Calendar, Sparkles, Bug, Zap, AlertTriangle } from 'lucide-r
 import SEO from '../components/common/SEO'
 import Button from '../components/common/Button'
 import Badge from '../components/common/Badge'
-import { getVersionBySlug } from '../data/changelog'
+import { getVersionBySlug, localizeRelease } from '../data/changelog'
 import { useTranslation } from '../i18n'
 
 export default function ChangelogVersion() {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   const { version } = useParams()
-  const versionData = getVersionBySlug(version)
+  const versionData = localizeRelease(getVersionBySlug(version), lang)
 
   if (!versionData) {
     return (
@@ -73,6 +73,7 @@ export default function ChangelogVersion() {
       <SEO
         title={t('changelogPage.versionSeoTitle', { version: ver })}
         description={t('changelogPage.versionSeoDescription', { title, version: ver })}
+        locale={lang}
         url={`/browser/changelog/${ver}`}
       />
 

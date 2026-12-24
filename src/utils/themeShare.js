@@ -50,8 +50,8 @@ export function encodeTheme(settings, meta = {}) {
         // (дефолт=50) корректно попал в кодировку.
         if (key in DEFAULTS && JSON.stringify(val) === JSON.stringify(DEFAULTS[key])) return;
 
-        // Пропускаем оставшиеся "пустые" значения без дефолта (но не нулевые numeric)
-        if (val === false) return;
+        // A false value can deliberately override a true default (e.g. hide_menu_footer).
+        if (val === false && !(key in DEFAULTS)) return;
 
         // Пропускаем фоны из файловой системы расширения
         if (key === 'custom_background' && /^(?:(?:chrome|moz)-extension:|blob:)/i.test(String(val))) return;

@@ -1,5 +1,59 @@
 export const changelog = [
 {
+  "version": "2.4.0",
+  "date": "2026-12-24",
+  "title": "Входящие сообществ, Telegram и улучшения совместимости",
+  "highlights": [
+    "Общий входящий ящик для администраторов сообществ и подробные уведомления в Telegram",
+    "Более пяти сообществ в боковом меню, имена файлов и теги с названием альбома",
+    "Исправления видеокружков, фотоальбомов, аватарок и нового интерфейса VK"
+  ],
+  "changes": {
+    "new": [
+      "Объединены входящие сообщения подключённых сообществ: имя и аватар отправителя, поиск по тексту, фильтр сообщества и переход в соответствующий диалог VK. Подробные сообщения включаются отдельно.",
+      "Добавлены отдельные настройки фоновой проверки, подробных сообщений и пересылки новых сообщений сообществ в Telegram.",
+      "В боковое меню можно добавить до 50 сообществ; имя альбома можно включить в имя файла и теги трека, если VK его передаёт."
+    ],
+    "fixed": [
+      "Восстановлена перестановка колонок на страницах сообществ.",
+      "Исправлена верхняя кнопка загрузки альбома и синхронизирована остановка одной и той же операции с обеих кнопок.",
+      "Выровнены значки загрузки и эквалайзера, подсказки мини-плеера остаются в пределах окна.",
+      "Исправлен двойной звук при разворачивании уже запущенного видеосообщения.",
+      "Фотоальбомы и их заголовки адаптируются под ширину контента; устранены скачки фигурных аватарок при прокрутке."
+    ],
+    "improved": [
+      "Обновлены счётчики и подсветка бокового меню, скрытие правой колонки и формы создания поста, настройки меню VK Видео. Удалено устаревшее скрытие комментариев в ленте.",
+      "Обновлена фильтрация промоблоков правой колонки. VKify отключён на ads.vk.ru, чтобы не мешать рекламному кабинету."
+    ]
+  },
+  "en": {
+    "title": "Community inbox, Telegram and VK compatibility improvements",
+    "highlights": [
+      "Shared inbox for community admins and detailed Telegram notifications",
+      "More than five sidebar communities, album-aware filenames and track tags",
+      "Fixes for round video messages, photo albums, avatars and VK’s refreshed interface"
+    ],
+    "changes": {
+      "new": [
+        "The inbox groups messages from connected communities with sender names and avatars, text search, community filtering and links to the conversation in VK. Message details are an explicit option.",
+        "Separate controls now manage background checks, message details and forwarding new community messages to Telegram.",
+        "Pin up to 50 communities in the sidebar. If VK supplies an album name, it can be included in filenames and track tags."
+      ],
+      "fixed": [
+        "Restored column swapping on community pages.",
+        "Fixed the playlist header album button and synchronized stopping the same job from either button.",
+        "Aligned the download and equalizer icons; mini-player tooltips stay inside the window.",
+        "Fixed overlapping audio when expanding a video message that is already playing.",
+        "Photo albums and headers adapt to the selected content width; custom avatar shapes no longer jump on scroll."
+      ],
+      "improved": [
+        "Updated sidebar badges and highlights, hiding controls for the feed right column and post composer, and VK Video menu settings. Removed the obsolete feed comment-hiding option.",
+        "Updated filtering of feed sidebar promotions. VKify remains disabled on ads.vk.ru to keep the advertising dashboard working."
+      ]
+    }
+  }
+},
+{
   "version": "2.3.1",
   "date": "2026-11-29",
   "title": "Исправления плеера, оформления и рекомендаций звонков",
@@ -864,4 +918,9 @@ export function getAllVersions() {
  */
 export function getVersionsByChangeType(type) {
   return changelog.filter(v => v.changes[type]?.length > 0)
+}
+
+/** A released entry may provide its own English notes. Older entries retain their original text. */
+export function localizeRelease(release, lang) {
+  return release && lang === 'en' && release.en ? { ...release, ...release.en } : release
 }

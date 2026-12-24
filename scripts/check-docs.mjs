@@ -2,12 +2,19 @@ import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { openDocsReference, releaseVersionIssues } from './docs-reference.mjs'
 import config from '../src/config/index.js'
 import { AVATAR_SHAPES } from '../src/data/avatarShapes.js'
 import contract from '../src/data/theme-contract.json' with { type: 'json' }
 import { DOCS } from '../src/data/docs.js'
+import { changelog } from '../src/data/changelog.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
+const { values } = parseArgs({
+  options: { ref: { type: 'string' }, 'require-reference': { type: 'boolean' } },
+  strict: true,
+})
 const targets = new Set()
 let screenshots = 0
 for (const doc of DOCS) {
@@ -30,32 +37,62 @@ for (const doc of DOCS) {
   if (doc.overviewMedia) assert(existsSync(resolve(root, 'public/docs', doc.slug, doc.overviewMedia.file)), `Missing overview ${doc.slug}`)
 }
 
-// Optional cross-repository check when the extension checkout is available.
-const extension = resolve(process.env.VKIFY_EXTENSION_DIR || resolve(root, '../vkify-extension'))
-const mapping = resolve(extension, 'src/shared/constants/docs.ts')
-if (existsSync(mapping)) {
-  const version = JSON.parse(readFileSync(resolve(extension, 'package.json'), 'utf8')).version
-  assert.equal(config.app.version, version, 'Site source version differs from extension')
-  assert.equal(JSON.parse(readFileSync(resolve(extension, 'manifest/base.json'), 'utf8')).version, version, 'Manifest version differs from package')
-  const capture = JSON.parse(readFileSync(resolve(root, 'public/docs/capture.json'), 'utf8'))
-  assert.equal(capture.version, version, 'Documentation screenshots need regeneration')
+console.log('Verified local RU/EN content: ' + DOCS.length + ' pages, ' + targets.size + ' articles and ' + screenshots + ' screenshot references.')
+
+// A release check may pin a local tag/commit rather than a mutable sibling.
+// Explicit directory/ref requests must never silently become local-only.
+const extensionDir = resolve(process.env.VKIFY_EXTENSION_DIR || resolve(root, '../vkify-extension'))
+const reference = openDocsReference(extensionDir, {
+  ref: values.ref,
+  required: Boolean(values['require-reference'] || values.ref || process.env.VKIFY_EXTENSION_DIR),
+})
+if (!reference) {
+  console.warn('LOCAL ONLY: extension reference not found at ' + extensionDir + '. Cross-repository release gate was not run. Use --ref <public-release-tag> or --require-reference with VKIFY_EXTENSION_DIR.')
+} else {
+  console.log('Extension reference: ' + reference.description)
+  const version = JSON.parse(reference.read('package.json')).version
+  const manifestVersion = JSON.parse(reference.read('manifest/base.json')).version
+  const captureVersion = JSON.parse(readFileSync(resolve(root, 'public/docs/capture.json'), 'utf8')).version
+  console.log('Versions: site=' + config.app.version + ', package=' + version + ', manifest=' + manifestVersion + ', captures=' + captureVersion)
+  const issues = releaseVersionIssues({ site: config.app.version, packageVersion: version, manifestVersion, captureVersion })
+  if (issues.source.length) {
+    throw new Error('Release reference mismatch:\n' + issues.source.join('\n'))
+  }
+  if (issues.captures.length) {
+    console.error('STALE CAPTURES: ' + issues.captures.join(' '))
+  }
+  assert.equal(changelog[0]?.version, version, 'Latest changelog differs from checked release')
+  const schema = reference.read('src/shared/constants/settings-schema.ts')
+  const portable = [...schema.matchAll(/^  (\w+):[^\n]*?\bscopes: (?:THX|TH)\b[^\n]*/gm)]
+  assert.deepEqual([...contract.keys].sort(), portable.map(match => match[1]).sort(), 'Portable theme keys differ from extension. Regenerate theme-contract.json from the release source.')
+  const aliases = Object.fromEntries(portable.flatMap(match => {
+    const short = match[0].match(/short: '([^']+)'/)
+    return short ? [[match[1], short[1]]] : []
+  }))
+  assert.deepEqual(contract.aliases, aliases, 'Portable theme aliases differ from extension')
   for (const key of contract.keys) assert(key in contract.defaults, 'Missing portable theme default: ' + key)
-  const shapeSource = readFileSync(resolve(extension, 'src/content/features/appearance/theme/border-radius.ts'), 'utf8')
+  const shapeSource = reference.read('src/content/features/appearance/theme/border-radius.ts')
   const expectedShapes = Object.fromEntries([...shapeSource.matchAll(/^\s+(\w+):\s+'([^']+)'/gm)].map(match => [match[1], match[2]]))
   assert.deepEqual(AVATAR_SHAPES, expectedShapes, 'Theme preview avatar shapes differ from extension')
-  const tabSource = readFileSync(resolve(extension, 'src/popup/constants/tabs.ts'), 'utf8')
+  const tabSource = reference.read('src/popup/constants/tabs.ts')
   const tabIds = [...tabSource.matchAll(/\{ id: '([^']+)'/g)].map(match => match[1])
   assert.deepEqual(DOCS.map(doc => doc.popupTab), tabIds, 'Documentation navigation differs from popup tabs')
-  for (const page of ['profile', 'messenger']) {
+  for (const page of ['profile', 'feed', 'messenger']) {
     const name = page[0].toUpperCase() + page.slice(1)
-    const ui = readFileSync(resolve(extension, 'src/popup/components/tabs/hiding', page, name + 'Page.tsx'), 'utf8')
+    const ui = reference.read('src/popup/components/tabs/hiding/' + page + '/' + name + 'Page.tsx')
     const ids = [...ui.matchAll(/id: '([^']+)'/g)].map(match => match[1]).sort()
     const guide = DOCS.find(doc => doc.slug === 'hiding').features.find(feature => feature.anchor === page)
     assert.deepEqual(guide.subfeatures.map(item => item.id).sort(), ids, page + ': documented controls differ from popup')
   }
-  const source = readFileSync(mapping, 'utf8')
+  const source = reference.read('src/shared/constants/docs.ts')
   for (const match of source.matchAll(/\['([^']+)',\s*'([^']+)'\]/g)) {
     assert(targets.has(`${match[1]}#${match[2]}`), `Broken extension documentation link: ${match[1]}#${match[2]}`)
   }
+  console.log('Verified reference structure: portable defaults, avatar shapes, popup tabs, hiding controls and documentation links.')
+  if (issues.captures.length) {
+    process.exitCode = 1
+    console.error('RELEASE GATE FAILED: screenshots must be regenerated for ' + version + '.')
+  } else {
+    console.log('RELEASE GATE PASSED for ' + version + '.')
+  }
 }
-console.log(`Verified ${DOCS.length} RU/EN pages, ${targets.size} articles and ${screenshots} screenshot references`)

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Search, Sparkles, Bug, Zap, Layers } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import VersionCard from '../components/changelog/VersionCard'
-import { changelog } from '../data/changelog'
+import { changelog, localizeRelease } from '../data/changelog'
 import { useTranslation } from '../i18n'
 
 const filters = [
@@ -29,7 +29,8 @@ export default function Changelog() {
   }
   const results = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
-    return changelog.map(release => {
+    return changelog.map(raw => {
+      const release = localizeRelease(raw, lang)
       const matchesRelease = [release.version, release.title].some(text => text.toLocaleLowerCase().includes(needle))
       const changes = Object.fromEntries(['new', 'fixed', 'improved'].map(type => [
         type,
@@ -39,7 +40,7 @@ export default function Changelog() {
       ]))
       return { ...release, changes }
     }).filter(release => Object.values(release.changes).some(items => items.length))
-  }, [activeFilter, query])
+  }, [activeFilter, query, lang])
   const count = results.reduce((total, release) => total + Object.values(release.changes).reduce((sum, items) => sum + items.length, 0), 0)
 
   return (

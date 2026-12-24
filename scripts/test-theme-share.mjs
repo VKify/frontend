@@ -11,8 +11,8 @@ const { decodeTheme, encodeTheme, buildSharedThemeSettings } = await import(
 test('new appearance features survive preview decoding, editing and re-sharing', () => {
   const settings = {
     clock_enabled: true, music_visualizer: true, music_lyrics: true,
-    hide_feed_right_column: true, hide_stories_discover: true,
-    hide_profile_friends_recommendations: true, hide_promo_link: true,
+    hide_feed_right_column: true, feed_post_dividers: true, hide_menu_footer: false,
+    background_source_url: 'https://example.test/background.png',
     hide_open_profile_block: true, menu_items_order: ['l_msg', 'l_pr'],
     hide_profile_right_column: true, hide_channels_tab: true,
     hide_business_notifications: true, hidden_menu_items: ['l_aud'],
@@ -45,3 +45,12 @@ test('malformed, oversized and future payloads are rejected', () => {
   }
   assert.equal(decodeTheme('x'.repeat(128 * 1024 + 1)), null);
 });
+
+// Removal in v2.4.0: retain other values from a released v2.3.1 theme.
+test('retired appearance keys are ignored without breaking old shared links', () => {
+  for (const payload of [{ v: 1, p: { custom_accent: '#123456', hide_post_comments: true, hide_stories_discover: true, hide_profile_friends_recommendations: true, hide_promo_link: true, web_wallpaper_values: '{}' } }, { v: 2, p: { ca: '#123456', hpc: true, hsd: true, hpfr: true, hpl: true } }]) {
+    const theme = decodeTheme(Buffer.from(JSON.stringify(payload)).toString('base64url'))
+    assert.deepEqual(theme.settings, { custom_accent: '#123456' })
+    for (const key of ['hide_post_comments','hide_stories_discover','hide_profile_friends_recommendations','hide_promo_link','web_wallpaper_values']) assert.equal(Object.hasOwn(buildSharedThemeSettings(theme.settings), key), false)
+  }
+})
