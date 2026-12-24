@@ -25,6 +25,30 @@
         document.documentElement.classList.add(theme);
       })();
     </script>
+    <script id="vkify-season">
+      (function () {
+        // Temporary site decoration. All dates are Moscow time (UTC+03:00).
+        // One switch for the whole site; no stored preferences or requests.
+        var season = { enabled: true, startsAt: '2026-12-20T00:00:00+03:00', endsAt: '2027-01-15T00:00:00+03:00' };
+        var start = Date.parse(season.startsAt), end = Date.parse(season.endsAt), timer;
+        function sync() {
+          clearTimeout(timer);
+          var now = Date.now();
+          var active = season.enabled && now >= start && now < end;
+          document.documentElement.toggleAttribute('data-new-year', active);
+          // One boundary timer at most. Recheck on tab return / BFCache restore.
+          if (season.enabled && now < end) {
+            var next = now < start ? start : end;
+            timer = setTimeout(sync, Math.min(next - now, 2147483647));
+          }
+        }
+        sync();
+        window.addEventListener('pageshow', sync);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) sync();
+        });
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

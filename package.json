@@ -30,7 +30,8 @@
     "test:published-release-fallback": "node scripts/test-published-release-fallback.mjs",
     "test:review-six": "node scripts/test-review-six.mjs",
     "test:docs-platform-layout": "node scripts/test-docs-platform-layout.mjs",
-    "test:not-found-design": "node scripts/test-not-found-design.mjs"
+    "test:not-found-design": "node scripts/test-not-found-design.mjs",
+    "test:new-year-season": "node scripts/test-new-year-season.mjs"
   },
   "dependencies": {
     "@vkontakte/icons": "^3.59.0",

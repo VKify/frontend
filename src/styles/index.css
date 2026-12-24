@@ -489,3 +489,65 @@ body {
    offscreen subtrees need not be laid out or painted until they approach the
    viewport. The 78 links, names, filter results and preview DOM remain intact. */
 .theme-card-preview { content-visibility: auto; }
+
+/* A short, quiet winter flurry in the open hero sky. The VKify mark, header,
+   reading pages and 404 are untouched. No sensor, JS particle loop or assets.
+   Hide the snapshot layer until React replaces the HTML, so it plays once. */
+.season-snow { display: none; }
+@supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
+  html[data-new-year] #root[data-vkify-mounted="true"] .season-snow {
+    --snow-color: #376fae;
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 190px;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, black 0%, black 57%, transparent 100%);
+  }
+  html[data-new-year].dark #root[data-vkify-mounted="true"] .season-snow {
+    --snow-color: #deedff;
+  }
+  html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::before,
+  html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::after {
+    content: "";
+    position: absolute;
+    inset: -18px 0 0;
+    pointer-events: none;
+    background-color: var(--snow-color);
+    mask-repeat: repeat-x;
+    mask-size: 760px 160px;
+    mask-position: left top;
+    animation: seasonal-flurry 4.8s linear both;
+  }
+  html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::before {
+    --snow-travel: 54px;
+    --snow-opacity: .84;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox%3D'0 0 760 160'%3E%3Cg fill%3D'none' stroke%3D'%23000' stroke-width%3D'1.45' stroke-linecap%3D'round'%3E%3Cpath opacity%3D'0.9' transform%3D'translate(35 18) rotate(5) scale(0.82)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.7' transform%3D'translate(117 69) rotate(-12) scale(0.62)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.65' transform%3D'translate(188 23) rotate(19) scale(0.57)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.8' transform%3D'translate(268 109) rotate(0) scale(0.84)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.7' transform%3D'translate(326 49) rotate(30) scale(0.55)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.83' transform%3D'translate(398 17) rotate(12) scale(0.74)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.63' transform%3D'translate(462 92) rotate(15) scale(0.53)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.82' transform%3D'translate(544 30) rotate(25) scale(0.89)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.62' transform%3D'translate(615 68) rotate(0) scale(0.59)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.83' transform%3D'translate(701 119) rotate(-12) scale(0.75)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.65' transform%3D'translate(746 24) rotate(10) scale(0.55)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  }
+  html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::after {
+    --snow-travel: 29px;
+    --snow-opacity: .68;
+    mask-position: 38px top;
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox%3D'0 0 760 160'%3E%3Cg fill%3D'none' stroke%3D'%23000' stroke-width%3D'1.45' stroke-linecap%3D'round'%3E%3Cpath opacity%3D'0.5' transform%3D'translate(67 38) rotate(25) scale(0.44)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.6' transform%3D'translate(150 130) rotate(0) scale(0.43)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.5' transform%3D'translate(221 74) rotate(0) scale(0.4)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.55' transform%3D'translate(304 20) rotate(20) scale(0.36)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.45' transform%3D'translate(378 122) rotate(-14) scale(0.39)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.54' transform%3D'translate(452 39) rotate(15) scale(0.46)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.55' transform%3D'translate(510 112) rotate(26) scale(0.38)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.38' transform%3D'translate(582 13) rotate(-20) scale(0.4)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.55' transform%3D'translate(680 48) rotate(0) scale(0.43)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3Cpath opacity%3D'0.55' transform%3D'translate(738 98) rotate(30) scale(0.32)' d%3D'M0-6V6M-5.2-3 5.2 3M-5.2 3 5.2-3M-1.6-4.1 0-2.6 1.6-4.1M-1.6 4.1 0 2.6 1.6 4.1'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  }
+  @keyframes seasonal-flurry {
+    0% { opacity: 0; transform: translateY(-28px); }
+    15% { opacity: var(--snow-opacity); }
+    64% { opacity: var(--snow-opacity); }
+    100% { opacity: 0; transform: translateY(var(--snow-travel)); }
+  }
+  @media (max-width: 639px) {
+    html[data-new-year] #root[data-vkify-mounted="true"] .season-snow { height: 138px; }
+    html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::before,
+    html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::after { mask-size: 590px 124px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::before,
+    html[data-new-year] #root[data-vkify-mounted="true"] .season-snow::after {
+      animation: none !important;
+      opacity: .48;
+      transform: translateY(3px);
+    }
+  }
+}

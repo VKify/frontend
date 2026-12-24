@@ -115,6 +115,9 @@ export default defineConfig({
                 await page.evaluate(() => {
                   const root = document.getElementById('root')
                   root?.setAttribute('data-vkify-snapshot', location.pathname)
+                  // Never bake the build's date into cached HTML. The inline
+                  // season gate chooses the real date before the first paint.
+                  document.documentElement.removeAttribute('data-new-year')
                 })
               } catch (error) {
                 const details = pageErrors.get(page).join('; ')

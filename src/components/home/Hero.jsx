@@ -58,6 +58,8 @@ export default function Hero({ ecosystem = false, visual }) {
         }}
       />
 
+      <div className="season-snow" aria-hidden="true" />
+
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
         <div className={ecosystem ? "grid items-center gap-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16" : "grid lg:grid-cols-2 gap-12 lg:gap-20 items-center"}>
           {/* Left Column - Content */}
