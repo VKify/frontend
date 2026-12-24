@@ -14,7 +14,7 @@ const shots = [
 export default function LampaGallery() {
   const { lang } = useTranslation()
   const en = lang !== 'ru'
-  const [selected, setSelected] = useState(1)
+  const [selected, setSelected] = useState(0)
   const [zoomed, setZoomed] = useState(false)
   const dialog = useRef(null)
   const viewport = useRef(null)
@@ -24,8 +24,7 @@ export default function LampaGallery() {
     <section id="lampa-examples" className="scroll-mt-28 border-y border-gray-200 bg-gray-50 py-16 dark:border-gray-800 dark:bg-gray-900/40 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-orange-600 dark:text-orange-400">{en ? 'Inside the plugin' : 'Плагин в работе'}</p>
-          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{en ? 'Inside VKify' : 'Интерфейс VKify'}</h2>
+          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{en ? 'Screenshots' : 'Скриншоты'}</h2>
 
         </div>
         <div className="grid gap-5">
