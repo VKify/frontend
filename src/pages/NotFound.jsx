@@ -1,12 +1,12 @@
-import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion'
-import { useState, useEffect, useRef } from 'react'
-import { Home, ArrowLeft, Frown, RefreshCw, Sparkles, Palette, BookOpen } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { motion, useReducedMotion } from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { Home } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import Button from '../components/common/Button'
+import Logo from '../components/common/Logo'
 import { useTranslation } from '../i18n'
 
-// Плавающие частицы
+// The original ambient particles, timings and background layers are unchanged.
 function FloatingParticles() {
   const [windowSize, setWindowSize] = useState({ width: 1000, height: 800 })
 
@@ -42,118 +42,23 @@ function FloatingParticles() {
   )
 }
 
-// 3D карточка с эффектом наклона
-function Tilt3DCard({ children }) {
-  const ref = useRef(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 })
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 })
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['15deg', '-15deg'])
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-15deg', '15deg'])
-
-  const handleMouseMove = (e) => {
-    if (!ref.current) return
-    const rect = ref.current.getBoundingClientRect()
-    const centerX = rect.left + rect.width / 2
-    const centerY = rect.top + rect.height / 2
-    x.set((e.clientX - centerX) / rect.width)
-    y.set((e.clientY - centerY) / rect.height)
-  }
-
-  const handleMouseLeave = () => {
-    x.set(0)
-    y.set(0)
-  }
-
-  return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        rotateX,
-        rotateY,
-        transformStyle: 'preserve-3d',
-      }}
-      className="relative"
-    >
-      {children}
-    </motion.div>
-  )
-}
-
-// Анимированные цифры 404
-function AnimatedDigit({ digit, delay }) {
-  const [isHovered, setIsHovered] = useState(false)
-  
-  return (
-    <motion.span
-      initial={{ opacity: 0, y: 100, rotateX: -90 }}
-      animate={{ opacity: 1, y: 0, rotateX: 0 }}
-      transition={{ 
-        duration: 0.8, 
-        delay,
-        type: 'spring',
-        stiffness: 100,
-      }}
-      whileHover={{ 
-        scale: 1.1, 
-        color: '#00d4ff',
-      }}
-      onHoverStart={() => setIsHovered(true)}
-      onHoverEnd={() => setIsHovered(false)}
-      className="relative inline-block cursor-pointer select-none"
-    >
-      {digit}
-      {isHovered && (
-        <motion.span
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          className="absolute -top-2 -right-2"
-        >
-          <Sparkles className="w-6 h-6 text-yellow-400" />
-        </motion.span>
-      )}
-    </motion.span>
-  )
-}
-
 export default function NotFound() {
   const { t } = useTranslation()
-  const funMessages = t('notFound.funMessages')
-  const [funMessage, setFunMessage] = useState('')
+  const reduced = useReducedMotion()
   const [clickCount, setClickCount] = useState(0)
   const [showEasterEgg, setShowEasterEgg] = useState(false)
 
   useEffect(() => {
-    setFunMessage(funMessages[Math.floor(Math.random() * funMessages.length)])
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Easter egg после 5 кликов на 404
-  useEffect(() => {
-    if (clickCount >= 5) {
-      setShowEasterEgg(true)
-      setTimeout(() => setShowEasterEgg(false), 3000)
-      setClickCount(0)
-    }
+    if (clickCount >= 5) { setShowEasterEgg(true); setClickCount(0) }
   }, [clickCount])
-
-  const refreshMessage = () => {
-    const newMessage = funMessages[Math.floor(Math.random() * funMessages.length)]
-    setFunMessage(newMessage)
-  }
-
+  useEffect(() => {
+    if (!showEasterEgg) return
+    const timer = setTimeout(() => setShowEasterEgg(false), 3000)
+    return () => clearTimeout(timer)
+  }, [showEasterEgg])
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900 pt-20 pb-16 relative overflow-hidden">
-      <SEO
-        title={t('notFound.seoTitle')}
-        description={t('notFound.seoDescription')} robots="noindex, follow"
-      />
-
+      <SEO title={t('notFound.seoTitle')} description={t('notFound.seoDescription')} robots="noindex, follow" />
       {/* Floating Particles */}
       <FloatingParticles />
 
@@ -164,13 +69,16 @@ export default function NotFound() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/5 rounded-full blur-3xl" />
       </div>
 
-      {/* Easter Egg Celebration */}
-      {showEasterEgg && (
+      {showEasterEgg && (reduced ? (
+        <div data-not-found-egg role="status" className="fixed inset-x-0 bottom-6 z-50 mx-auto w-fit max-w-[calc(100%-32px)] rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-blue-700 shadow-lg dark:border-blue-900 dark:bg-gray-900 dark:text-blue-300">
+          {t('notFound.easterEgg')}
+        </div>
+      ) : (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none"
+          data-not-found-egg role="status" aria-label={t('notFound.easterEgg')} className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none"
         >
           <motion.div
             initial={{ scale: 0 }}
@@ -190,173 +98,42 @@ export default function NotFound() {
                 y: (Math.random() - 0.5) * 500,
               }}
               transition={{ duration: 1, delay: i * 0.05 }}
-              className="absolute text-2xl"
+              data-not-found-confetti className="absolute text-2xl"
             >
               {['🎊', '✨', '🌟', '💫', '🎈'][Math.floor(Math.random() * 5)]}
             </motion.div>
           ))}
         </motion.div>
-      )}
+      ))}
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-        {/* Animated 404 */}
-        <Tilt3DCard>
+      <div data-not-found-content className="relative z-10 mx-auto w-full max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+        <div className="relative mx-auto w-full max-w-[600px]">
+          {/* Keep the existing breathing glow behind the error code. */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="mb-8 relative"
-          >
-            {/* Glowing background */}
-            <motion.div 
               animate={{
                 scale: [1, 1.1, 1],
                 opacity: [0.3, 0.5, 0.3],
               }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="absolute inset-0 bg-gradient-to-r from-[#0077ff]/20 via-purple-500/20 to-cyan-500/20 blur-3xl rounded-full scale-150" 
+              className="absolute inset-0 bg-gradient-to-r from-[#0077ff]/20 via-purple-500/20 to-cyan-500/20 blur-3xl rounded-full scale-150"
             />
-            
-            {/* 404 Text */}
-            <div 
-              onClick={() => setClickCount(c => c + 1)}
-              className="relative cursor-pointer"
-              style={{ perspective: '1000px' }}
-            >
-              <h1 className="text-[120px] sm:text-[180px] md:text-[220px] font-black leading-none bg-gradient-to-br from-[#0077ff] via-blue-500 to-cyan-400 bg-clip-text text-transparent tracking-tighter">
-                <AnimatedDigit digit="4" delay={0} />
-                <AnimatedDigit digit="0" delay={0.1} />
-                <AnimatedDigit digit="4" delay={0.2} />
-              </h1>
-            </div>
-            
-            {/* Floating Icon */}
-            <motion.div
-              animate={{ 
-                y: [-15, 15, -15],
-                rotate: [0, 10, -10, 0],
-              }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-            >
-              <motion.div 
-                whileHover={{ scale: 1.2, rotate: 180 }}
-                transition={{ type: 'spring', stiffness: 300 }}
-                className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-600 shadow-2xl shadow-blue-500/40 flex items-center justify-center cursor-pointer"
-              >
-                <Frown className="w-10 h-10 sm:w-12 sm:h-12 text-white" />
-              </motion.div>
-            </motion.div>
-          </motion.div>
-        </Tilt3DCard>
-
-        {/* Fun Message */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="mb-6"
-        >
-          <motion.p
-            key={funMessage}
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="text-xl sm:text-2xl font-medium text-gray-600 dark:text-gray-300 flex items-center justify-center gap-2"
-          >
-            {funMessage}
-            <motion.button
-              whileHover={{ rotate: 180 }}
-              whileTap={{ scale: 0.9 }}
-              onClick={refreshMessage}
-              className="site-focus site-icon-control hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-              aria-label={t('notFound.refreshMessage')} title={t('notFound.refreshMessage')}
-              type="button"
-            >
-              <RefreshCw className="w-4 h-4 text-gray-400" />
-            </motion.button>
-          </motion.p>
-        </motion.div>
-
-        {/* Text Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-        >
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-4">
-            {t('notFound.title')}
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-400 mb-8 max-w-lg mx-auto">
-            {t('notFound.text')}
-          </p>
-        </motion.div>
-
-        {/* Action Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
-        >
-          <Button
-            to="/"
-            size="lg"
-            className="w-full sm:w-auto gap-2 group"
-          >
-            <Home className="w-5 h-5 group-hover:scale-110 transition-transform" />
-            {t('notFound.home')}
-          </Button>
-          <Button
-            onClick={() => window.history.back()}
-            variant="secondary"
-            size="lg"
-            className="w-full sm:w-auto gap-2 group"
-          >
-            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-            {t('notFound.back')}
-          </Button>
-        </motion.div>
-
-        {/* Быстрые ссылки на разделы */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7 }}
-          className="mt-4"
-        >
-          <p className="text-xs font-semibold text-gray-400 dark:text-gray-600 uppercase tracking-widest mb-4">
-            {t('notFound.maybeYouLooked')}
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {[
-              { to: '/themes',    icon: <Palette className="w-4 h-4" />,   label: t('notFound.quickLinks.themes') },
-              { to: '/docs',icon: <BookOpen className="w-4 h-4" />, label: t('footer.links.docs') },
-              { to: '/',          icon: <Home className="w-4 h-4" />,      label: t('notFound.quickLinks.home') },
-            ].map(({ to, icon, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium
-                           bg-gray-100 dark:bg-gray-900 text-gray-700 dark:text-gray-300
-                           hover:bg-blue-50 dark:hover:bg-blue-950/40 hover:text-blue-600 dark:hover:text-blue-400
-                           border border-gray-200 dark:border-gray-800
-                           transition-all duration-150"
-              >
-                {icon}
-                {label}
-              </Link>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Footer Note */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.9 }}
-          className="mt-10 text-xs text-gray-400 dark:text-gray-600"
-        >
-          {t('notFound.footerNote')}
-        </motion.p>
+          <button type="button" data-not-found-code aria-label={t('notFound.errorCode')} onClick={() => setClickCount(count => count + 1)}
+            className="site-focus relative block w-full rounded-3xl text-[#0069df] transition-colors hover:text-[#0058bf] dark:text-[#66a8ff] dark:hover:text-[#8dc2ff]">
+            {/* A deliberately broken zero: a minimal, flat VKify error mark. */}
+            <svg viewBox="0 0 620 220" className="block h-auto w-full" fill="currentColor" aria-hidden="true">
+              <path fillRule="evenodd" d="M118 12H164V129H201V168H164V208H118V168H20V134L118 12ZM118 71 62 129H118Z" />
+              <path d="M364.45 50.6A77 84 0 1 1 329.9 28.86" fill="none" stroke="currentColor" strokeWidth="40" strokeLinecap="butt" />
+              <path fillRule="evenodd" transform="translate(399 0)" d="M118 12H164V129H201V168H164V208H118V168H20V134L118 12ZM118 71 62 129H118Z" />
+            </svg>
+            <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center"><Logo className="h-auto w-[10%]" /></span>
+          </button>
+        </div>
+        <h1 className="mt-8 font-display text-[clamp(1.75rem,4vw,2.75rem)] font-bold leading-tight tracking-tight text-gray-950 dark:text-white sm:mt-10">
+          {t('notFound.title')}
+        </h1>
+        <Button to="/" data-not-found-home className="mt-6 gap-2 sm:mt-7">
+          <Home className="size-4 shrink-0" aria-hidden="true" />{t('notFound.home')}
+        </Button>
       </div>
     </div>
   )

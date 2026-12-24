@@ -767,6 +767,8 @@ export const ru = {
   },
 
   notFound: {
+    errorCode: 'Код ошибки 404',
+    easterEgg: 'Секрет найден!',
     seoTitle: 'Страница не найдена',
     seoDescription: 'Запрашиваемая страница не существует',
     title: 'Страница не найдена',

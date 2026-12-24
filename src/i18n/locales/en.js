@@ -767,6 +767,8 @@ export const en = {
   },
 
   notFound: {
+    errorCode: 'Error code 404',
+    easterEgg: 'You found the secret!',
     seoTitle: 'Page not found',
     seoDescription: 'The requested page does not exist',
     title: 'Page not found',
