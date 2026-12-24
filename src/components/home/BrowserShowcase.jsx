@@ -3,16 +3,12 @@ import { ArrowUpRight, Check } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import VkMockup from '../common/VkMockup'
 import { useTranslation } from '../../i18n'
-import { themes } from '../../data/themes'
-import { isDarkColor } from '../../utils/colors'
+import previewThemes from 'virtual:vkify-home-palettes'
 
 // The first palette is a branded demo; the other three are actual catalogue presets.
 const palettes = [
   { name: 'VKify', bg: '#0b1220', card: '#152238', accent: '#0077ff' },
-  ...['rose-pine', 'nord', 'dracula'].map(id => {
-    const theme = themes.find(item => item.id === id)
-    return { id: theme.id, name: theme.name, ...theme.preview }
-  }),
+  ...previewThemes.map(({ id, name, preview }) => ({ id, name, ...preview })),
 ]
 const demoSettings = { block_depth: true }
 let lastSelected = 0
@@ -39,14 +35,14 @@ export default function BrowserShowcase() {
               settings={demoSettings} demoProfile={{ lang, subtitle: t('ecosystem.previewLabel') }} />
           </div>
         </div>
-        <div className="flex flex-col gap-1 px-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-4">
-          <fieldset className="flex min-w-0 shrink-0 items-center justify-center gap-1 sm:justify-start">
+        <div className="flex flex-col gap-2 px-2 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-4 sm:py-4">
+          <fieldset className="flex min-w-0 shrink-0 items-center justify-center gap-1.5 sm:justify-start">
             <legend className="sr-only">{t('ecosystem.tryTheme')}</legend>
             {palettes.map((theme, index) => (
               <button key={theme.name} type="button" aria-label={theme.name} title={theme.name} aria-pressed={selected === index} onClick={() => select(index)}
-                className={'grid size-11 shrink-0 place-items-center rounded-xl border-2 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:focus-visible:outline-cyan-300 ' + (selected === index ? 'border-blue-600 bg-white/90 shadow-sm dark:border-blue-400 dark:bg-gray-950' : 'border-transparent hover:bg-blue-500/10')}>
-                <span className="relative grid size-8 overflow-hidden rounded-full border border-gray-400/70 shadow-sm" style={{ background: 'linear-gradient(135deg, ' + theme.bg + ' 48%, ' + theme.accent + ' 48%)' }}>
-                  {selected === index && <span className="absolute bottom-0.5 right-0.5 grid size-[19px] place-items-center rounded-full" style={{ backgroundColor: theme.accent, color: isDarkColor(theme.accent) ? '#fff' : '#030712' }}><Check className="size-3.5" strokeWidth={3} /></span>}
+                className={'site-focus grid size-11 shrink-0 place-items-center rounded-full transition-colors ' + (selected === index ? 'bg-blue-100 dark:bg-blue-500/15' : 'hover:bg-gray-100 dark:hover:bg-gray-700/70')}>
+                <span className="relative grid size-8 place-items-center rounded-full border border-gray-400/70 shadow-sm" style={{ background: 'linear-gradient(135deg, ' + theme.bg + ' 48%, ' + theme.accent + ' 48%)' }}>
+                  {selected === index && <><span aria-hidden="true" className="pointer-events-none absolute -inset-[4px] rounded-full border-2 border-blue-600 dark:border-blue-400" /><span data-selected-palette-indicator aria-hidden="true" className="grid size-5 place-items-center rounded-full bg-[#005cc5] text-white ring-2 ring-white dark:ring-gray-950"><Check className="size-3.5" strokeWidth={2.8} /></span></>}
                 </span>
               </button>
             ))}

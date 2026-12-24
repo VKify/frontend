@@ -4,6 +4,7 @@ import { scrollWithOffset } from '../utils/scroll'
 import { products } from '../data/products'
 import SEO from '../components/common/SEO'
 import Hero from '../components/home/Hero'
+import Hero3DCard from '../components/home/Hero3DCard'
 import Features from '../components/home/Features'
 import WhatsNew from '../components/home/WhatsNew'
 import HowItWorks from '../components/home/HowItWorks'
@@ -32,7 +33,7 @@ export default function Browser() {
         description={t('seo.homeDescription')}
         appSchema
       />
-      <Hero />
+      <Hero visual={<Hero3DCard />} />
       <SupportedBrowsers />
       <Features />
       <WhatsNew />

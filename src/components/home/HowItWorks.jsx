@@ -278,9 +278,9 @@ export default function HowItWorks() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mt-12 text-center"
+          className="mt-12 flex justify-center"
         >
-          <InstallButton size="lg" label={t('common.installFree')} />
+          <InstallButton size="lg" className="w-full max-w-md sm:w-auto" label={t('common.installFree')} />
         </motion.div>
       </div>
     </Section>

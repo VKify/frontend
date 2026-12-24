@@ -484,3 +484,8 @@ body {
 .site-donate-dialog::backdrop { background: rgb(3 7 18 / .58); }
 .site-donate-dialog[open] { animation: site-menu-in 140ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { .site-donate-dialog[open] { animation: none; } }
+
+/* The catalogue reserves each preview's existing 4:3 geometry. Decorative
+   offscreen subtrees need not be laid out or painted until they approach the
+   viewport. The 78 links, names, filter results and preview DOM remain intact. */
+.theme-card-preview { content-visibility: auto; }

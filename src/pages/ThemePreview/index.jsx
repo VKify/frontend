@@ -20,13 +20,20 @@ import { themeTagLabel } from '../../utils/themeLabels'
 export default function ThemePreview() {
     const { t } = useTranslation()
     const { encoded } = useParams()
-    const [themeData, setThemeData] = useState(null)
-    const [error,     setError]     = useState(false)
-    const [editing,   setEditing]   = useState(false)
-    const originalRef = useRef(null)   // исходные настройки для сброса
-
     const link = useCopyToClipboard()
     const { settings: extensionSettings, detected, applied, applying, applyError, apply, showInstallModal, closeInstallModal } = useApplyToVK(3000)
+
+    // Both the default editor and shared themes can be decoded synchronously.
+    // Do not replace a visible static preview with a one-frame spinner.
+    function initialTheme() {
+        if (encoded) return decodeTheme(encoded)
+        const settings = { ...contract.defaults, ...Object.fromEntries(Object.entries(extensionSettings || {}).filter(([key]) => contract.keys.includes(key))) }
+        return { settings, meta: { name: t('themePreview.defaultName'), description: t('themePreview.defaultDescription'), tags: [] } }
+    }
+    const [themeData, setThemeData] = useState(initialTheme)
+    const [error, setError] = useState(() => Boolean(encoded && !themeData))
+    const [editing, setEditing] = useState(!encoded)
+    const originalRef = useRef(themeData?.settings || null)
 
     useEffect(() => {
         setError(false)
@@ -68,7 +75,7 @@ export default function ThemePreview() {
     if (error) {
         return (
             <div className="min-h-screen bg-white dark:bg-gray-950 flex items-center justify-center px-4">
-                <SEO title={t('themePreview.notFoundTitle')} />
+                <SEO title={t('themePreview.notFoundTitle')} url="/theme/" robots="noindex, follow" />
                 <div className="text-center max-w-md">
                     <div className="w-16 h-16 rounded-2xl bg-red-100 dark:bg-red-950/50 flex items-center justify-center mx-auto mb-4">
                         <AlertCircle className="w-8 h-8 text-red-500" />
@@ -104,7 +111,7 @@ export default function ThemePreview() {
             <SEO
                 title={t('themePreview.seoTitle', { name: meta.name })}
                 description={meta.description || t('themePreview.seoDescription', { count: paramCount })}
-                url={encoded ? `/theme/${encoded}` : "/theme/"}
+                url="/theme/" robots="noindex, follow"
             />
 
             <DetailNavbar

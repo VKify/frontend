@@ -151,7 +151,7 @@ export default function NotFound() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-gray-50 via-white to-gray-50 dark:from-gray-900 dark:via-gray-950 dark:to-gray-900 pt-20 pb-16 relative overflow-hidden">
       <SEO
         title={t('notFound.seoTitle')}
-        description={t('notFound.seoDescription')}
+        description={t('notFound.seoDescription')} robots="noindex, follow"
       />
 
       {/* Floating Particles */}

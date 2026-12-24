@@ -5,6 +5,9 @@ import SEO from '../components/common/SEO'
 import VersionCard from '../components/changelog/VersionCard'
 import { changelog, localizeRelease } from '../data/changelog'
 import { useTranslation } from '../i18n'
+import { usePublishedReleases } from '../hooks/usePublishedReleases'
+import { localizePublished, mergePublished, filterPublished } from '../services/publishedReleases'
+import { PublishedVersionCard } from '../components/changelog/PublishedRelease'
 
 const filters = [
   { id: 'all', icon: Layers },
@@ -16,6 +19,8 @@ const filters = [
 export default function Changelog() {
   const { t, lang } = useTranslation()
   const [params, setParams] = useSearchParams()
+  const { releases: published, status, retry } = usePublishedReleases()
+  const archive = useMemo(() => mergePublished(changelog, published), [published])
   const requested = params.get('type')
   const activeFilter = filters.some(filter => filter.id === requested) ? requested : 'all'
   const query = params.get('q') || ''
@@ -29,7 +34,8 @@ export default function Changelog() {
   }
   const results = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase()
-    return changelog.map(raw => {
+    return archive.map(raw => {
+      if (raw.imported) return filterPublished(localizePublished(raw, lang), activeFilter, needle)
       const release = localizeRelease(raw, lang)
       const matchesRelease = [release.version, release.title].some(text => text.toLocaleLowerCase().includes(needle))
       const changes = Object.fromEntries(['new', 'fixed', 'improved'].map(type => [
@@ -39,9 +45,9 @@ export default function Changelog() {
           (!needle || matchesRelease || text.toLocaleLowerCase().includes(needle))),
       ]))
       return { ...release, changes }
-    }).filter(release => Object.values(release.changes).some(items => items.length))
-  }, [activeFilter, query, lang])
-  const count = results.reduce((total, release) => total + Object.values(release.changes).reduce((sum, items) => sum + items.length, 0), 0)
+    }).filter(release => release && (release.imported || Object.values(release.changes).some(items => items.length)))
+  }, [activeFilter, query, lang, archive])
+  const count = results.reduce((total, release) => total + (release.imported ? release.sections.reduce((sum, section) => sum + section.items.length, 0) : Object.values(release.changes).reduce((sum, items) => sum + items.length, 0)), 0)
 
   return (
     <div className="min-h-screen bg-white pb-20 pt-28 text-gray-900 dark:bg-gray-950 dark:text-white">
@@ -71,9 +77,11 @@ export default function Changelog() {
         </section>
 
         <p role="status" className="mb-6 text-sm text-gray-500 dark:text-gray-400">{t('changelogPage.results', { releases: results.length, changes: count })}</p>
+        {status === 'unavailable' && <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gray-200 px-4 py-2 text-sm text-gray-600 dark:border-gray-800 dark:text-gray-400"><span>{t('changelogPage.syncUnavailable')}</span><button type="button" onClick={retry} className="site-focus min-h-11 rounded-lg px-2 font-semibold text-blue-700 dark:text-blue-300">{t('changelogPage.retrySync')}</button></div>}
+        {activeFilter !== 'all' && archive.some(r => r.imported) && <p className="mb-4 text-xs text-gray-500 dark:text-gray-400">{t('changelogPage.originalFilterHint')}</p>}
         <div className="space-y-6">
           {results.map(release => (
-            <VersionCard key={release.version} version={release} isLatest={release.version === changelog[0].version} showChanges={activeFilter !== 'all' || !!query.trim()} />
+            release.imported ? <PublishedVersionCard key={release.version} release={release} isLatest={release.version === archive[0].version} showChanges={activeFilter !== 'all' || !!query.trim()} /> : <VersionCard key={release.version} version={release} isLatest={release.version === archive[0].version} showChanges={activeFilter !== 'all' || !!query.trim()} />
           ))}
         </div>
         {!results.length && (

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import VkLogo from './VkLogo'
 import { isDarkColor } from '../../utils/colors'
 
@@ -5,7 +6,7 @@ import { isDarkColor } from '../../utils/colors'
  * Миниатюрный макет интерфейса VK для карточек превью тем.
  * Принимает цвета темы и рендерит упрощённый UI: навбар, сайдбар, лента.
  */
-export default function VkMiniPreview({ bg, card, accent }) {
+const VkMiniPreview = memo(function VkMiniPreview({ bg, card, accent }) {
     const dark         = isDarkColor(bg)
     const textColor    = dark ? 'rgba(255,255,255,0.75)' : 'rgba(0,0,0,0.60)'
     const textFaint    = dark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.18)'
@@ -90,4 +91,6 @@ export default function VkMiniPreview({ bg, card, accent }) {
             </div>
         </>
     )
-}
+})
+
+export default VkMiniPreview

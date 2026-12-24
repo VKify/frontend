@@ -107,6 +107,11 @@ try{
     await button.asElement().click()
     await page.waitForFunction(()=>new URLSearchParams(location.search).get('category')==='nature')
     await page.waitForSelector(card('lagoon'))
+    // The URL is replaced synchronously; React commits the filtered list on
+    // the following render. Wait for the exact expected DOM, not merely a
+    // card that was already present before clicking, then retain the assertion.
+    const expectedNature = themes.filter(t=>t.category==='nature').map(t=>'/themes/'+t.id)
+    await page.waitForFunction(expected=>JSON.stringify([...document.querySelectorAll('main a[href^="/themes/"]')].map(a=>a.getAttribute('href')))===JSON.stringify(expected),{},expectedNature)
     check(tag+' native category filters both newly synchronized nature themes',await page.$$eval('main a[href^="/themes/"]',a=>a.length),themes.filter(t=>t.category==='nature').length)
     if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'themes-nature-78.png')
     await click(page,card('moss'))

@@ -2,7 +2,6 @@ import { ArrowUpRight, BookOpen, ArrowRight, Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/common/SEO'
 import { ProductMark } from '../components/home/ProductArtwork'
-import DocsToolbar from '../components/docs/DocsToolbar'
 import { DocsContent } from '../components/docs/DocsMotion'
 import DocsSearch from '../components/docs/DocsSearch'
 import { useDocsNavigation } from '../components/docs/DocsNavigation'
@@ -20,14 +19,25 @@ export default function PlatformDocs({ platform }) {
   const title = label('Документация', 'Documentation')
   const ready = products.filter(p => ['browser', 'lampa'].includes(p.id))
   const upcoming = products.filter(p => !ready.includes(p))
+  const seo = <SEO title={platform ? title + ' · ' + name(platform) : title} url={platform ? '/docs/' + platform : '/docs'} robots={platform ? 'noindex, follow' : 'index, follow'} description={platform ? label('Документация находится в разработке. Информация о продукте уже доступна.', 'Documentation is in development. Product information is already available.') : label('Руководства по установке и настройке VKify для браузера и Lampa.', 'Installation and settings guides for VKify browser extension and Lampa.')} />
+  if (platform) return <>
+    {seo}
+    <DocsContent>
+      <article data-docs-article="platform" className="min-w-0 w-full max-w-[780px]">
+          <div className="mb-5 flex h-14 w-14 items-center"><ProductMark product={products.find(p => p.id === platform)} /></div>
+          <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-600 dark:bg-gray-900 dark:text-gray-400"><Clock3 className="size-3.5" />{label('Документация в разработке', 'Documentation in development')}</span>
+          <h1 tabIndex={-1} className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">{name(platform)}</h1>
+          <p className="mt-3 max-w-[60ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">{label('Инструкции появятся здесь. О самом продукте можно узнать уже сейчас.', 'Guides will appear here. You can explore the product now.')}</p>
+          <Link to={'/' + platform} className="site-focus mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500">{label('О продукте', 'Explore the product')}<ArrowUpRight className="size-4" /></Link>
+        </article>
+    </DocsContent>
+  </>
   return (
     <div className="relative isolate min-h-screen bg-white pb-20 pt-28 text-gray-900 dark:bg-gray-950 dark:text-white">
-      <SEO title={platform ? title + ' · ' + name(platform) : title} url={platform ? '/docs/' + platform : '/docs'} />
+      {seo}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,rgba(0,119,255,0.12),transparent_70%)]" />
       <div data-docs-shell className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {platform && <DocsToolbar active={platform} />}
         <DocsContent>
-        {!platform ? <>
           <div className="grid items-end gap-6 border-b border-gray-200 pb-8 dark:border-gray-800 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-10">
             <div>
               <div className="mb-5 flex size-12 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 text-blue-500"><BookOpen className="size-6" aria-hidden="true" /></div>
@@ -49,13 +59,7 @@ export default function PlatformDocs({ platform }) {
           </div>
           <div className="mb-4 mt-12 flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400"><Clock3 className="size-4" />{label('Документация в разработке', 'Documentation in development')}</div>
           <div className="grid gap-3 lg:grid-cols-3">{upcoming.map(product => <Link key={product.id} to={'/docs/' + product.id} className="flex items-center gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="w-12 shrink-0"><ProductMark product={product} /></span><span className="min-w-0 flex-1 font-medium">{name(product.id)}</span><ArrowRight className="size-4 shrink-0 text-gray-400" /></Link>)}</div>
-        </> : <div className="mx-auto max-w-xl py-12 text-center sm:py-20">
-          <div className="mx-auto mb-6 w-20"><ProductMark product={products.find(p => p.id === platform)} /></div>
-          <h1 tabIndex={-1} className="text-3xl font-bold sm:text-4xl">{name(platform)}</h1>
-          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500 dark:bg-gray-900 dark:text-gray-400"><Clock3 className="size-3.5" />{label('Документация в разработке', 'Documentation in development')}</span>
-          <p className="mt-5 text-gray-600 dark:text-gray-400">{label('Инструкции появятся здесь. О самом продукте можно узнать уже сейчас.', 'Guides will appear here. You can explore the product now.')}</p>
-          <Link to={'/' + platform} className="mt-8 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500">{label('О продукте', 'Explore the product')}<ArrowUpRight className="size-4" /></Link>
-        </div>}
+
         </DocsContent>
       </div>
     </div>

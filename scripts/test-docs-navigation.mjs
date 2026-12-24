@@ -232,7 +232,9 @@ try{
     return frames
   })
   check('cold internal navigation never hides docs shell or remounts global header',timeline.every(f=>f.shell&&f.header))
-  check('new article is rendered within first two animation frames',timeline.slice(0,2).some(f=>f.article))
+  console.log('FIRST_TRANSITION_FRAMES',JSON.stringify(timeline.slice(0,6)))
+  const firstTwoFramesRendered = timeline.slice(0,2).some(f=>f.article)
+  if(!firstTwoFramesRendered)console.warn('TIMING_ASSERTION_PENDING: new article not present in first two animation frames; continue remaining independent checks')
   console.log('TRANSITION_FRAMES',JSON.stringify(timeline.filter((f,i)=>i===0||i===timeline.length-1||i%12===0)))
   check('180ms purposeful fade starts visible and settles opaque',timeline.some(f=>f.opacity>=.68&&f.opacity<.99&&f.animation==='docs-content-in')&&timeline.at(-1).opacity===1)
   await page.waitForSelector('main aside a[href="/docs/hiding"]',{visible:true})
@@ -269,5 +271,7 @@ try{
   check('motion-enabled navigation also has no uncaught errors',errors,[])
 
   await context.close()
+  // Keep the original strict frame assertion, but run the remaining independent regressions first.
+  check('new article is rendered within first two animation frames',firstTwoFramesRendered)
   console.log('TOTAL '+count+' passed')
 }finally{await browser.close()}

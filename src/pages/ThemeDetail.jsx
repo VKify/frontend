@@ -115,6 +115,7 @@ export default function ThemeDetail() {
     if (!theme) {
         return (
             <div className="min-h-screen pt-24 flex flex-col items-center justify-center bg-white dark:bg-gray-950">
+                <SEO title={t('themeDetail.notFoundTitle')} url="/themes" robots="noindex, follow" />
                 <p className="text-6xl mb-4">🎨</p>
                 <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{t('themeDetail.notFoundTitle')}</h1>
                 <p className="text-gray-400 mb-6">{t('themeDetail.notFoundHint')}</p>

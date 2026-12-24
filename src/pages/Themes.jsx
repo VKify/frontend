@@ -32,7 +32,7 @@ function ThemeCard({ theme, catalogState, rememberPosition }) {
     return (
         <Link to={`/themes/${theme.id}`} state={catalogState} onClick={rememberPosition} className="group block rounded-2xl focus-visible:outline-blue-500">
             <div
-                className="relative rounded-2xl overflow-hidden border border-black/5 dark:border-white/5
+                className="theme-card-preview relative rounded-2xl overflow-hidden border border-black/5 dark:border-white/5
                            transition-all duration-150 group-hover:-translate-y-1.5 group-hover:shadow-2xl"
                 style={{ background: theme.preview.bg, aspectRatio: '4/3' }}
             >

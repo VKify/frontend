@@ -299,6 +299,9 @@ try {
       check(tag+' clipboard denial still offers manual copy',true)
       await click(page,'#lampa-install a[href="/docs/lampa"]')
       await page.waitForFunction(()=>location.pathname==='/docs/lampa',{timeout:5000})
+      // Wait for the guide to commit, not only the URL change (Suspense can
+      // keep the previous route visible until its cold chunk resolves).
+      await page.waitForSelector('[data-docs-article]',{visible:true})
       check(tag+' documentation opened',true)
       await page.goBack({waitUntil:'networkidle2'})
       await page.waitForSelector(figure)

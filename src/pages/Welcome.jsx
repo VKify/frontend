@@ -37,11 +37,9 @@ import InstallButton from '../components/common/InstallButton'
 import { TelegramIcon, VKIcon, GitHubIcon } from '../components/common/SocialIcons'
 import { useExtension } from '../hooks/useExtension'
 import config from '../config'
-import { themes } from '../data/themes'
+import featuredThemes from 'virtual:vkify-welcome-palettes'
 import { useTranslation } from '../i18n'
 
-const FEATURED_IDS = ['mocha', 'nord', 'dracula', 'tokyo-night', 'gruvbox', 'github-dark']
-const featuredThemes = FEATURED_IDS.map(id => themes.find(theme => theme.id === id)).filter(Boolean)
 
 // Match the released and current popup's non-default preset action: only
 // ID, background and accent are changed. Do not reset opacity or glass.
@@ -285,7 +283,7 @@ export default function Welcome() {
     <div className="relative min-h-screen overflow-hidden pt-24 pb-16">
       <SEO
         title={t('welcome.seoTitle')}
-        description={t('welcome.seoDescription')}
+        description={t('welcome.seoDescription')} url="/welcome" robots="noindex, follow"
       />
 
       <div className="relative mx-auto max-w-6xl space-y-8 px-4 sm:space-y-10 sm:px-6 lg:px-8">

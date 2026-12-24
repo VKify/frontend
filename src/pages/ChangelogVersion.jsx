@@ -6,15 +6,50 @@ import Button from '../components/common/Button'
 import Badge from '../components/common/Badge'
 import { getVersionBySlug, localizeRelease } from '../data/changelog'
 import { useTranslation } from '../i18n'
+import { usePublishedReleases } from '../hooks/usePublishedReleases'
+import { localizePublished, stableVersion, RELEASES_WEB } from '../services/publishedReleases'
+import { PublishedReleaseNotes, PublishedLanguageNote, ReleaseSourceLink } from '../components/changelog/PublishedRelease'
 
 export default function ChangelogVersion() {
   const { t, lang } = useTranslation()
   const { version } = useParams()
-  const versionData = localizeRelease(getVersionBySlug(version), lang)
+  const local = getVersionBySlug(version)
+  const validRemoteVersion = !local && stableVersion(version) === version
+  const { releases: published, status, retry } = usePublishedReleases(validRemoteVersion)
+  const remote = validRemoteVersion ? published.find(release => release.version === version) : null
+  const versionData = localizeRelease(local, lang)
+
+  if (remote) {
+    const release = localizePublished(remote, lang)
+    const date = new Date(release.date).toLocaleDateString(t('changelogPage.locale'), { day:'numeric', month:'long', year:'numeric', timeZone:'UTC' })
+    return <div data-imported-release-detail={release.version} className="min-h-screen bg-white pb-16 pt-24 dark:bg-gray-950">
+      <SEO title={t('changelogPage.versionSeoTitle', { version: release.version })} description={t('changelogPage.versionSeoDescription', { title: release.title, version: release.version })} locale={lang} url={`/browser/changelog/${release.version}`} />
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <Link to="/browser/changelog" className="site-focus mb-8 inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 dark:text-gray-400 dark:hover:text-blue-300"><ArrowLeft className="size-4" aria-hidden="true" />{t('changelogPage.allUpdates')}</Link>
+        <header className="mb-10">
+          <div className="mb-4 flex flex-wrap items-center gap-3"><Badge variant="version" className="px-4 py-1.5 text-lg">v{release.version}</Badge><p className="flex items-center gap-2 text-gray-500 dark:text-gray-400"><Calendar className="size-4" aria-hidden="true" /><time dateTime={release.date}>{date}</time></p></div>
+          <h1 className="mb-3 break-words text-4xl font-bold text-gray-900 dark:text-white sm:text-5xl">{release.title}</h1>
+          <PublishedLanguageNote release={release} /><ReleaseSourceLink release={release} />
+        </header>
+        <PublishedReleaseNotes release={release} />
+        <div className="mt-12 flex justify-center"><Button to="/browser/changelog" variant="secondary" className="gap-2"><ArrowLeft className="size-4" aria-hidden="true" />{t('changelogPage.backToListLong')}</Button></div>
+      </div>
+    </div>
+  }
+  if (validRemoteVersion && status !== 'ready') {
+    const unavailable = status === 'unavailable'
+    return <div className="flex min-h-screen items-center justify-center bg-white px-4 pb-16 pt-24 dark:bg-gray-950">
+      <SEO title={t('changelogPage.versionSeoTitle', {version})} url={`/browser/changelog/${version}`} robots="noindex, follow" />
+      <div className="max-w-md text-center"><h1 className="mb-4 text-3xl font-bold text-gray-900 dark:text-white">VKify v{version}</h1><p role="status" className="mb-6 text-gray-600 dark:text-gray-400">{t(unavailable ? 'changelogPage.syncUnavailable' : 'changelogPage.syncLoading')}</p>
+        <div className="flex flex-wrap justify-center gap-3">{unavailable && <Button onClick={retry}>{t('changelogPage.retrySync')}</Button>}<Button to="/browser/changelog" variant="secondary">{t('changelogPage.backToList')}</Button><a className="site-focus inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-blue-700 dark:text-blue-300" href={RELEASES_WEB} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">GitHub Releases</a></div>
+      </div>
+    </div>
+  }
 
   if (!versionData) {
     return (
       <div className="min-h-screen pt-24 pb-16 flex items-center justify-center bg-white dark:bg-gray-950">
+        <SEO title={t('changelogPage.versionNotFound')} url="/browser/changelog" robots="noindex, follow" />
         <div className="text-center">
           <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
             {t('changelogPage.versionNotFound')}
@@ -37,7 +72,7 @@ export default function ChangelogVersion() {
     return new Date(dateString).toLocaleDateString(t('changelogPage.locale'), {
       day: 'numeric',
       month: 'long',
-      year: 'numeric',
+      year: 'numeric', timeZone: 'UTC',
     })
   }
 

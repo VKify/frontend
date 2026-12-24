@@ -789,6 +789,13 @@ export const en = {
   },
 
   changelogPage: {
+    syncUnavailable: 'Could not check for new releases. The saved history is still available.',
+    syncLoading: 'Checking published GitHub releases…',
+    retrySync: 'Try again',
+    sourceRelease: 'Original on GitHub',
+    readOriginal: 'See the GitHub release for its description.',
+    sourceLanguage: { ru: 'Original release notes are in Russian.', en: 'Original release notes are in English.', original: 'Release notes in the original language.' },
+    originalFilterHint: 'Filters include only categories explicitly labelled in the original release notes.',
     filterHelp: "The VKify browser extension release history. Choose a change type or search for a feature to see only matching entries.",
     searchLabel: "Search release history",
     searchPlaceholder: "Version, feature, or change description",

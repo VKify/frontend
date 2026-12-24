@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, matchPath } from 'react-router-dom'
 import { lazy, Suspense, useLayoutEffect } from 'react'
 import ScrollToTop from './components/common/ScrollToTop'
 import Header from './components/common/Header'
@@ -9,25 +9,53 @@ import Analytics from './components/common/Analytics'
 import { products } from './data/products'
 import { BACKGROUND_DOC, WEB_WALLPAPER_GUIDE } from './data/legacyWallpaperRoutes'
 
-const Browser = lazy(() => import('./pages/Browser'))
-const Android = lazy(() => import('./pages/Android'))
-const Lampa = lazy(() => import('./pages/Lampa'))
-const ProductComingSoon = lazy(() => import('./pages/ProductComingSoon'))
-const Home = lazy(() => import('./pages/Home'))
-const Welcome = lazy(() => import('./pages/Welcome'))
-const Uninstall = lazy(() => import('./pages/Uninstall'))
-const Changelog = lazy(() => import('./pages/Changelog'))
-const ChangelogVersion = lazy(() => import('./pages/ChangelogVersion'))
-const News = lazy(() => import('./pages/News'))
-const NewsPost = lazy(() => import('./pages/NewsPost'))
-const DocsWorkspace = lazy(() => import('./pages/DocsWorkspace'))
-const Privacy = lazy(() => import('./pages/Privacy'))
-const Terms = lazy(() => import('./pages/Terms'))
-const NotFound = lazy(() => import('./pages/NotFound'))
-const Themes = lazy(() => import('./pages/Themes'))
-const ThemePreview = lazy(() => import('./pages/ThemePreview'))
-const ThemeDetail = lazy(() => import('./pages/ThemeDetail'))
-const FirefoxInstall = lazy(() => import('./pages/FirefoxInstall'))
+// A prerendered document is a browser snapshot, not React server markup.
+// Warm just its matching route before replacing that snapshot. For ordinary
+// in-app navigation the original React.lazy / Suspense behavior stays intact.
+function entryRoute(importer) {
+    const LazyPage = lazy(importer)
+    let entryComponent
+    function Page(props) {
+        const Component = entryComponent || LazyPage
+        return <Component {...props} />
+    }
+    Page.preload = async () => { entryComponent = (await importer()).default }
+    return Page
+}
+
+const Browser = entryRoute(() => import('./pages/Browser'))
+const Android = entryRoute(() => import('./pages/Android'))
+const Lampa = entryRoute(() => import('./pages/Lampa'))
+const ProductComingSoon = entryRoute(() => import('./pages/ProductComingSoon'))
+const Home = entryRoute(() => import('./pages/Home'))
+const Welcome = entryRoute(() => import('./pages/Welcome'))
+const Uninstall = entryRoute(() => import('./pages/Uninstall'))
+const Changelog = entryRoute(() => import('./pages/Changelog'))
+const ChangelogVersion = entryRoute(() => import('./pages/ChangelogVersion'))
+const News = entryRoute(() => import('./pages/News'))
+const NewsPost = entryRoute(() => import('./pages/NewsPost'))
+const DocsWorkspace = entryRoute(() => import('./pages/DocsWorkspace'))
+const Privacy = entryRoute(() => import('./pages/Privacy'))
+const Terms = entryRoute(() => import('./pages/Terms'))
+const NotFound = entryRoute(() => import('./pages/NotFound'))
+const Themes = entryRoute(() => import('./pages/Themes'))
+const ThemePreview = entryRoute(() => import('./pages/ThemePreview'))
+const ThemeDetail = entryRoute(() => import('./pages/ThemeDetail'))
+const FirefoxInstall = entryRoute(() => import('./pages/FirefoxInstall'))
+
+export function preloadEntryRoute(pathname) {
+    const routes = [
+        ['/', Home], ['/browser', Browser], ['/android', Android], ['/lampa', Lampa],
+        ...products.filter(p => p.status !== 'ready' && p.id !== 'android').map(p => [p.href, ProductComingSoon]),
+        ['/welcome', Welcome], ['/uninstall', Uninstall], ['/browser/changelog', Changelog],
+        ['/browser/changelog/:version', ChangelogVersion], ['/news', News], ['/news/:slug', NewsPost],
+        ['/docs/*', DocsWorkspace], ['/privacy', Privacy], ['/terms', Terms], ['/themes', Themes],
+        ['/theme/:encoded?', ThemePreview], ['/themes/:id', ThemeDetail], ['/firefox', FirefoxInstall],
+        ['/changelog', Changelog], ['/changelog/:version', ChangelogVersion],
+        ['/wallpapers/*', DocsWorkspace],
+    ]
+    return (routes.find(([pattern]) => matchPath({ path: pattern, end: true }, pathname))?.[1] || NotFound).preload()
+}
 
 function LegacyChangelog() {
     const { pathname, search, hash } = useLocation()
@@ -39,9 +67,15 @@ function LegacyWallpaperGuide() {
     return <Navigate to={WEB_WALLPAPER_GUIDE + hash} replace />
 }
 
-function PrerenderReady() {
+function EntryReady() {
     useLayoutEffect(() => {
-        window.__VKIFY_PRERENDER_READY = true
+        if (window.__PRERENDER_INJECTED?.isPrerender) {
+            window.__VKIFY_PRERENDER_READY = true
+        } else {
+            const root = document.getElementById('root')
+            root?.removeAttribute('data-vkify-snapshot')
+            root?.setAttribute('data-vkify-mounted', 'true')
+        }
     }, [])
     return null
 }
@@ -85,7 +119,7 @@ function App() {
                         <Route path="*" element={<NotFound />} />
                     </Routes>
                     <ScrollToTop />
-                    {isPrerender && <PrerenderReady />}
+                    <EntryReady />
                 </Suspense>
             </main>
             <Footer seamless={isHome || isWelcome} />

@@ -1,9 +1,8 @@
 import { Check, Code2, FolderTree, Globe2, Settings2 } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { WEB_WALLPAPER_GUIDE } from '../data/webWallpaperGuide'
-import { BACKGROUND_DOC, WEB_WALLPAPER_GUIDE as GUIDE_PATH } from '../data/legacyWallpaperRoutes'
+import { WEB_WALLPAPER_GUIDE as GUIDE_PATH } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
-import DocsToolbar from '../components/docs/DocsToolbar'
 import { DocsContent } from '../components/docs/DocsMotion'
 import { DocsToc, useDocsNavigation } from '../components/docs/DocsNavigation'
 
@@ -34,10 +33,8 @@ export default function WebWallpaperGuide() {
   const activeSection = useDocsNavigation(WEB_WALLPAPER_GUIDE.features, WEB_WALLPAPER_GUIDE.slug)
 
   return (
-    <div className="min-h-screen bg-white pb-20 pt-24 dark:bg-gray-950">
+    <>
       <SEO title={meta.seoTitle} description={meta.seoDescription} url={GUIDE_PATH} />
-      <div data-docs-shell className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <DocsToolbar active="browser" back={BACKGROUND_DOC} label={lang === 'ru' ? 'Настройка фона' : 'Background settings'} />
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]">
         <article data-docs-article="wide" className="w-full min-w-0">
         <DocsToc features={WEB_WALLPAPER_GUIDE.features} active={activeSection} mobile />
@@ -84,7 +81,6 @@ export default function WebWallpaperGuide() {
         </article>
         <DocsToc features={WEB_WALLPAPER_GUIDE.features} active={activeSection} />
         </div>
-      </div>
-    </div>
+    </>
   )
 }

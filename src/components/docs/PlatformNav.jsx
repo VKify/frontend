@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '../../i18n'
 import { ProductMark } from '../home/ProductArtwork'
@@ -6,7 +6,7 @@ import { ProductMark } from '../home/ProductArtwork'
 export default function PlatformNav({ active }) {
   const { lang } = useTranslation()
   const nav = useRef(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const strip = nav.current, item = strip?.querySelector('[aria-current=page]')
     if (!strip || !item) return
     const box = strip.getBoundingClientRect(), selected = item.getBoundingClientRect()

@@ -21,7 +21,6 @@ import { socialIcons } from './SocialIcons'
 import config from '../../config'
 import { products } from '../../data/products'
 import { useTranslation } from '../../i18n'
-import { getLatestVersion } from '../../data/changelog'
 import { useExtension } from '../../hooks/useExtension'
 import { scrollWithOffset, getActiveSection, scrollToTop } from '../../utils/scroll'
 
@@ -131,33 +130,34 @@ function NavItem({ item, isActive }) {
 
   if (item.isAnchor) {
     return (
-      <HashLink to={item.href} scroll={scrollWithOffset} className={baseClasses}>
+      <HashLink to={item.href} scroll={scrollWithOffset} className={baseClasses} aria-current={isActive ? 'location' : undefined}>
         {content}
       </HashLink>
     )
   }
 
   return (
-    <Link to={item.href} className={baseClasses}>
+    <Link to={item.href} className={baseClasses} aria-current={isActive ? 'page' : undefined}>
       {content}
     </Link>
   )
 }
 
-function ProductsMenu({ pathname }) {
+function ProductsMenu({ pathname, sectionActive }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const close = useCallback(() => setOpen(false), [])
   const active = products.some(product => product.href === pathname)
+  const parentOnly = active && sectionActive
 
   useEffect(close, [pathname, close])
 
   return (
     <div ref={ref}>
-      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls="products-menu"
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-controls="products-menu" data-products-menu-trigger data-product-current={active || undefined}
         onClick={() => setOpen(value => !value)}
-        className={`site-focus flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${active ? 'site-primary-action' : 'text-gray-700 hover:bg-white dark:text-gray-200 dark:hover:bg-gray-700'}`}>
+        className={`site-focus flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors ${active && !parentOnly ? 'site-primary-action' : parentOnly ? 'text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-500/10' : 'text-gray-700 hover:bg-white dark:text-gray-200 dark:hover:bg-gray-700'}`}>
         {t('ecosystem.products')}<ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <FloatingMenu align="left" id="products-menu" label={t('ecosystem.products')} open={open} onClose={close} anchorRef={ref}>
@@ -368,10 +368,7 @@ export default function Header() {
   const isHomePage = location.pathname === '/'
   const isDetailRoute = DETAIL_ROUTES.test(location.pathname)
 
-  const latestVersion = useMemo(() => {
-    const latest = getLatestVersion()
-    return latest?.version || '1.0.0'
-  }, [])
+  const latestVersion = config.app.version
 
   const { detected, version: extensionVersion } = useExtension()
 
@@ -447,8 +444,8 @@ export default function Header() {
             <HeaderLogo isScrolled={isScrolled} isHomePage={isHomePage} />
 
             <div className="hidden xl:flex items-center">
-              <div className="flex items-center bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-1.5">
-                <ProductsMenu pathname={location.pathname} />
+              <div className="flex items-center gap-0.5 bg-gray-100/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-full p-1.5">
+                <ProductsMenu pathname={location.pathname} sectionActive={navigation.some(checkIsActive)} />
                 {navigation.map((item) => (
                   <NavItem key={item.name} item={item} isActive={checkIsActive(item)} />
                 ))}

@@ -13,7 +13,7 @@ export default function Uninstall() {
     <div className="min-h-screen pt-24 pb-16 bg-gradient-to-b from-orange-50 to-white dark:from-gray-900 dark:to-gray-950">
       <SEO
         title={t('uninstall.seoTitle')}
-        description={t('uninstall.seoDescription')}
+        description={t('uninstall.seoDescription')} url="/uninstall" robots="noindex, follow"
       />
 
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">

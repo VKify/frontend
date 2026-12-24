@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <title>VKify</title>
+  <meta name="robots" content="noindex, follow" />
   <script>
     // GitHub Pages SPA fallback:
     // сохраняем полный URL в sessionStorage и возвращаем пользователя на /,
     // откуда index.html восстанавливает путь через history.replaceState.
-    sessionStorage.redirect = location.href;
-    location.replace('/');
+    try { sessionStorage.redirect = location.href; location.replace('/'); } catch (_) { /* The fallback link is still available. */ }
   </script>
 </head>
-<body></body>
+<body><p>Страница VKify не найдена. / Page not found.</p><a href="/">VKify</a></body>
 </html>

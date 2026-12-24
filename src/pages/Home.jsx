@@ -1,5 +1,6 @@
 import Roadmap from '../components/home/Roadmap'
 import Hero from '../components/home/Hero'
+import EcosystemHeroVisual from '../components/home/EcosystemHeroVisual'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import SEO from '../components/common/SEO'
@@ -20,7 +21,7 @@ export default function Home() {
   return (
     <div className="text-gray-900 dark:text-white">
       <SEO title={t('ecosystem.seoTitle')} description={t('ecosystem.subtitle')} image="/og/products/ecosystem.png" locale={lang} />
-      <Hero ecosystem />
+      <Hero ecosystem visual={<EcosystemHeroVisual />} />
 
       <Section id="products" variant="transparent" className="!py-20 sm:!py-24 lg:!py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

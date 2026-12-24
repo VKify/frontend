@@ -3,13 +3,24 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import prerender from '@prerenderer/rollup-plugin'
-import { themeIds }     from './src/data/themes.js'
+import { themes, themeIds } from './src/data/themes.js'
 import { legacyWallpaperRedirects, WEB_WALLPAPER_GUIDE } from './src/data/legacyWallpaperRoutes.js'
-import { newsSlugs }    from './src/data/news.js'
+import { news, newsSlugs } from './src/data/news.js'
 import { changelog } from './src/data/changelog.js'
 import { docsSlugs }    from './src/data/docs.js'
 
 import { products } from './src/data/products.js'
+import config from './src/config/index.js'
+import { renderSitemap } from './scripts/site-sitemap.mjs'
+import { homeNewsPreview, themePreviewSubset, HOME_THEME_IDS, WELCOME_THEME_IDS } from './scripts/home-news-preview.mjs'
+
+const entryPreviews = {
+  'virtual:vkify-home-news': homeNewsPreview(news),
+  'virtual:vkify-home-palettes': themePreviewSubset(themes, HOME_THEME_IDS),
+  'virtual:vkify-welcome-palettes': themePreviewSubset(themes, WELCOME_THEME_IDS, true),
+}
+
+if (config.app.version !== changelog[0]?.version) throw new Error('Public version differs from the latest changelog entry')
 
 const pageErrors = new WeakMap()
 let redirectOutputDirectory
@@ -33,12 +44,18 @@ export default defineConfig({
   plugins: [
     react(),
     {
+      name: 'entry-preview-projections',
+      resolveId(id) { return Object.hasOwn(entryPreviews, id) ? '\0' + id : null },
+      load(id) { const key = id.slice(1); return id.startsWith('\0') && Object.hasOwn(entryPreviews, key) ? `export default ${JSON.stringify(entryPreviews[key])}` : null },
+    },
+    {
       name: 'legacy-page-redirects',
       configResolved(config) {
         // Respect an alternate build.outDir, including safe temporary builds.
         redirectOutputDirectory = resolve(config.root, config.build.outDir)
       },
       closeBundle() {
+        writeFileSync(resolve(redirectOutputDirectory, 'sitemap.xml'), renderSitemap())
         const redirectPages = [
           ...['', ...changelog.map(({ version }) => '/' + version)].map(suffix => ({
             path: '/changelog' + suffix, target: '/browser/changelog' + suffix,
@@ -79,9 +96,13 @@ export default defineConfig({
             // The HTML snapshot only needs the local app and its route metadata.
             skipThirdPartyRequests: true,
             inject: { isPrerender: true },
-            pageSetup(page) {
+            async pageSetup(page) {
               const errors = []
-              pageErrors.set(page, errors)
+                            pageErrors.set(page, errors)
+              await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }])
+              await page.evaluateOnNewDocument(() => {
+                try { localStorage.setItem('vkify-lang', 'ru'); localStorage.setItem('vkify-theme', 'dark') } catch {}
+              })
               page.on('pageerror', error => errors.push(error.message))
             },
             async pageHandler(page, route) {
@@ -90,7 +111,11 @@ export default defineConfig({
                   () => window.__VKIFY_PRERENDER_READY && document.head.querySelector('meta[property="og:title"]'),
                   { polling: 100, timeout: 30_000 },
                 )
-                await ready.dispose()
+                                await ready.dispose()
+                await page.evaluate(() => {
+                  const root = document.getElementById('root')
+                  root?.setAttribute('data-vkify-snapshot', location.pathname)
+                })
               } catch (error) {
                 const details = pageErrors.get(page).join('; ')
                 throw new Error(`Could not prerender ${route}: ${details || error.message}`, { cause: error })

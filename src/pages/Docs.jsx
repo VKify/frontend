@@ -9,7 +9,6 @@ import { lampaDocs } from '../data/lampaDocs'
 import { WEB_WALLPAPER_GUIDE } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 import ImageLightbox from '../components/docs/ImageLightbox'
-import DocsToolbar from '../components/docs/DocsToolbar'
 import { ProductMark } from '../components/home/ProductArtwork'
 import { DocsContent } from '../components/docs/DocsMotion'
 import dimensions from '../data/docsMediaDimensions.json'
@@ -108,16 +107,8 @@ export default function Docs({ platform }) {
   }
 
   return (
-    <div className="relative min-h-screen pt-24 pb-20 bg-white dark:bg-gray-950">
+    <>
       <SEO title={meta.seoTitle} description={meta.seoDescription} url={`/docs/${doc.slug}`} />
-
-      {/* Декоративный градиент за шапкой */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[420px] overflow-hidden">
-        <div className="absolute left-1/2 top-[-140px] h-[360px] w-[760px] max-w-[130vw] -translate-x-1/2 rounded-full bg-[#0077ff]/15 blur-[120px] dark:bg-[#0077ff]/25" />
-      </div>
-
-      <div data-docs-shell className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <DocsToolbar active={isLampa ? 'lampa' : 'browser'} />
         {!isLampa && <DocsSectionSelect documents={sections} current={doc.slug} />}
         <div className={isLampa
           ? 'grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]'
@@ -294,7 +285,6 @@ export default function Docs({ platform }) {
           </article>
           <DocsToc features={features} active={activeSection} />
         </div>
-      </div>
-    </div>
+    </>
   )
 }

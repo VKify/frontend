@@ -1,9 +1,7 @@
-import EcosystemHeroVisual from './EcosystemHeroVisual'
 import { motion, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Download, Sparkles, Shield, Palette, Lock, LayoutGrid } from 'lucide-react'
 import Button from '../common/Button'
 import InstallButton from '../common/InstallButton'
-import Hero3DCard from './Hero3DCard'
 import config from '../../config'
 import { useInstall } from '../../hooks/useInstall'
 import { useTranslation } from '../../i18n'
@@ -16,7 +14,8 @@ const features = [
   { Icon: Download, id: 'download', color: 'from-blue-500 to-cyan-500' },
 ]
 
-export default function Hero({ ecosystem = false }) {
+// Each route supplies its existing visual, so the other variant is not downloaded.
+export default function Hero({ ecosystem = false, visual }) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const { handoff } = useInstall()
@@ -150,7 +149,7 @@ export default function Hero({ ecosystem = false }) {
           </div>
 
           {/* Right Column - Visual */}
-          {ecosystem ? <EcosystemHeroVisual /> : <Hero3DCard />}
+          {visual}
         </div>
       </div>
 

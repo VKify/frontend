@@ -1,6 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { news } from '../../data/news'
+import previewNews from 'virtual:vkify-home-news'
 import { useTranslation } from '../../i18n'
 import Section, { SectionHeader } from '../common/Section'
 
@@ -11,7 +11,7 @@ export default function LatestNews() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader reveal={false} className="!mb-10 sm:!mb-14 lg:!mb-20" title={t('ecosystem.latest')} />
         <div className="grid items-stretch gap-6 md:grid-cols-3 lg:gap-8">
-          {news.slice(0, 3).map(post => {
+          {previewNews.map(post => {
             const tr = post.translations[lang] || post.translations.ru
             return (
               <Link key={post.slug} to={'/news/' + post.slug} className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white transition-colors hover:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-blue-800">

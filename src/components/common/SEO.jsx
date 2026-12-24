@@ -1,5 +1,6 @@
 import { Helmet } from 'react-helmet-async'
 import config from '../../config'
+import { useTranslation } from '../../i18n'
 
 export default function SEO({
   title,
@@ -8,17 +9,19 @@ export default function SEO({
   url,
   type = 'website',
   robots = 'index, follow',
-  locale = 'ru',
+  locale,
   appSchema = false
 }) {
+  const { lang, t } = useTranslation()
+  const documentLanguage = locale || lang
   const siteTitle = config.app.name
-  const siteUrl = config.app.url
+  const siteUrl = config.app.url.replace(/\/$/, '')
   
   const fullTitle = title 
     ? `${title} — ${siteTitle}` 
     : `${siteTitle} — Расширение для кастомизации ВКонтакте`
   
-  const defaultDescription = config.app.description
+  const defaultDescription = t('seo.homeDescription')
   const finalDescription = description || defaultDescription
   
   // Формируем полный URL для изображения
@@ -29,7 +32,7 @@ export default function SEO({
 
   const finalUrl = url
     ? (url.startsWith('http') ? url : `${siteUrl}${url}`)
-    : siteUrl
+    : `${siteUrl}/`
 
   // JSON-LD для главной: расширение как SoftwareApplication.
   // aggregateRating намеренно НЕ добавляем, пока нет реального рейтинга из
@@ -44,7 +47,7 @@ export default function SEO({
     description: finalDescription,
     url: siteUrl,
     image: defaultImage,
-    inLanguage: 'ru-RU',
+    inLanguage: documentLanguage === 'en' ? 'en-US' : 'ru-RU',
     offers: {
       '@type': 'Offer',
       price: '0',
@@ -67,7 +70,7 @@ export default function SEO({
       <meta property="og:image:alt" content={fullTitle} />
       <meta property="og:url" content={finalUrl} />
       <meta property="og:site_name" content={siteTitle} />
-      <meta property="og:locale" content={locale === 'en' ? 'en_US' : 'ru_RU'} />
+      <meta property="og:locale" content={documentLanguage === 'en' ? 'en_US' : 'ru_RU'} />
       
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
