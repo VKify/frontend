@@ -39,7 +39,7 @@ export default function WebWallpaperGuide() {
       <div data-docs-shell className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <DocsToolbar active="browser" back={BACKGROUND_DOC} label={lang === 'ru' ? 'Настройка фона' : 'Background settings'} />
         <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]">
-        <article data-docs-article className="mx-auto w-full max-w-[780px] min-w-0">
+        <article data-docs-article="wide" className="w-full min-w-0">
         <DocsToc features={WEB_WALLPAPER_GUIDE.features} active={activeSection} mobile />
         <DocsContent>
         <div className="mb-10">
@@ -47,7 +47,7 @@ export default function WebWallpaperGuide() {
             {lang === 'ru' ? 'Отдельное руководство' : 'Standalone guide'}
           </span>
           <h1 tabIndex={-1} className="text-4xl font-black tracking-tight text-gray-950 sm:text-5xl dark:text-white">{meta.title}</h1>
-          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{meta.subtitle}</p>
+          <p data-docs-prose className="mt-4 max-w-[84ch] text-lg leading-relaxed text-gray-600 dark:text-gray-400">{meta.subtitle}</p>
         </div>
         <div className="mb-12 grid gap-4 rounded-3xl border border-gray-200 bg-gray-50 p-5 sm:grid-cols-[auto_1fr] dark:border-gray-800 dark:bg-gray-900">
           <FolderTree className="mt-1 h-6 w-6 text-blue-600" />
@@ -66,8 +66,8 @@ export default function WebWallpaperGuide() {
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><Icon className="h-5 w-5" /></span>
                   <div><span className="text-xs font-bold text-blue-600">0{featureIndex + 1}</span><h2 tabIndex={-1} className="text-2xl font-bold text-gray-950 dark:text-white">{content.title}</h2></div>
                 </div>
-                <p className="mb-6 leading-relaxed text-gray-600 dark:text-gray-400">{content.lead}</p>
-                <ol className="space-y-3">
+                <p data-docs-prose className="mb-6 max-w-[84ch] leading-relaxed text-gray-600 dark:text-gray-400">{content.lead}</p>
+                <ol data-docs-prose className="max-w-[84ch] space-y-3">
                   {content.how.map((step, index) => (
                     <li key={index} className="flex items-start gap-3 text-gray-700 dark:text-gray-300">
                       <Check className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><span className="min-w-0 break-words leading-relaxed">{rich(step)}</span>

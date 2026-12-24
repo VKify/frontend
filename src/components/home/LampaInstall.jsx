@@ -19,7 +19,7 @@ export default function LampaInstall() {
    <div className="mt-5 grid gap-3 sm:grid-cols-2">
     <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
      <h3 className="flex items-center gap-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-      <span className="w-7 shrink-0"><ProductMark product={{ id: 'android' }} /></span>
+      <span className="flex shrink-0 gap-1"><span className="w-7"><ProductMark product={{ id: 'android' }} /></span><span className="w-7"><ProductMark product={{ id: 'android-tv' }} /></span></span>
       Android / Android TV
      </h3>
      <p className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('Приложение с мостом Lampa 16+ работает напрямую, без прокси.', 'Apps with the Lampa 16+ bridge connect directly, without a proxy.')}</p>

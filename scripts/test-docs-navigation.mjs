@@ -50,7 +50,7 @@ async function capture(page,name){if(shots){await page.evaluate(()=>document.fon
 async function shell(page){
   return page.evaluate(()=>{
     const inner=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return [r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)].map(Math.round)}
-    return {header:inner(document.querySelector('header nav')),docs:inner(document.querySelector('[data-docs-shell]')),article:document.querySelector('[data-docs-article]')?.getBoundingClientRect().width,overflow:document.documentElement.scrollWidth>innerWidth}
+    return {header:inner(document.querySelector('header nav')),docs:inner(document.querySelector('[data-docs-shell]')),article:document.querySelector('[data-docs-article]')?.getBoundingClientRect().width,articleLeft:document.querySelector('[data-docs-article]')?.getBoundingClientRect().left,articleRight:document.querySelector('[data-docs-article]')?.getBoundingClientRect().right,tocLeft:document.querySelector('[data-docs-toc=desktop]')?.getBoundingClientRect().left,proseBound:[...document.querySelectorAll('[data-docs-prose]')].every(e=>e.getBoundingClientRect().width<=parseFloat(getComputedStyle(e).fontSize)*52),overflow:document.documentElement.scrollWidth>innerWidth}
   })
 }
 async function anchor(page,id,{focus=false}={}){
@@ -110,6 +110,7 @@ try{
     const visible=await page.$$eval('[data-docs-toc]',nodes=>nodes.filter(n=>n.getBoundingClientRect().width>0).map(n=>n.dataset.docsToc))
     check(tag+' one responsive TOC',visible,[width<1280?'mobile':'desktop'])
     check(tag+' direct anchor highlighted in TOC',true)
+    check(tag+' one short extension-search instruction, no per-feature keyboard spam',await page.$eval('[data-docs-article]',e=>e.querySelectorAll('[data-docs-extension-shortcut]').length===1&&(e.innerText.match(/Ctrl\s*\/\s*Cmd\s*\+\s*K/gi)||[]).length===1))
     if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'docs-article-wide.png')
     if(width===390&&lang==='ru'&&theme==='dark'){
       await page.$eval(mobileToc+' summary',el=>el.focus());await page.keyboard.press('Enter')
@@ -127,7 +128,7 @@ try{
     await go(page,'/docs/lampa#proxy')
     await anchor(page,'proxy')
     measure=await shell(page)
-    check(tag+' Lampa full shell, readable content',measure.docs.join()===measure.header.join()&&measure.article<=780&&!measure.overflow)
+    check(tag+' Lampa full shell starts exactly at header, wide column and readable text',measure.docs.join()===measure.header.join()&&Math.abs(measure.articleLeft-measure.docs[0])<2&&measure.article<=956&&measure.proseBound&&!measure.overflow&&(width<1280||Math.abs(measure.tocLeft-measure.articleRight-32)<2))
     check(tag+' Lampa no duplicate browser navigation or install URL',await page.evaluate(()=>!document.querySelector('main select')&&document.querySelectorAll('[data-docs-lampa-copy]').length===1))
     const copy=await page.$eval('[data-docs-lampa-copy]',el=>{const a=el.querySelector('a').getBoundingClientRect(),b=el.querySelector('button').getBoundingClientRect();return{stack:b.top>=a.bottom,full:b.width>0&&a.width>0,buttonHeight:b.height,text:el.querySelector('a').textContent}})
     check(tag+' Lampa copy panel appropriate responsive layout',copy.stack===(width<640)&&copy.full&&copy.buttonHeight>=44&&copy.text==='https://vkify.ru/plugins/vkify.js')
@@ -137,7 +138,7 @@ try{
     await go(page,'/docs/web-wallpapers#publish-web-wallpaper')
     await anchor(page,'publish-web-wallpaper')
     measure=await shell(page)
-    check(tag+' guide aligned shell, readable article, no overflow',measure.docs.join()===measure.header.join()&&measure.article<=780&&!measure.overflow)
+    check(tag+' guide aligned left, wide column and readable text',measure.docs.join()===measure.header.join()&&Math.abs(measure.articleLeft-measure.docs[0])<2&&measure.article<=956&&measure.proseBound&&!measure.overflow&&(width<1280||Math.abs(measure.tocLeft-measure.articleRight-32)<2))
     // Query typed only in local React state, no URL or outbound request.
     await go(page,'/docs')
     const query=lang==='ru'?'voice messages':'скачивание голосовых'
@@ -171,6 +172,7 @@ try{
   await page.select('main select','privacy')
   await page.waitForFunction(()=>location.pathname==='/docs/privacy')
   check('mobile section selector navigates',await page.$eval('main select',el=>el.value),'privacy')
+  check('other documentation pages do not repeat extension search',await page.$eval('[data-docs-article]',e=>!/Ctrl\s*\/\s*Cmd\s*\+\s*K/i.test(e.innerText)&&!e.querySelector('[data-docs-extension-shortcut]')))
   await go(page,'/docs/lampa')
   await page.evaluate(()=>window.__denyClipboard=true)
   await page.$eval('[data-docs-lampa-copy] button',el=>el.focus());await page.keyboard.press('Enter')

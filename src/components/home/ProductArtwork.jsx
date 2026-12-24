@@ -1,44 +1,50 @@
-import { Monitor, Tv } from 'lucide-react'
 import Logo from '../common/Logo'
 import BrowserLogo from '../common/BrowserLogo'
 import { products } from '../../data/products'
+import { platformMarks, desktopPlatformIds } from '../../data/platformMarks'
 import { useTranslation } from '../../i18n'
 
-const gradients = {
-  browser: 'from-blue-500 to-indigo-600',
-  android: 'from-emerald-400 to-teal-600',
-  'android-tv': 'from-violet-500 to-indigo-600',
-  desktop: 'from-cyan-400 to-blue-600',
+export function markWidth(product, single, desktop = 'w-28') {
+  return product.id === 'desktop' ? desktop : single
 }
 
-function AndroidMark() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-full w-full" fill="currentColor">
-      <path d="m8 6 2 4m14-4-2 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M2 24a14 14 0 0 1 28 0v2H2z" />
-      <circle cx="10" cy="18" r="1.5" fill="#047857" />
-      <circle cx="22" cy="18" r="1.5" fill="#047857" />
-    </svg>
-  )
+function PlatformImage({ id, className = '' }) {
+  const { src, width, height } = platformMarks[id]
+  return <img data-platform-logo={id} src={src} width={width} height={height} alt="" draggable={false} className={'block h-auto object-contain ' + className} />
 }
 
 export function ProductMark({ product }) {
-  // Lampa's original mark is white; keep it unchanged on a neutral dark tile.
+  if (product.id === 'desktop') return (
+    <span data-product-mark="desktop" role="img" aria-label="Windows, macOS, Linux" className="grid w-full grid-cols-[1fr_1.7fr_1fr] items-stretch gap-1">
+      {desktopPlatformIds.map(id => (
+        <span key={id} className={'grid min-w-0 place-items-center rounded-lg border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-100 ' + (id === 'macos' ? '' : 'aspect-square')}>
+          <PlatformImage id={id} className={id === 'macos' ? 'w-[86%]' : 'w-[69%] max-h-[76%]'} />
+        </span>
+      ))}
+    </span>
+  )
+  // The Android head is the original flat artwork. TV is a separate plain
+  // device label, not a reconstruction of Google's restricted wordmark.
+  if (product.id === 'android' || product.id === 'android-tv') return (
+    <span aria-hidden="true" data-product-mark={product.id} className="relative grid aspect-square w-full place-items-center rounded-[28%] border border-emerald-500/25 bg-emerald-50 dark:bg-[#10251c]" style={{ containerType: 'inline-size' }}>
+      {product.id === 'android' ? <PlatformImage id="android" className="w-[70%]" /> : (
+        <span className="flex w-full flex-col items-center justify-center gap-[5cqw]">
+          <PlatformImage id="android" className="w-[62%]" />
+          <span data-platform-tv-label className="font-bold leading-none tracking-wide text-emerald-800 dark:text-emerald-200" style={{ fontSize: 'clamp(7px, 23cqw, 24px)' }}>TV</span>
+        </span>
+      )}
+    </span>
+  )
   if (product.id === 'lampa') {
     return (
-      <span aria-hidden="true" className="grid aspect-square w-full place-items-center rounded-[28%] border border-slate-400/25 bg-[#161c29] shadow-lg">
+      <span aria-hidden="true" data-product-mark="lampa" className="grid aspect-square w-full place-items-center rounded-[28%] border border-slate-400/25 bg-[#161c29] shadow-lg">
         <img src="/products/lampa/logo-icon.svg" alt="" width="110" height="104" draggable={false} className="block h-auto w-[62%]" />
       </span>
     )
   }
-  const Icon = { 'android-tv': Tv, desktop: Monitor }[product.id]
   return (
-    <span aria-hidden="true" className={`grid aspect-square w-full place-items-center rounded-[28%] border border-white/25 bg-gradient-to-br text-white shadow-lg ${gradients[product.id]}`}>
-      <span className="grid size-[56%] place-items-center">
-        {product.id === 'browser' && <Logo className="w-full" />}
-        {product.id === 'android' && <AndroidMark />}
-        {Icon && <Icon className="h-full w-full" strokeWidth={1.8} />}
-      </span>
+    <span aria-hidden="true" data-product-mark="browser" className="grid aspect-square w-full place-items-center rounded-[28%] border border-white/25 bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg">
+      <Logo className="w-[56%]" />
     </span>
   )
 }
@@ -47,7 +53,7 @@ const positions = [
   'left-[18%] top-[22%]',
   'right-[18%] top-[21%]',
   'right-[10%] bottom-[23%]',
-  'left-[43%] bottom-[8%]',
+  'left-[36%] bottom-[8%]',
   'left-[10%] bottom-[25%]',
 ]
 
@@ -63,7 +69,7 @@ export default function ProductArtwork({ product }) {
       <div className="absolute inset-y-0 left-1/2 border-l border-blue-300/10" />
 
       <div className="absolute inset-0 grid place-items-center">
-        <div className="grid w-[26%] place-items-center">
+        <div className={'grid place-items-center ' + (product?.id === 'desktop' ? 'w-[50%]' : 'w-[26%]')}>
           <ProductMark product={product || products[0]} />
         </div>
       </div>
@@ -73,7 +79,7 @@ export default function ProductArtwork({ product }) {
           {t(product.labelKey)}
         </div>
       ) : products.map((platform, index) => (
-        <div key={platform.id} className={`absolute flex w-[16%] flex-col items-center gap-1 ${positions[index]}`}>
+        <div key={platform.id} className={`absolute flex flex-col items-center gap-1 ${platform.id === "desktop" ? "w-[28%]" : "w-[16%]"} ${positions[index]}`}>
           {platform.id === 'browser' ? (
             <div className="flex aspect-square w-full items-center justify-center gap-1 rounded-[28%] border border-blue-300/30 bg-[#101e3c] shadow-lg">
               <BrowserLogo name="chrome" className="w-[33%]" />

@@ -15,6 +15,7 @@ import DonateModal from './DonateModal'
 import { socialIcons, socialHoverStyles } from './SocialIcons'
 import config from '../../config'
 import { products } from '../../data/products'
+import { androidAttribution } from '../../data/platformMarks'
 import { useTranslation } from '../../i18n'
 import { scrollWithOffset, scrollToTop } from '../../utils/scroll'
 
@@ -340,9 +341,10 @@ function BrandSection({ onDonateClick, latestVersion }) {
 }
 
 function BottomBar({ currentYear, latestVersion }) {
-  const { t } = useTranslation()
+  const { t, lang } = useTranslation()
   return (
     <div className="py-6 border-t border-gray-200/50 dark:border-gray-800/50">
+      <p className="mb-4 text-[11px] leading-relaxed text-gray-600 dark:text-gray-400">Android is a trademark of Google LLC. {androidAttribution} <a className="underline underline-offset-2 hover:text-blue-600 dark:hover:text-blue-300" href="/products/platforms/NOTICE.md">{lang === 'ru' ? 'Источники и лицензии логотипов' : 'Logo sources and licenses'}</a>.</p>
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-2">
           <p className="text-sm text-gray-500 dark:text-gray-500">

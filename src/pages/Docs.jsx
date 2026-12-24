@@ -1,7 +1,7 @@
 import config from '../config'
 import { useState } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
-import { EyeOff, Command, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
+import { EyeOff, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { VkIcon, VkMenuMock } from '../components/docs/vkIcons'
 import { DOCS, COMING_SOON, getDocBySlug } from '../data/docs'
@@ -10,8 +10,10 @@ import { WEB_WALLPAPER_GUIDE } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 import ImageLightbox from '../components/docs/ImageLightbox'
 import DocsToolbar from '../components/docs/DocsToolbar'
+import { ProductMark } from '../components/home/ProductArtwork'
 import { DocsContent } from '../components/docs/DocsMotion'
 import dimensions from '../data/docsMediaDimensions.json'
+import { manualDocsAccess } from '../data/docsManualAccess'
 import { DocsSectionSelect, DocsToc, useDocsNavigation, jumpToDocAnchor } from '../components/docs/DocsNavigation'
 
 // Инлайн-разметка: **жирный** и `код`
@@ -162,23 +164,24 @@ export default function Docs({ platform }) {
 
           </aside>}
 
-          <article data-docs-article className="mx-auto w-full max-w-[780px] min-w-0">
+          <article data-docs-article={isLampa ? "wide" : "standard"} className={isLampa ? "w-full min-w-0" : "mx-auto w-full max-w-[780px] min-w-0"}>
             <DocsToc features={features} active={activeSection} mobile />
             <DocsContent>
             {/* Шапка секции */}
             <div className="mb-10">
-              <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-400 shadow-xl shadow-blue-500/25 mb-5 text-white">
+              {isLampa ? <div className="mb-5 w-14"><ProductMark product={{ id: 'lampa' }} /></div> : <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-400 shadow-xl shadow-blue-500/25 mb-5 text-white">
                 <VkIcon name={doc.heroIcon} size={28} />
-              </div>
+              </div>}
               <p className="text-sm font-semibold uppercase tracking-wider text-[#0077ff] mb-2">
                 {t('docsPage.kicker')}
               </p>
               <h1 tabIndex={-1} className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white mb-3">
                 {meta.title}
               </h1>
-              <p className="text-lg text-gray-600 dark:text-gray-400">
+              <p data-docs-prose className="max-w-[84ch] text-lg text-gray-600 dark:text-gray-400">
                 {meta.subtitle}
               </p>
+              {!isLampa && doc.slug === 'view' && <p data-docs-extension-shortcut className="mt-4 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('docsPage.extensionSearchPre')} <kbd className="inline-flex whitespace-nowrap rounded-md border border-gray-200 bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-medium text-gray-800 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">Ctrl / Cmd + K</kbd>{t('docsPage.extensionSearchPost')}</p>}
               {meta.note && (
                 <p className="mt-3 text-sm text-gray-500 dark:text-gray-500">
                   {meta.note}
@@ -196,24 +199,6 @@ export default function Docs({ platform }) {
               </div>
             )}
 
-            {/* Быстрый доступ — Ctrl+K */}
-            {!isLampa && <div className="mb-14 flex items-start gap-4 p-5 rounded-2xl border border-[#0077ff]/20 bg-gradient-to-br from-[#0077ff]/[0.07] to-blue-400/[0.04]">
-              <div className="flex-shrink-0 w-11 h-11 rounded-xl bg-[#0077ff]/10 flex items-center justify-center">
-                <Command className="w-5 h-5 text-[#0077ff]" />
-              </div>
-              <div>
-                <h2 className="font-semibold text-gray-900 dark:text-white mb-1">
-                  {t('docsPage.quickTitle')}
-                </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                  {t('docsPage.quickPre')}
-                  <kbd className="mx-1 px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-xs font-mono text-gray-700 dark:text-gray-300">Ctrl / Cmd + K</kbd>
-                  {t('docsPage.quickPost')}
-                </p>
-              </div>
-            </div>
-
-            }
             {isLampa && (
               <div className="mb-10 rounded-2xl border border-[#0077ff]/20 bg-[#0077ff]/5 p-5 text-sm">
                 <p className="mb-3 font-semibold text-gray-900 dark:text-white">{lang === 'ru' ? 'Ссылка для Android' : 'Android installation URL'}</p>
@@ -232,6 +217,7 @@ export default function Docs({ platform }) {
             <div className="space-y-16">
               {features.map((f) => {
                 const tr = f[lang] || f.ru
+                const manualAccess = isLampa ? tr.access : manualDocsAccess(tr.access)
                 return (
                   <section key={f.anchor} id={f.anchor} className="scroll-mt-36 lg:scroll-mt-40 xl:scroll-mt-24">
                     <Link to={pathname + '#' + f.anchor} state={{ docsJump: true }} onClick={event => {
@@ -246,7 +232,7 @@ export default function Docs({ platform }) {
                       <LinkIcon className="w-4 h-4 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" aria-hidden="true" />
                     </Link>
 
-                    {tr.lead && <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
+                    {tr.lead && <p data-docs-prose className="max-w-[84ch] text-lg text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
                       {tr.lead}
                     </p>}
 
@@ -255,7 +241,7 @@ export default function Docs({ platform }) {
                     </h3>
 
                     {tr.how && (
-                      <ul className="space-y-2.5 mb-7">
+                      <ul data-docs-prose className="max-w-[84ch] space-y-2.5 mb-7">
                         {tr.how.map((item, i) => (
                           <li key={i} className="flex items-start gap-3">
                             {isLampa ? <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-blue-500/10 text-xs font-semibold text-blue-500">{i + 1}</span> : <span className="w-1.5 h-1.5 rounded-full mt-2.5 flex-shrink-0 bg-[#0077ff]" />}
@@ -299,14 +285,7 @@ export default function Docs({ platform }) {
                       </div>
                     )}
 
-                    {tr.access && <div className="flex items-start gap-2.5 p-3.5 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-100 dark:border-gray-800">
-                      <Command className="w-4 h-4 mt-0.5 flex-shrink-0 text-[#0077ff]" />
-                      <p className="text-sm text-gray-600 dark:text-gray-400">
-                        <span className="font-medium text-gray-800 dark:text-gray-200">{t('docsPage.quickAccessLabel')} </span>
-                        {tr.access}
-                      </p>
-                    </div>
-                    }
+                    {manualAccess && <p data-docs-manual-path className="max-w-[84ch] text-sm leading-relaxed text-gray-600 dark:text-gray-400">{renderRich(manualAccess)}</p>}
                   </section>
                 )
               })}

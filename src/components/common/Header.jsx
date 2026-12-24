@@ -1,5 +1,5 @@
 import FloatingMenu from './FloatingMenu'
-import { ProductMark } from '../home/ProductArtwork'
+import { ProductMark, markWidth } from '../home/ProductArtwork'
 import { ChevronDown, Check } from 'lucide-react'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -166,7 +166,7 @@ function ProductsMenu({ pathname }) {
             <Link key={product.id} to={product.href} role="menuitem" onClick={close}
               aria-current={pathname === product.href ? 'page' : undefined}
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors ${pathname === product.href ? 'bg-blue-50 dark:bg-blue-900/20' : 'hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
-              <span className="w-8 shrink-0"><ProductMark product={product} /></span>
+              <span className={markWidth(product, "w-8 shrink-0", "w-28 shrink-0")}><ProductMark product={product} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-gray-900 dark:text-white">{t(product.labelKey)}</span>
                 <span className="block text-xs text-gray-500 dark:text-gray-400">{t('ecosystem.status.' + product.status)}</span>
@@ -241,7 +241,7 @@ function MenuButton({ isOpen, onClick }) {
 function MobileNavItem({ item, isActive, onClick }) {
   const { t } = useTranslation()
   const label = item.labelKey ? t(item.labelKey) : item.name
-  const baseClasses = `w-full flex items-center justify-between px-4 py-4 rounded-2xl text-base font-medium transition-colors ${
+  const baseClasses = `w-full flex items-center justify-between gap-2 px-4 py-4 rounded-2xl text-base font-medium transition-colors ${
     isActive
       ? 'bg-blue-500/10 text-[#0077ff]'
       : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-900 dark:text-white'
@@ -249,11 +249,11 @@ function MobileNavItem({ item, isActive, onClick }) {
 
   const content = (
     <>
-      <span>{label}</span>
+      <span className="flex min-w-0 items-center gap-3">{item.id && products.some(product => product.id === item.id) && <span className={markWidth(item, "w-8 shrink-0", "w-28 shrink-0")}><ProductMark product={item} /></span>}<span className="min-w-0">{label}</span></span>
       {item.external ? (
         <ExternalLink className="w-4 h-4 text-gray-400" />
       ) : (
-        <ChevronRight className={`w-5 h-5 ${isActive ? 'text-[#0077ff]' : 'text-gray-400'}`} />
+        <ChevronRight className={`w-5 h-5 shrink-0 ${isActive ? 'text-[#0077ff]' : 'text-gray-400'}`} />
       )}
     </>
   )

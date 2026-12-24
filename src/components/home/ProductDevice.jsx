@@ -25,7 +25,7 @@ export default function ProductDevice({ product }) {
             <div className="absolute inset-0 opacity-25 [background:radial-gradient(ellipse_at_top,var(--device-accent),transparent_75%)]" />
             {phone && <div className="absolute top-2 h-3 w-1/3 rounded-full bg-black" />}
             {!phone && <div className="absolute inset-x-0 top-0 flex gap-1 border-b border-white/10 p-[2.5%]"><span className="size-1.5 rounded-full bg-white/40" /><span className="size-1.5 rounded-full bg-white/25" /><span className="size-1.5 rounded-full bg-white/15" /></div>}
-            <div className="relative w-[24%]"><ProductMark product={product} /></div>
+            <div className={'relative ' + (desktop ? 'w-[55%]' : 'w-[24%]')}><ProductMark product={product} /></div>
             <div className="relative mt-[3cqw] flex items-center gap-[1.5cqw] text-white"><Logo className="w-[4cqw]" /><span className="font-display text-[clamp(10px,4cqw,18px)] font-bold">VKify</span></div>
             {lampa && <span className="relative mt-1 text-[clamp(7px,2cqw,10px)] uppercase tracking-[0.3em] text-orange-200/70">Lampa</span>}
           </div>
