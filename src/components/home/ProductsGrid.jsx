@@ -1,8 +1,9 @@
-import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { HashLink } from 'react-router-hash-link'
 import { scrollWithOffset } from '../../utils/scroll'
-import { availableProducts, roadmapProducts } from '../../data/products'
+import { availableProducts } from '../../data/products'
+import BrowserLogo from '../common/BrowserLogo'
+import { Download, ArrowRight } from 'lucide-react'
 import { ProductMark } from './ProductArtwork'
 import InstallButton from '../common/InstallButton'
 import { useTranslation } from '../../i18n'
@@ -25,30 +26,40 @@ export function ProductStatus({ product }) {
   )
 }
 
-export default function ProductsGrid({ group = 'ready' }) {
+export default function ProductsGrid() {
   const { t } = useTranslation()
-  const ready = group === 'ready'
   return (
-    <div className={'grid gap-3 sm:gap-4 ' + (ready ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
-      {(ready ? availableProducts : roadmapProducts).map(product => (
-        <article key={product.id} data-product={product.id} data-product-status={product.status} className="flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="w-12 shrink-0" aria-hidden="true"><ProductMark product={product} /></span>
-            <div className="min-w-0">
-              <ProductStatus product={product} />
-              <h3 className="mt-2 font-display text-xl font-bold tracking-tight"><Link to={product.href} className="hover:text-blue-600 dark:hover:text-blue-400">{t(product.labelKey)}</Link></h3>
+    <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+      {availableProducts.map(product => {
+        const browser = product.id === 'browser'
+        return (
+          <article key={product.id} data-product={product.id} data-product-status={product.status}
+            className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white p-7 shadow-sm transition-colors hover:border-blue-300 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-blue-800 sm:p-9 lg:p-10">
+            <div aria-hidden="true" className={'pointer-events-none absolute -right-20 -top-20 -z-10 size-72 rounded-full blur-3xl ' + (browser ? 'bg-blue-500/10' : 'bg-orange-500/10')} />
+            <div className="flex items-start justify-between gap-5">
+              <span className="block w-16 shrink-0 sm:w-20"><ProductMark product={product} /></span>
+              {browser && <div className="flex flex-wrap justify-end gap-3" aria-label="Chrome, Firefox, Edge">
+                {['chrome','firefox','edge'].map(name => <BrowserLogo key={name} name={name} className="size-8 sm:size-9" />)}
+              </div>}
             </div>
-          </div>
-          <p className="my-4 flex-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('ecosystem.platforms.' + product.id + '.summary')}</p>
-          <div className="flex flex-wrap items-start gap-3">
-            {product.id === 'browser' && <InstallButton size="sm" label={t('common.install')} />}
-            {product.id === 'lampa' && ready && <HashLink to="/lampa#lampa-install" scroll={scrollWithOffset} className="inline-flex min-h-10 items-center rounded-xl bg-[#0077ff] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">{t('ecosystem.installLampa')}</HashLink>}
-            <Link to={product.href} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-blue-600 hover:underline focus-visible:outline-blue-500 dark:text-blue-400">
-              {t('ecosystem.productDetailsLink')}<ArrowUpRight className="size-4" />
-            </Link>
-          </div>
-        </article>
-      ))}
+            <h3 className="mt-7 font-display text-2xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-3xl">
+              <Link to={product.href} className="hover:text-blue-600 focus-visible:outline-blue-500 dark:hover:text-blue-400">{t('ecosystem.platforms.' + product.id + '.title')}</Link>
+            </h3>
+            <p className="mb-9 mt-4 flex-1 text-base leading-relaxed text-gray-600 dark:text-gray-400 sm:text-lg">
+              {t(browser ? 'ecosystem.productBrowserLead' : 'ecosystem.productLampaLead')}
+            </p>
+            <div className="flex flex-wrap items-start gap-4">
+              {browser ? <InstallButton size="md" label={t('common.install')} /> : <HashLink to="/lampa#lampa-install" scroll={scrollWithOffset}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0077ff] px-5 py-2.5 font-semibold text-white shadow-lg shadow-blue-500/25 hover:bg-[#0066dd] focus-visible:ring-2 focus-visible:ring-blue-500">
+                <Download className="size-5" />{t('ecosystem.installLampa')}
+              </HashLink>}
+              <Link to={product.href} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-blue-600 hover:underline focus-visible:outline-blue-500 dark:text-blue-400">
+                {t('ecosystem.productDetailsLink')}<ArrowRight className="size-4" />
+              </Link>
+            </div>
+          </article>
+        )
+      })}
     </div>
   )
 }

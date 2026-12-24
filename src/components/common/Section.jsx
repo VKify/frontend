@@ -74,6 +74,7 @@ export function SectionHeader({
   title,
   titleHighlight,
   description,
+  reveal = true,
   className = '',
 }) {
   const badgeColors = {
@@ -84,8 +85,8 @@ export function SectionHeader({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reveal ? { opacity: 0, y: 20 } : false}
+      whileInView={reveal ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
       className={`text-center mb-16 md:mb-20 ${className}`}
