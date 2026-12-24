@@ -36,8 +36,8 @@
 | `/themes` | `Themes.jsx` | Каталог тем: поиск (`useDeferredValue`), фильтр по 10 категориям, 4-колоночная сетка |
 | `/themes/:id` | `ThemeDetail.jsx` | Детальная страница: превью VK UI, палитра, похожие темы, og:image, InstallModal |
 | `/theme/:encoded` | `ThemePreview/` | Превью расшаренной темы (base64url config), InstallModal при отсутствии расширения |
-| `/wallpapers` | `Wallpapers.jsx` | Коллекция обоев: поиск, фильтры по типу (video/image/web) и категории |
-| `/wallpapers/:id` | `WallpaperDetail.jsx` | Видео/изображение/iframe, авто-метаданные, fallback при ошибке, InstallModal |
+| `/docs/web-wallpapers` | `WebWallpaperGuide.jsx` | Руководство по созданию и подключению HTML-обоев |
+| `/wallpapers`, `/wallpapers/:id`, `/wallpapers/guide` | Старые ссылки | Переход к настройке фона или руководству; веб-каталог удалён |
 | `/changelog` | `Changelog.jsx` | История обновлений |
 | `/changelog/:version` | `ChangelogVersion.jsx` | Детальная страница конкретной версии |
 | `/news` | `News.jsx` | Новости и анонсы (двуязычные посты из `src/data/news.js`) |
@@ -60,14 +60,13 @@
 │  hydrateRoot ──► гидрация пре-рендеренного HTML                    │
 │  LanguageProvider ──► ru / en, переключатель в шапке               │
 │                                                                    │
-│  Пре-рендер: 84 маршрута                                           │
-│   9 статических + 72 темы (/themes/:id) + 11 обоев (/wallpapers/:id)│
+│  Пре-рендер: страницы, темы, документация, новости и релизы         │
 │    Puppeteer → статический HTML для поисковиков                    │
 └────────────────────────────────────────────────────────────────────┘
          │                              │
          ▼                              ▼
   src/data/*.js                  src/config/index.js
-  (72 темы, 11 обоев,             (URL, ссылки, аналитика,
+  (72 темы, документация,             (URL, ссылки, аналитика,
    changelog, features)           Google Forms ID, статистика)
          │                              │
          ▼                              ▼
@@ -112,7 +111,7 @@ frontend/
 ├── public/
 │   ├── og-image.png                 # OG-картинка для главной (1200×630)
 │   ├── og/themes/                   # 72 PNG — og:image для каждой темы
-│   ├── wallpapers/
+│   ├── wallpapers/                # прежние медиафайлы фонов, стабильные URL
 │   ├── favicon.svg, sitemap.xml, robots.txt, _redirects
 │
 ├── scripts/
@@ -129,7 +128,7 @@ frontend/
 │   │   ├── common/
 │   │   │   ├── Analytics.jsx        # GA4 + Яндекс.Метрика
 │   │   │   ├── Badge.jsx, Button.jsx, Card.jsx
-│   │   │   ├── DetailNavbar.jsx     # /themes/:id, /theme/:encoded, /wallpapers/:id
+│   │   │   ├── DetailNavbar.jsx     # /themes/:id, /theme/:encoded
 │   │   │   ├── DonateModal.jsx      # Cloudtips, Tribute
 │   │   │   ├── ErrorBoundary.jsx    # читает язык напрямую (не зависит от i18n-провайдера)
 │   │   │   ├── ExtensionHint.jsx    # плашка «Расширение подключено» для детальных страниц
@@ -156,15 +155,15 @@ frontend/
 │   │   │   ├── index.jsx
 │   │   │   ├── BackgroundPreview.jsx
 │   │   │   ├── ThemeParamTable.jsx  # PARAM_META, ColorStrip, FontSample
-│   │   │   └── InstallModal.jsx     # используется в ThemeDetail/ThemePreview/WallpaperDetail
-│   │   ├── Wallpapers.jsx, WallpaperDetail.jsx
+│   │   │   └── InstallModal.jsx     # используется в ThemeDetail/ThemePreview
+│   │   ├── WebWallpaperGuide.jsx
 │   │   ├── Changelog.jsx, ChangelogVersion.jsx
 │   │   ├── Welcome.jsx, Uninstall.jsx
 │   │   ├── Privacy.jsx, Terms.jsx, NotFound.jsx
 │   │
 │   ├── data/
 │   │   ├── themes.js                # 72 темы, 10 категорий (themes/themeCategories/themeIds)
-│   │   ├── wallpapers.js            # 11 обоев (IMAGE/VIDEO/WEB), 7 категорий
+│   │   ├── legacyWallpaperRoutes.js # legacy URLs → docs
 │   │   ├── features.js              # структурные данные топ-фич (id+icon+color)
 │   │   ├── changelog.js             # 5 версий
 │   │   └── news.js                  # двуязычные новости (slug + translations[lang])
@@ -174,7 +173,6 @@ frontend/
 │   │   ├── useApplyToVK.js          # apply + InstallModal-state — общий для детальных страниц
 │   │   ├── useCopyToClipboard.js    # copy + авто-сброс флага «скопировано»
 │   │   ├── useGoogleFont.js
-│   │   ├── useVideoMeta.js          # resolution, duration, format, size
 │   │
 │   ├── utils/
 │   │   ├── colors.js                # isDarkColor, adjustColor, pluralizeRu
@@ -302,17 +300,18 @@ npm run generate-og  # только перегенерировать og:image (�
 
 ```js
 // vite.config.js
-import { themeIds }     from './src/data/themes.js'     // 72 ID
-import { wallpaperIds } from './src/data/wallpapers.js' // 11 ID
-import { newsSlugs }    from './src/data/news.js'       // 1 slug
+import { themeIds } from './src/data/themes.js'
+import { newsSlugs } from './src/data/news.js'
+import { docsSlugs } from './src/data/docs.js'
+import { WEB_WALLPAPER_GUIDE } from './src/data/legacyWallpaperRoutes.js'
 
 const routes = [
-  '/', '/welcome', '/uninstall', '/changelog',
-  '/privacy', '/terms', '/themes', '/wallpapers', '/news', // 9 статических
-  ...themeIds.map(id => `/themes/${id}`),             // 72 маршрута
-  ...wallpaperIds.map(id => `/wallpapers/${id}`),     // 3 маршрута
-  ...newsSlugs.map(slug => `/news/${slug}`),          // 1 маршрут
-]  // итого: 85 маршрутов
+  // ... static pages, releases and product routes
+  '/themes', '/theme/', WEB_WALLPAPER_GUIDE, '/news', '/docs',
+  ...docsSlugs.map(slug => `/docs/${slug}`),
+  ...themeIds.map(id => `/themes/${id}`),
+  ...newsSlugs.map(slug => `/news/${slug}`),
+]
 ```
 
 Каждая страница темы получает уникальный `og:image`:
@@ -343,7 +342,6 @@ fallback — `/og-image.png`). Автоматически добавляет `og
 | `useExtension` | postMessage-мост к расширению: `{ detected, version, settings, saveSettings }` |
 | `useApplyToVK` | Общая логика «применить + InstallModal» для детальных страниц |
 | `useCopyToClipboard` | `copy(text)` + флаг `copied` с авто-сбросом, чистит таймер при unmount |
-| `useVideoMeta` / `useImageMeta` | Авто-извлечение метаданных медиа (resolution, duration, size, format) |
 | `useGoogleFont` | Подгружает шрифт Google Fonts по `font-family` |
 | `useTranslation` | i18n — см. раздел выше |
 
@@ -410,7 +408,7 @@ generateShareUrl(settings)  → `${window.location.origin}/theme/${encoded}`
 
 ## Хост и окружение
 
-Все **user-facing share-ссылки** (`generateShareUrl`, страница обоев) строятся
+Все **user-facing share-ссылки** (`generateShareUrl`) строятся
 от `window.location.origin` — в dev (`http://localhost:5173`) получается
 локальный URL, в проде — `https://vkify.ru`. Без хардкода домена в коде.
 
@@ -420,10 +418,7 @@ generateShareUrl(settings)  → `${window.location.origin}/theme/${encoded}`
 |---|---|
 | `src/components/common/SEO.jsx` | `canonical`, `og:url`, `og:image` — обязаны быть продовским доменом; localhost-canonical навредит SEO |
 
-`src/data/wallpapers.js` `abs()` env-aware: в браузере берёт
-`window.location.origin` (на dev — localhost-URL, на проде — vkify.ru),
-SSR-фолбэк для prerender'а — `config.app.url`. Это нужно, чтобы расширение
-получало рабочий URL обоев на запущенной версии сайта.
+Веб-каталог обоев удалён. Сборка создаёт статические страницы перенаправления: `/wallpapers` и прежние детальные адреса ведут к `/docs/view#custom_background`, а `/wallpapers/guide` — к `/docs/web-wallpapers`. Файлы `public/wallpapers/**` сохраняются по прежним URL: на них могут ссылаться ранее сохранённые фоны и общие темы.
 
 ---
 

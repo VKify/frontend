@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import prerender from '@prerenderer/rollup-plugin'
 import { themeIds }     from './src/data/themes.js'
-import { wallpaperIds } from './src/data/wallpapers.js'
+import { legacyWallpaperRedirects, WEB_WALLPAPER_GUIDE } from './src/data/legacyWallpaperRoutes.js'
 import { newsSlugs }    from './src/data/news.js'
 import { changelog } from './src/data/changelog.js'
 import { docsSlugs }    from './src/data/docs.js'
@@ -12,11 +12,12 @@ import { docsSlugs }    from './src/data/docs.js'
 import { products } from './src/data/products.js'
 
 const pageErrors = new WeakMap()
+let redirectOutputDirectory
 
 const routes = [
   // Static pages
   '/', '/welcome', '/uninstall', '/browser/changelog', '/privacy', '/terms', '/firefox',
-  '/themes', '/theme/', '/wallpapers', '/wallpapers/guide', '/news', '/docs',
+  '/themes', '/theme/', WEB_WALLPAPER_GUIDE, '/news', '/docs',
   ...changelog.map(({ version }) => `/browser/changelog/${version}`),
   ...products.map(product => product.href),
   // Docs sections
@@ -24,8 +25,6 @@ const routes = [
   ...docsSlugs.map(slug => `/docs/${slug}`),
   // Dynamic theme pages
   ...themeIds.map(id => `/themes/${id}`),
-  // Dynamic wallpaper pages
-  ...wallpaperIds.map(id => `/wallpapers/${id}`),
   // News posts
   ...newsSlugs.map(slug => `/news/${slug}`),
 ]
@@ -34,13 +33,25 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'legacy-changelog-redirects',
+      name: 'legacy-page-redirects',
+      configResolved(config) {
+        // Respect an alternate build.outDir, including safe temporary builds.
+        redirectOutputDirectory = resolve(config.root, config.build.outDir)
+      },
       closeBundle() {
-        for (const suffix of ['', ...changelog.map(({ version }) => '/' + version)]) {
-          const directory = resolve('dist/changelog' + suffix)
-          const target = '/browser/changelog' + suffix
+        const redirectPages = [
+          ...['', ...changelog.map(({ version }) => '/' + version)].map(suffix => ({
+            path: '/changelog' + suffix, target: '/browser/changelog' + suffix,
+            preserveSearch: true, preserveHash: true,
+          })),
+          ...legacyWallpaperRedirects.map(redirect => ({ ...redirect, retired: true })),
+        ]
+        for (const { path, target, preserveSearch, preserveHash, retired } of redirectPages) {
+          const directory = resolve(redirectOutputDirectory, '.' + path)
+          const canonical = target.split('#')[0]
+          const expression = JSON.stringify(target) + (preserveSearch ? ' + location.search' : '') + (preserveHash ? ' + location.hash' : '')
           mkdirSync(directory, { recursive: true })
-          writeFileSync(resolve(directory, 'index.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>VKify</title><link rel="canonical" href="https://vkify.ru${target}"><script>location.replace(${JSON.stringify(target)} + location.search + location.hash)</script><meta http-equiv="refresh" content="0;url=${target}"></head><body><a href="${target}">VKify</a></body></html>`)
+          writeFileSync(resolve(directory, 'index.html'), `<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>VKify</title>${retired ? '<meta name="robots" content="noindex">' : ''}<link rel="canonical" href="https://vkify.ru${canonical}"><script>location.replace(${expression})</script><meta http-equiv="refresh" content="0;url=${target}"></head><body><a href="${target}">VKify</a></body></html>`)
         }
       },
     },

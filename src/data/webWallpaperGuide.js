@@ -12,7 +12,7 @@ const WEB_WALLPAPER_HTML = `<!doctype html>
 </html>`
 
 export const WEB_WALLPAPER_GUIDE = {
-  slug: 'wallpapers',
+  slug: 'web-wallpapers',
   heroIcon: 'picture',
   ru: {
     nav: 'Веб-обои',

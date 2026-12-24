@@ -36,8 +36,8 @@
 | `/themes` | `Themes.jsx` | Theme catalog: search (`useDeferredValue`), 10-category filter, 4-column grid |
 | `/themes/:id` | `ThemeDetail.jsx` | Theme detail: VK UI preview, color palette, similar themes, og:image, InstallModal |
 | `/theme/:encoded` | `ThemePreview/` | Shared theme preview (base64url config), InstallModal when extension absent |
-| `/wallpapers` | `Wallpapers.jsx` | Wallpaper collection: search, filters by type (video/image/web) and category |
-| `/wallpapers/:id` | `WallpaperDetail.jsx` | Video/image/iframe, auto-extracted metadata, error fallback, InstallModal |
+| `/docs/web-wallpapers` | `WebWallpaperGuide.jsx` | Instructions for creating and connecting HTML wallpapers |
+| `/wallpapers`, `/wallpapers/:id`, `/wallpapers/guide` | Legacy redirects | Background settings or the web wallpaper guide; no website catalog |
 | `/changelog` | `Changelog.jsx` | Update history |
 | `/changelog/:version` | `ChangelogVersion.jsx` | Specific version detail |
 | `/news` | `News.jsx` | News & announcements (bilingual posts from `src/data/news.js`) |
@@ -60,14 +60,13 @@
 │  hydrateRoot ──► hydrate prerendered HTML                          │
 │  LanguageProvider ──► ru / en, switcher in the header              │
 │                                                                    │
-│  Prerender: 84 routes                                              │
-│   9 static + 72 themes (/themes/:id) + 11 wallpapers (/wallpapers) │
+│  Prerender: site pages + docs, themes, news, and releases           │
 │    Puppeteer → static HTML for search engines                      │
 └────────────────────────────────────────────────────────────────────┘
          │                              │
          ▼                              ▼
   src/data/*.js                  src/config/index.js
-  (72 themes, 11 wallpapers,     (URLs, links, analytics,
+  (72 themes, documentation,     (URLs, links, analytics,
    changelog, features)           Google Forms ID, stats)
          │                              │
          ▼                              ▼
@@ -114,7 +113,7 @@ frontend/
 ├── public/
 │   ├── og-image.png                 # OG image for the homepage (1200×630)
 │   ├── og/themes/                   # 72 PNGs — og:image per theme
-│   ├── wallpapers/
+│   ├── wallpapers/                # legacy background assets (stable URLs)
 │   ├── favicon.svg, sitemap.xml, robots.txt, _redirects
 │
 ├── scripts/
@@ -131,7 +130,7 @@ frontend/
 │   │   ├── common/
 │   │   │   ├── Analytics.jsx        # GA4 + Yandex.Metrika
 │   │   │   ├── Badge.jsx, Button.jsx, Card.jsx
-│   │   │   ├── DetailNavbar.jsx     # /themes/:id, /theme/:encoded, /wallpapers/:id
+│   │   │   ├── DetailNavbar.jsx     # /themes/:id, /theme/:encoded
 │   │   │   ├── DonateModal.jsx      # Cloudtips, Tribute
 │   │   │   ├── ErrorBoundary.jsx    # reads language directly (doesn't depend on i18n provider)
 │   │   │   ├── ExtensionHint.jsx    # "Extension connected" banner for detail pages
@@ -158,15 +157,15 @@ frontend/
 │   │   │   ├── index.jsx
 │   │   │   ├── BackgroundPreview.jsx
 │   │   │   ├── ThemeParamTable.jsx  # PARAM_META, ColorStrip, FontSample
-│   │   │   └── InstallModal.jsx     # used in ThemeDetail/ThemePreview/WallpaperDetail
-│   │   ├── Wallpapers.jsx, WallpaperDetail.jsx
+│   │   │   └── InstallModal.jsx     # used in ThemeDetail/ThemePreview
+│   │   ├── WebWallpaperGuide.jsx
 │   │   ├── Changelog.jsx, ChangelogVersion.jsx
 │   │   ├── Welcome.jsx, Uninstall.jsx
 │   │   ├── Privacy.jsx, Terms.jsx, NotFound.jsx
 │   │
 │   ├── data/
 │   │   ├── themes.js                # 72 themes, 10 categories (themes/themeCategories/themeIds)
-│   │   ├── wallpapers.js            # 11 wallpapers (IMAGE/VIDEO/WEB), 7 categories
+│   │   ├── legacyWallpaperRoutes.js # legacy URLs → docs
 │   │   ├── features.js              # structural data of top features (id+icon+color)
 │   │   ├── changelog.js             # 5 versions
 │   │   └── news.js                  # bilingual news (slug + translations[lang])
@@ -176,7 +175,6 @@ frontend/
 │   │   ├── useApplyToVK.js          # apply + InstallModal state — shared by detail pages
 │   │   ├── useCopyToClipboard.js    # copy + auto-reset "copied" flag, clears timer on unmount
 │   │   ├── useGoogleFont.js
-│   │   ├── useVideoMeta.js          # resolution, duration, format, size
 │   │
 │   ├── utils/
 │   │   ├── colors.js                # isDarkColor, adjustColor, pluralizeRu
@@ -304,17 +302,18 @@ The route list is built dynamically from data at build time:
 
 ```js
 // vite.config.js
-import { themeIds }     from './src/data/themes.js'     // 72 IDs
-import { wallpaperIds } from './src/data/wallpapers.js' // 11 IDs
-import { newsSlugs }    from './src/data/news.js'       // 1 slug
+import { themeIds } from './src/data/themes.js'
+import { newsSlugs } from './src/data/news.js'
+import { docsSlugs } from './src/data/docs.js'
+import { WEB_WALLPAPER_GUIDE } from './src/data/legacyWallpaperRoutes.js'
 
 const routes = [
-  '/', '/welcome', '/uninstall', '/changelog',
-  '/privacy', '/terms', '/themes', '/wallpapers', '/news', // 9 static
-  ...themeIds.map(id => `/themes/${id}`),             // 72 routes
-  ...wallpaperIds.map(id => `/wallpapers/${id}`),     // 3 routes
-  ...newsSlugs.map(slug => `/news/${slug}`),          // 1 route
-]  // total: 85 routes
+  // ... static pages, releases and product routes
+  '/themes', '/theme/', WEB_WALLPAPER_GUIDE, '/news', '/docs',
+  ...docsSlugs.map(slug => `/docs/${slug}`),
+  ...themeIds.map(id => `/themes/${id}`),
+  ...newsSlugs.map(slug => `/news/${slug}`),
+]
 ```
 
 Every theme page gets a unique `og:image`:
@@ -345,7 +344,6 @@ Every theme page gets a unique `og:image`:
 | `useExtension` | postMessage bridge to the extension: `{ detected, version, settings, saveSettings }` |
 | `useApplyToVK` | Shared "apply + InstallModal" logic for detail pages |
 | `useCopyToClipboard` | `copy(text)` + `copied` flag with auto-reset, clears timer on unmount |
-| `useVideoMeta` / `useImageMeta` | Auto-extracts media metadata (resolution, duration, size, format) |
 | `useGoogleFont` | Loads a Google Font by `font-family` |
 | `useTranslation` | i18n — see section above |
 
@@ -410,7 +408,7 @@ the theme via the extension (if not installed — `InstallModal` opens).
 
 ## Host and environment
 
-All **user-facing share links** (`generateShareUrl`, wallpaper page) are built
+All **user-facing share links** (`generateShareUrl`) are built
 from `window.location.origin` — in dev (`http://localhost:5173`) you get a
 local URL, in production — `https://vkify.ru`. No hardcoded domain in code.
 
@@ -420,10 +418,8 @@ What intentionally stays pinned to `https://vkify.ru` (via `config.app.url`):
 |---|---|
 | `src/components/common/SEO.jsx` | `canonical`, `og:url`, `og:image` — must be the production domain; a localhost canonical would hurt SEO |
 
-`src/data/wallpapers.js` `abs()` is env-aware: in the browser it uses
-`window.location.origin` (dev — localhost URL, prod — vkify.ru), the SSR
-fallback for the prerender is `config.app.url`. This way the extension gets a
-working wallpaper URL on whatever instance the site is running on.
+The web wallpaper catalog is retired. The build outputs static legacy redirects:
+/wallpapers and its old detail URLs lead to `/docs/view#custom_background`, while `/wallpapers/guide` leads to `/docs/web-wallpapers`. Keep `public/wallpapers/**` assets at their original URLs: previously saved backgrounds and shared themes may still refer to them.
 
 ---
 

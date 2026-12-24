@@ -1,7 +1,9 @@
-import { Link } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Check, Code2, FolderTree, Globe2, Settings2 } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { WEB_WALLPAPER_GUIDE } from '../data/webWallpaperGuide'
+import { BACKGROUND_DOC, WEB_WALLPAPER_GUIDE as GUIDE_PATH } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 
 const ICONS = [Code2, Settings2, Globe2]
@@ -28,13 +30,17 @@ function CodeBlock({ example }) {
 export default function WebWallpaperGuide() {
   const { lang } = useTranslation()
   const meta = WEB_WALLPAPER_GUIDE[lang] || WEB_WALLPAPER_GUIDE.ru
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [hash])
 
   return (
     <div className="min-h-screen bg-white pb-20 pt-24 dark:bg-gray-950">
-      <SEO title={meta.seoTitle} description={meta.seoDescription} url="/wallpapers/guide" />
-      <main className="mx-auto max-w-4xl px-4 sm:px-6">
-        <Link to="/wallpapers" className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-blue-600 dark:text-gray-400">
-          <ArrowLeft className="h-4 w-4" />{lang === 'ru' ? 'Вернуться в каталог' : 'Back to catalog'}
+      <SEO title={meta.seoTitle} description={meta.seoDescription} url={GUIDE_PATH} />
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <Link to={BACKGROUND_DOC} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-blue-600 dark:text-gray-400">
+          <ArrowLeft className="h-4 w-4" />{lang === 'ru' ? 'Настройка фона' : 'Background settings'}
         </Link>
         <div className="mb-10">
           <span className="mb-4 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
@@ -74,7 +80,7 @@ export default function WebWallpaperGuide() {
             )
           })}
         </div>
-      </main>
+      </div>
     </div>
   )
 }

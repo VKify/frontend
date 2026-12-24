@@ -10,7 +10,7 @@ const remember = (key, y) => {
 }
 
 export function isCatalog(path) {
-  return /^\/(themes|wallpapers)\/?$/.test(path)
+  return /^\/themes\/?$/.test(path)
 }
 
 export function useCatalogLocation() {

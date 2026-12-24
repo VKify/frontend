@@ -31,7 +31,7 @@ const SCROLL_THRESHOLD = 50
 // детальная шапка (DetailNavbar) с собственным прогрессбаром.
 // Раньше глобальный Header и inline-навбар этих страниц оба сидели
 // fixed top-0 z-50 и перекрывали друг друга.
-const DETAIL_ROUTES = /^\/(themes|wallpapers)\/[^/]+$|^\/theme\/[^/]+$/
+const DETAIL_ROUTES = /^\/themes\/[^/]+$|^\/theme\/[^/]+$/
 
 function ProgressBar() {
   const { scrollYProgress } = useScroll()
@@ -411,7 +411,7 @@ export default function Header() {
   const location = useLocation()
   const navigation = useMemo(() => location.pathname === '/browser'
     ? config.navigation.main
-    : config.navigation.footer.product.filter(item => ['/themes', '/wallpapers', '/docs', '/news'].includes(item.href)),
+    : config.navigation.footer.product.filter(item => ['/themes', '/docs', '/news'].includes(item.href)),
   [location.pathname])
   const isHomePage = location.pathname === '/'
   const isDetailRoute = DETAIL_ROUTES.test(location.pathname)

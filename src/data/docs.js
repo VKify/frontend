@@ -202,7 +202,7 @@ const viewDocs = {
         title: 'Фон',
         lead: 'Ставит за страницу картинку, видео или целые веб-обои.',
         how: [
-          'Вкладка «Готовые» — каталог обоев; «Свой» принимает ссылку или файл с компьютера.',
+          'Выбирайте обои прямо в расширении на вкладках «Фотообои» и «Видеообои». Отдельного каталога на сайте больше нет. Вкладка «Свой» принимает ссылку или файл с компьютера.',
           'Поддерживаются картинки (JPG, PNG, WebP, GIF, AVIF), видео по прямой ссылке или с YouTube, VK Video, Rutube и других, а также HTML-обои (анимации).',
           'Когда фон установлен, открываются настройки отображения: размытие, затемнение, прозрачность, цветовые фильтры, эффекты, для видео — скорость и громкость.',
         ],
@@ -212,7 +212,7 @@ const viewDocs = {
         title: 'Background',
         lead: 'Puts an image, a video, or full web wallpapers behind the page.',
         how: [
-          'The “Presets” tab is a wallpaper catalog; “Custom” takes a link or a file from your computer.',
+          'Choose wallpapers directly in the extension under Photo wallpapers or Video wallpapers. The separate website catalog has been retired. Custom accepts a link or a file from your computer.',
           'Supports images (JPG, PNG, WebP, GIF, AVIF), video by direct link or from YouTube, VK Video, Rutube and others, plus HTML wallpapers (animations).',
           'Once a background is set, display settings open up: blur, dim, opacity, color filters, effects, and — for video — speed and volume.',
         ],

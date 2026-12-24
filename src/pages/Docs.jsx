@@ -1,12 +1,13 @@
 import config from '../config'
-import { useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { ArrowLeft, EyeOff, Command, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { VkIcon, VkMenuMock } from '../components/docs/vkIcons'
 import { DOCS, COMING_SOON, getDocBySlug } from '../data/docs'
 import { lampaDocs } from '../data/lampaDocs'
+import { WEB_WALLPAPER_GUIDE } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 import ImageLightbox from '../components/docs/ImageLightbox'
 import PlatformNav from '../components/docs/PlatformNav'
@@ -81,12 +82,19 @@ function DocMedia({ slug, item, t }) {
 export default function Docs({ platform }) {
   const { t, lang } = useTranslation()
   const { slug } = useParams()
+  const { hash } = useLocation()
   const isLampa = platform === 'lampa'
   const doc = isLampa ? lampaDocs : getDocBySlug(slug)
   const sections = isLampa ? [lampaDocs] : DOCS
   const meta = doc[lang] || doc.ru
   const features = doc.features
   const [copyState, setCopyState] = useState('')
+  // The sections are lazily mounted; direct popup links and legacy catalog
+  // redirects must reach the requested anchor after the document is rendered.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }, [doc.slug, hash])
+
   async function copyPlugin() {
     try {
       await navigator.clipboard.writeText('https://vkify.ru/plugins/vkify.js')
@@ -314,6 +322,13 @@ export default function Docs({ platform }) {
                           </li>
                         ))}
                       </ul>
+                    )}
+
+                    {!isLampa && f.anchor === 'custom_background' && (
+                      <Link to={WEB_WALLPAPER_GUIDE} className="mb-7 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400">
+                        <LinkIcon className="size-4 shrink-0" aria-hidden="true" />
+                        {lang === 'ru' ? 'Как создать свои веб-обои' : 'How to create your own web wallpaper'}
+                      </Link>
                     )}
 
                     {f.commands && <pre className="mb-7 overflow-x-auto rounded-2xl border border-gray-800 bg-gray-950 p-5 text-sm leading-relaxed text-gray-100"><code>{f.commands}</code></pre>}

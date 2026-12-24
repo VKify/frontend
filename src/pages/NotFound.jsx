@@ -1,6 +1,6 @@
 import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion'
 import { useState, useEffect, useRef } from 'react'
-import { Home, ArrowLeft, Frown, RefreshCw, Sparkles, Palette, Image as ImageIcon } from 'lucide-react'
+import { Home, ArrowLeft, Frown, RefreshCw, Sparkles, Palette, BookOpen } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/common/SEO'
 import Button from '../components/common/Button'
@@ -329,7 +329,7 @@ export default function NotFound() {
           <div className="flex flex-wrap justify-center gap-3">
             {[
               { to: '/themes',    icon: <Palette className="w-4 h-4" />,   label: t('notFound.quickLinks.themes') },
-              { to: '/wallpapers',icon: <ImageIcon className="w-4 h-4" />, label: t('notFound.quickLinks.wallpapers') },
+              { to: '/docs',icon: <BookOpen className="w-4 h-4" />, label: t('footer.links.docs') },
               { to: '/',          icon: <Home className="w-4 h-4" />,      label: t('notFound.quickLinks.home') },
             ].map(({ to, icon, label }) => (
               <Link

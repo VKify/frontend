@@ -7,7 +7,7 @@ import { INSTALL_OPTIONS, useInstall } from '../../hooks/useInstall'
 import { useTranslation } from '../../i18n'
 import { scrollWithOffset } from '../../utils/scroll'
 
-export default function InstallModal({ onClose, kind = 'theme' }) {
+export default function InstallModal({ onClose }) {
     const { t } = useTranslation()
     const { handoff } = useInstall()
     const dialog = useRef(null)
@@ -41,7 +41,7 @@ export default function InstallModal({ onClose, kind = 'theme' }) {
                 </button>
                 <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-blue-500/10 text-[#0077ff]"><Sparkles className="size-6" /></span>
                 <h2 id={title} className="font-display text-2xl font-bold">{t('install.title')}</h2>
-                <p id={description} className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{t(handoff ? 'install.desktopHint' : kind === 'wallpaper' ? 'install.wallpaperSubtitle' : 'install.subtitle')}</p>
+                <p id={description} className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{t(handoff ? 'install.desktopHint' : 'install.subtitle')}</p>
                 <div className="mt-6 space-y-3">
                     <InstallButton block single label={t('common.installFree')} />
                     {handoff && <HashLink to="/#products" scroll={scrollWithOffset} onClick={onClose} className="block rounded-xl px-4 py-3 text-center text-sm font-semibold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400">{t('ecosystem.otherPlatforms')}</HashLink>}

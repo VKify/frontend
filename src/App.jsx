@@ -7,6 +7,7 @@ import Loading from './components/common/Loading'
 import Analytics from './components/common/Analytics'
 
 import { products } from './data/products'
+import { BACKGROUND_DOC, WEB_WALLPAPER_GUIDE } from './data/legacyWallpaperRoutes'
 
 const Browser = lazy(() => import('./pages/Browser'))
 const Android = lazy(() => import('./pages/Android'))
@@ -27,14 +28,17 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 const Themes = lazy(() => import('./pages/Themes'))
 const ThemePreview = lazy(() => import('./pages/ThemePreview'))
 const ThemeDetail = lazy(() => import('./pages/ThemeDetail'))
-const Wallpapers = lazy(() => import('./pages/Wallpapers'))
-const WallpaperDetail = lazy(() => import('./pages/WallpaperDetail'))
 const WebWallpaperGuide = lazy(() => import('./pages/WebWallpaperGuide'))
 const FirefoxInstall = lazy(() => import('./pages/FirefoxInstall'))
 
 function LegacyChangelog() {
     const { pathname, search, hash } = useLocation()
     return <Navigate to={'/browser' + pathname + search + hash} replace />
+}
+
+function LegacyWallpaperGuide() {
+    const { hash } = useLocation()
+    return <Navigate to={WEB_WALLPAPER_GUIDE + hash} replace />
 }
 
 function PrerenderReady() {
@@ -73,6 +77,7 @@ function App() {
                         <Route path="/news/:slug" element={<NewsPost />} />
                         <Route path="/docs" element={<PlatformDocs />} />
                         <Route path="/docs/browser" element={<Docs />} />
+                        <Route path={WEB_WALLPAPER_GUIDE} element={<WebWallpaperGuide />} />
                         {products.filter(product => product.id !== 'browser').map(product => (
                             <Route key={product.id} path={'/docs/' + product.id} element={product.id === 'lampa' ? <Docs platform="lampa" /> : <PlatformDocs platform={product.id} />} />
                         ))}
@@ -82,9 +87,9 @@ function App() {
                         <Route path="/themes" element={<Themes />} />
                         <Route path="/theme/:encoded?" element={<ThemePreview />} />
                         <Route path="/themes/:id" element={<ThemeDetail />} />
-                        <Route path="/wallpapers" element={<Wallpapers />} />
-                        <Route path="/wallpapers/guide" element={<WebWallpaperGuide />} />
-                        <Route path="/wallpapers/:id" element={<WallpaperDetail />} />
+                        <Route path="/wallpapers" element={<Navigate to={BACKGROUND_DOC} replace />} />
+                        <Route path="/wallpapers/guide" element={<LegacyWallpaperGuide />} />
+                        <Route path="/wallpapers/:id" element={<Navigate to={BACKGROUND_DOC} replace />} />
                         <Route path="/firefox" element={<FirefoxInstall />} />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
