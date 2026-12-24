@@ -15,7 +15,8 @@ let count=0
 function check(label,pass){assert(pass,label);count++;console.log('PASS '+label)}
 const xml=await fs.readFile(path.join(dir,'sitemap.xml'),'utf8')
 check('production sitemap matches deterministic release source',xml===renderSitemap())
-check('public source sitemap is updated',await fs.readFile(new URL('../public/sitemap.xml',import.meta.url),'utf8')===xml)
+// Git may check out the XML with CRLF on Windows. The production XML remains byte-exact.
+check('public source sitemap is updated',(await fs.readFile(new URL('../public/sitemap.xml',import.meta.url),'utf8')).replace(/\r\n/g,'\n')===xml)
 const locs=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);check('sitemap canonical URLs unique',new Set(locs).size===locs.length&&locs.length===sitemapEntries().length)
 const robots=await fs.readFile(path.join(dir,'robots.txt'),'utf8');check('robots points to actual sitemap and no all-site disallow for default bots',robots.includes('Sitemap: '+base+'/sitemap.xml')&&!/User-agent: \*\s*Disallow: \/\s*$/m.test(robots))
 const seenTitles=new Set()

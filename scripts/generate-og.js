@@ -15,17 +15,22 @@ import { news } from '../src/data/news.js'
 import { ru } from '../src/i18n/locales/ru.js'
 import { platformMarks, desktopPlatformIds, androidAttribution } from '../src/data/platformMarks.js'
 import { legacyNewsOg } from './social-preview-manifest.mjs'
+import { sha256, sourceHash, normalizedText, previewSourceInputs, artworkLock, verifyArtworkLock } from './og-artwork-lock.mjs'
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const esc=value=>String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 async function generate(){
   const local = (...parts) => path.join(root, ...parts)
   const output = path.resolve(process.env.OG_OUT_DIR || local('public'))
+  const verify = process.argv.includes('--verify')
+  const approvedLock = local('scripts', 'og-assets-lock.json')
   const assets = new Map()
   async function asset(relative) {
     if (!assets.has(relative)) {
       const ext = path.extname(relative).slice(1)
-      assets.set(relative, 'data:image/' + ({svg:'svg+xml',jpg:'jpeg'}[ext]||ext) + ';base64,' + (await fs.readFile(local('public',relative))).toString('base64'))
+      let bytes = await fs.readFile(local('public', relative))
+      if (ext === 'svg') bytes = Buffer.from(normalizedText(bytes.toString('utf8')))
+      assets.set(relative, 'data:image/' + ({svg:'svg+xml',jpg:'jpeg'}[ext]||ext) + ';base64,' + bytes.toString('base64'))
     }
     return assets.get(relative)
   }
@@ -203,12 +208,14 @@ async function generate(){
     return [...new Set(clean)]
   }
   const explicit=!!(process.env.OG_THEMES||process.env.OG_PRODUCTS||process.env.OG_NEWS)
+  if (verify && (explicit || process.env.OG_OUT_DIR)) throw Error('OG verification requires the complete committed artwork set')
   const productIds=explicit?selection(process.env.OG_PRODUCTS,Object.keys(productPages)):Object.keys(productPages)
   const themeIds=explicit?selection(process.env.OG_THEMES,themes.map(t=>t.id)):themes.map(t=>t.id)
   const newsIds=explicit?selection(process.env.OG_NEWS,news.map(p=>p.slug)):news.map(p=>p.slug)
   const defaults=productIds.length+themeIds.length+newsIds.length
   if(!defaults)throw Error('No social previews selected')
   const jobs=[]
+  const supplied=[]
   for(const id of productIds)jobs.push({rel:id==='fallback'?'og-image.png':'og/products/'+id+'.png',data:await productPages[id]()})
   for(const id of themeIds){const index=themes.findIndex(t=>t.id===id);jobs.push({rel:'og/themes/'+id+'.png',data:themePage(themes[index],index)})}
   for(const id of newsIds){
@@ -216,6 +223,7 @@ async function generate(){
     if(!spec){
       if(process.env.OG_NEWS)throw Error('An explicit art direction is required for '+id)
       console.log('Keeping supplied news cover for',id)
+      supplied.push(post.image.slice(1), ...(legacyNewsOg[id] ? [legacyNewsOg[id]] : []))
       continue
     }
     const [title,subtitle,color,art]=spec;
@@ -226,12 +234,36 @@ async function generate(){
     const aliases=legacyNewsOg[id]?[legacyNewsOg[id]]:[]
     jobs.push({rel:cover,aliases,data:{kind:'news',category:'НОВОСТИ',mode:paper?'paper':'ink',color,...mood,link:'vkify.ru/news',footer:post.date,content:head(title,esc(subtitle),{eyebrow:newsVersion(post),size:wordCount>18?68:80})+`<div class="art news-art" data-news-art="${id}">${await art()}</div>`}})
   }
-  let bundle
+  let bundle, previewInputs = []
   if(themeIds.length){
-    const result=await build({configFile:false,plugins:[react()],define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{write:false,minify:true,lib:{entry:local('scripts/og-theme-preview.jsx'),name:'VkifyOgThemePreview',formats:['iife']},rollupOptions:{output:{inlineDynamicImports:true}}},logLevel:'warn'})
+    const fingerprint = {
+      name: 'fingerprint-og-theme-inputs',
+      async generateBundle() { previewInputs = await previewSourceInputs(root, [...this.getModuleIds()]) },
+    }
+    const result=await build({configFile:false,plugins:[react(), fingerprint],define:{'process.env.NODE_ENV':JSON.stringify('production')},build:{write:false,minify:true,lib:{entry:local('scripts/og-theme-preview.jsx'),name:'VkifyOgThemePreview',formats:['iife']},rollupOptions:{output:{inlineDynamicImports:true}}},logLevel:'warn'})
     const output=Array.isArray(result)?result[0].output:result.output
     bundle=output.find(x=>x.type==='chunk')?.code
     if(!bundle)throw Error('No site theme preview bundle generated')
+  }
+  // Lock the actual computed HTML, local assets, generator and theme source graph.
+  // The committed raster files are authoritative: deployments verify bytes instead
+  // of repainting the same artwork with different operating-system fonts.
+  const artworkPaths = [...jobs.flatMap(job => [job.rel, ...(job.aliases || [])]), ...supplied]
+  const inputSha256 = sha256(JSON.stringify({
+    generator: await sourceHash(fileURLToPath(import.meta.url)),
+    lockHelper: await sourceHash(local('scripts', 'og-artwork-lock.mjs')),
+    dependencyLock: await sourceHash(local('package-lock.json')),
+    previewInputs,
+    jobs: jobs.map(job => [job.rel, job.aliases || [], sha256(wrap(job.data))]),
+    supplied,
+  }))
+  const suppliedPaths = new Set(supplied)
+  const currentLock = () => artworkLock(inputSha256, artworkPaths, rel => suppliedPaths.has(rel) ? local('public', rel) : path.join(output, rel))
+  if (verify) {
+    const current = await currentLock()
+    verifyArtworkLock(JSON.parse(await fs.readFile(approvedLock, 'utf8')), current)
+    console.log(`Verified ${artworkPaths.length} committed social artwork files against their actual rendering inputs and SHA-256 lock.`)
+    return
   }
   const browser=await puppeteer.launch({headless:true,
     ...(process.env.OG_CHROME_EXECUTABLE?{executablePath:process.env.OG_CHROME_EXECUTABLE}:{}),
@@ -271,5 +303,12 @@ async function generate(){
   }finally{await browser.close()}
   for(const {rel,buffer} of images){const dest=path.join(output,rel);await fs.mkdir(path.dirname(dest),{recursive:true});await fs.writeFile(dest,buffer)}
   console.log(`Generated ${jobs.length} distinct social previews + ${images.length-jobs.length} legacy aliases at ${output}`)
+  if (!explicit) {
+    const lockPath = output === local('public') ? approvedLock : path.join(output, 'og-assets-lock.json')
+    await fs.writeFile(lockPath, JSON.stringify(await currentLock(), null, 2) + '\n')
+    console.log('Updated complete social artwork lock:', lockPath)
+  } else {
+    console.log('Partial generation: the complete artwork lock is unchanged. Run the full generator before committing changed artwork.')
+  }
 }
 await generate()

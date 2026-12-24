@@ -93,12 +93,21 @@ export default defineConfig({
           renderer: '@prerenderer/renderer-puppeteer',
           rendererOptions: {
             maxConcurrentRoutes: 4,
+            // This renderer version appends legacy Linux sandbox-disabling flags
+            // to its top-level args. Explicit launchOptions override those args.
+            launchOptions: {
+              args: ['--disable-background-networking', '--disable-sync', '--no-first-run', '--disable-extensions'],
+            },
             // The HTML snapshot only needs the local app and its route metadata.
             skipThirdPartyRequests: true,
             inject: { isPrerender: true },
             async pageSetup(page) {
+              const browserArgs = page.browser().process()?.spawnargs
+              if (!browserArgs?.length || browserArgs.some(arg => /^--(?:no-sandbox|disable-(?:setuid|namespace|seccomp-filter|gpu)-sandbox)(?:=|$)/.test(arg))) {
+                throw new Error('Refusing to prerender with Chromium sandbox disabled')
+              }
               const errors = []
-                            pageErrors.set(page, errors)
+              pageErrors.set(page, errors)
               await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }])
               await page.evaluateOnNewDocument(() => {
                 try { localStorage.setItem('vkify-lang', 'ru'); localStorage.setItem('vkify-theme', 'dark') } catch {}

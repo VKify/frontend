@@ -19,6 +19,10 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Use the runner's installed stable Chrome covered by Ubuntu's AppArmor profile.
+      # This applies to every Puppeteer launch, including the prerenderer and asset checks.
+      PUPPETEER_EXECUTABLE_PATH: /opt/google/chrome/chrome
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -32,8 +36,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build
-        run: npm run build
+      - name: Verify installed Chrome
+        run: |
+          test -x "$PUPPETEER_EXECUTABLE_PATH"
+          "$PUPPETEER_EXECUTABLE_PATH" --version
+      - name: Build and verify published assets
+        run: npm run build:ci
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
