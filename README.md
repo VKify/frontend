@@ -66,12 +66,12 @@
          │                              │
          ▼                              ▼
   src/data/*.js                  src/config/index.js
-  (72 темы, документация,             (URL, ссылки, аналитика,
+  (78 темы, документация,             (URL, ссылки, аналитика,
    changelog, features)           Google Forms ID, статистика)
          │                              │
          ▼                              ▼
   scripts/generate-og.js         src/i18n/locales/{ru,en}.js
-  (Puppeteer → 72 × og:image     (словари UI; контент тем/changelog/
+  (Puppeteer → 78 × og:image     (словари UI; контент тем/changelog/
    PNG 1200×630 для /themes/:id)  legal остаётся на RU с фолбэком)
 ```
 
@@ -100,7 +100,7 @@ t('features.cards.appearance.details')     // массивы интерполи�
 2. Зарегистрировать в `src/i18n/index.jsx` (`DICTS`, `SUPPORTED_LANGS`).
 3. Готово — переключатель и фолбэк подхватят автоматически.
 
-Сейчас на RU оставлено по решению: 72 описания тем, записи changelog, тело Privacy/Terms (только заголовки/SEO переведены). Фолбэк показывает RU-оригинал в EN-режиме.
+Сейчас на RU оставлено по решению: описания ранее существовавших тем, записи changelog, тело Privacy/Terms (только заголовки/SEO переведены). Фолбэк показывает RU-оригинал в EN-режиме.
 
 ---
 
@@ -110,12 +110,12 @@ t('features.cards.appearance.details')     // массивы интерполи�
 frontend/
 ├── public/
 │   ├── og-image.png                 # OG-картинка для главной (1200×630)
-│   ├── og/themes/                   # 72 PNG — og:image для каждой темы
+│   ├── og/themes/                   # 78 PNG — og:image для каждой темы
 │   ├── wallpapers/                # прежние медиафайлы фонов, стабильные URL
 │   ├── favicon.svg, sitemap.xml, robots.txt, _redirects
 │
 ├── scripts/
-│   └── generate-og.js               # Puppeteer: 72 og:image PNG, запускается перед vite build
+│   └── generate-og.js               # Puppeteer: 78 og:image PNG, запускается перед vite build
 │
 ├── src/
 │   ├── i18n/
@@ -162,7 +162,7 @@ frontend/
 │   │   ├── Privacy.jsx, Terms.jsx, NotFound.jsx
 │   │
 │   ├── data/
-│   │   ├── themes.js                # 72 темы, 10 категорий (themes/themeCategories/themeIds)
+│   │   ├── themes.js                # 78 темы, 10 категорий (themes/themeCategories/themeIds)
 │   │   ├── legacyWallpaperRoutes.js # legacy URLs → docs
 │   │   ├── features.js              # структурные данные топ-фич (id+icon+color)
 │   │   ├── changelog.js             # 5 версий
@@ -241,14 +241,14 @@ npm run generate-og  # только перегенерировать og:image (�
 ```
 
 > При `npm run build` сначала запускается `scripts/generate-og.js` — удаляет
-> старые PNG в `public/og/themes/` и создаёт 72 новых (1200×630) через
+> старые PNG в `public/og/themes/` и создаёт 78 новых (1200×630) через
 > Puppeteer; затем `vite build` собирает фронтенд и делает пре-рендер.
 
 ---
 
 ## Данные
 
-### Темы (`src/data/themes.js`) — 72 темы, 10 категорий
+### Темы (`src/data/themes.js`) — 78 темы, 10 категорий
 
 | Категория | Иконка |
 |---|---|

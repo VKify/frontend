@@ -13,6 +13,7 @@ import SEO from '../components/common/SEO'
 import VkMiniPreview from '../components/common/VkMiniPreview'
 import { themes, themeCategories } from '../data/themes'
 import { useTranslation } from '../i18n'
+import { themeTagLabel, themeDescription } from '../utils/themeLabels'
 
 function SkeletonCard() {
     return (
@@ -44,7 +45,7 @@ function ThemeCard({ theme, catalogState, rememberPosition }) {
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all duration-150 z-10" />
 
                 <div className="absolute inset-0 z-20 flex items-center justify-center
-                               opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-200">
+                               opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 translate-y-1 group-hover:translate-y-0 group-focus-visible:translate-y-0 transition-all duration-200 motion-reduce:transform-none">
                     <span className="px-4 py-1.5 bg-white/90 dark:bg-gray-950/90 text-gray-900 dark:text-white
                                      text-[11px] font-bold rounded-full shadow-lg tracking-widest uppercase select-none">
                         {t('themesPage.open')}
@@ -59,7 +60,7 @@ function ThemeCard({ theme, catalogState, rememberPosition }) {
                 </p>
                 <div className="flex gap-1.5 mt-0.5 flex-wrap">
                     {theme.tags.slice(0, 2).map(tag => (
-                        <span key={tag} className="text-[11px] text-gray-400 dark:text-gray-500 capitalize">{tag}</span>
+                        <span key={tag} className="text-[11px] text-gray-600 dark:text-gray-400">{themeTagLabel(t, tag)}</span>
                     ))}
                 </div>
             </div>
@@ -68,7 +69,7 @@ function ThemeCard({ theme, catalogState, rememberPosition }) {
 }
 
 export default function Themes() {
-    const { t } = useTranslation()
+    const { t, lang } = useTranslation()
     const { params, update, catalogState, rememberPosition } = useCatalogLocation()
     const search = params.get('q') || ''
     const category = params.get('category')
@@ -80,15 +81,17 @@ export default function Themes() {
     // Откладываем фильтрацию чтобы не блокировать ввод
     const deferredSearch = useDeferredValue(search)
 
+    const translate = t
     const filtered = useMemo(() => themes.filter(t => {
         const q = deferredSearch.trim().toLowerCase()
         const matchSearch = !q ||
             t.name.toLowerCase().includes(q) ||
             t.description.toLowerCase().includes(q) ||
-            t.tags.some(tag => tag.includes(q))
+            themeDescription(t, lang).toLowerCase().includes(q) ||
+            t.tags.some(tag => tag.includes(q) || themeTagLabel(translate, tag).toLowerCase().includes(q))
         const matchCat = activeCategory === 'all' || t.category === activeCategory
         return matchSearch && matchCat
-    }), [deferredSearch, activeCategory])
+    }), [deferredSearch, activeCategory, lang, translate])
 
     return (
         <div className="min-h-screen bg-white dark:bg-gray-950">
@@ -108,7 +111,7 @@ export default function Themes() {
                     </div>
                     <h1 className="text-4xl sm:text-5xl font-black text-gray-950 dark:text-white leading-none tracking-tight mb-4">
                         {t('themesPage.titleTop')}<br />
-                        <span className="text-gray-400 dark:text-gray-600">{t('themesPage.titleBottom')}</span>
+                        <span className="text-gray-600 dark:text-gray-400">{t('themesPage.titleBottom')}</span>
                     </h1>
                     <p className="text-gray-500 dark:text-gray-400 max-w-lg">
                         {t('themesPage.subtitle')}

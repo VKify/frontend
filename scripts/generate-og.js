@@ -303,7 +303,7 @@ function buildHtml(theme) {
   <!-- Footer -->
   <div class="footer">
     <div class="stats">
-      <div><div class="stat-val">72+</div><div class="stat-lbl">тем оформления</div></div>
+      <div><div class="stat-val">${themes.length}</div><div class="stat-lbl">тем оформления</div></div>
       <div><div class="stat-val">50+</div><div class="stat-lbl">функций</div></div>
       <div><div class="stat-val">0&nbsp;₽</div><div class="stat-lbl">бесплатно</div></div>
     </div>
@@ -352,7 +352,7 @@ function buildHtml(theme) {
   <!-- Floating badges -->
   <div class="fb fb-themes">
     <div class="fb-icon">${ICON_PALETTE}</div>
-    <div><div class="fb-lbl">Тем оформления</div><div class="fb-val">72+</div></div>
+    <div><div class="fb-lbl">Тем оформления</div><div class="fb-val">${themes.length}</div></div>
   </div>
   <div class="fb fb-privacy">
     <div class="fb-icon">${ICON_LOCK}</div>

@@ -30,7 +30,7 @@ function digest(bytes){return createHash('sha256').update(bytes).digest('hex')}
 const sitemap=await fs.readFile(path.join(production,'sitemap.xml'),'utf8')
 check('sitemap no longer lists retired catalog URLs',!/\<loc\>https:\/\/vkify\.ru\/wallpapers(?:\/[^<]*)?<\/loc\>/.test(sitemap))
 check('sitemap lists canonical authoring guide and background documentation',sitemap.includes('https://vkify.ru/docs/web-wallpapers')&&sitemap.includes('https://vkify.ru/docs/view'))
-check('all 72 theme prerenders exist',(await fs.readdir(path.join(production,'themes'),{withFileTypes:true})).filter(e=>e.isDirectory()).length,themes.length)
+check('all theme prerenders exist',(await fs.readdir(path.join(production,'themes'),{withFileTypes:true})).filter(e=>e.isDirectory()).length,themes.length)
 for(const route of legacyWallpaperRedirects){
   const html=await fs.readFile(path.join(production,route.path.slice(1),'index.html'),'utf8')
   check(route.path+' static compatibility stub with noindex, canonical and fallback',
@@ -200,7 +200,7 @@ try{
   // Verify original share links, background rendering and explicit theme
   // application through the real UI with an isolated, acknowledged mock.
   const {page,context,errors}=await newPage({width:390,connected:true})
-  const apply='main button[aria-busy="false"]'
+  const apply='main button[data-theme-apply="mobile"][aria-busy="false"]'
   await go(page,'/themes?q=Dracula')
   await page.waitForSelector('main a[href="/themes/dracula"]')
   check('theme search still filters to Dracula',await page.$$eval('main a[href^="/themes/"]',a=>a.length),1)

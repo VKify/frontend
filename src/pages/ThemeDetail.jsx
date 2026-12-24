@@ -8,7 +8,7 @@
  * - Похожие темы
  */
 import { useParams, Link, useLocation } from 'react-router-dom'
-import { Copy, Check, ExternalLink, Zap } from 'lucide-react'
+import { Copy, Check, ExternalLink } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import DetailNavbar from '../components/common/DetailNavbar'
 import VkLogo from '../components/common/VkLogo'
@@ -21,6 +21,8 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard'
 import ExtensionHint from '../components/common/ExtensionHint'
 import InstallModal from './ThemePreview/InstallModal'
 import { useTranslation } from '../i18n'
+import ThemeApplyAction from './ThemePreview/ThemeApplyAction'
+import { themeTagLabel, themeDescription } from '../utils/themeLabels'
 
 // Похожие: та же категория, исключая текущую
 function getSimilar(theme, limit = 4) {
@@ -90,7 +92,7 @@ function ParamRow({ label, value, accent }) {
 }
 
 export default function ThemeDetail() {
-    const { t }     = useTranslation()
+    const { t, lang } = useTranslation()
     const { id }    = useParams()
     const shareLink = useCopyToClipboard()
     const pageLink  = useCopyToClipboard()
@@ -129,7 +131,7 @@ export default function ThemeDetail() {
             {showInstallModal && <InstallModal onClose={closeInstallModal} />}
             <SEO
                 title={t('themeDetail.seoTitle', { name: theme.name })}
-                description={theme.description}
+                description={themeDescription(theme, lang)}
                 url={`/themes/${theme.id}`}
                 image={`/og/themes/${theme.id}.png`}
             />
@@ -150,6 +152,7 @@ export default function ThemeDetail() {
             />
 
             <div className="pt-16">
+                <ThemeApplyAction variant="mobile" onApply={handleApplyInVK} detected={detected} applying={applying} applied={applied} applyError={applyError} />
                 {/* Большой превью */}
                 <BigPreview theme={theme} />
 
@@ -163,13 +166,13 @@ export default function ThemeDetail() {
                                     {theme.name}
                                 </h1>
                                 <p className="text-gray-500 dark:text-gray-400 leading-relaxed">
-                                    {theme.description}
+                                    {themeDescription(theme, lang)}
                                 </p>
                                 <div className="flex flex-wrap gap-1.5 mt-4">
                                     {theme.tags.map(tag => (
                                         <span key={tag}
                                               className="px-2.5 py-1 text-xs font-medium bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg capitalize">
-                      {tag}
+                      {themeTagLabel(t, tag)}
                     </span>
                                     ))}
                                 </div>
@@ -206,19 +209,7 @@ export default function ThemeDetail() {
 
                             {/* Кнопки */}
                             <div className="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl space-y-3">
-                                <button
-                                    onClick={handleApplyInVK}
-                                    disabled={detected === null || applying}
-                                    aria-busy={detected === null || applying}
-                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-wait"
-                                >
-                                    {detected === null ? t('install.detecting') : applying ? t('install.applying') : applied
-                                        ? <><Check className="w-4 h-4" /> {t('detail.applied')}</>
-                                        : <><Zap className="w-4 h-4" /> {t('detail.apply')}</>
-                                    }
-                                </button>
-
-                                {applyError && <p role="alert" className="text-sm text-red-500">{t('themePreview.applyFailed')}</p>}
+                                <ThemeApplyAction variant="desktop" onApply={handleApplyInVK} detected={detected} applying={applying} applied={applied} applyError={applyError} />
                                 <button
                                     onClick={handleCopyLink}
                                     className="flex items-center justify-center gap-2 w-full py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-[0.98] transition-all"

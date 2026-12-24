@@ -66,12 +66,12 @@
          │                              │
          ▼                              ▼
   src/data/*.js                  src/config/index.js
-  (72 themes, documentation,     (URLs, links, analytics,
+  (78 themes, documentation,     (URLs, links, analytics,
    changelog, features)           Google Forms ID, stats)
          │                              │
          ▼                              ▼
   scripts/generate-og.js         src/i18n/locales/{ru,en}.js
-  (Puppeteer → 72 × og:image     (UI dictionaries; theme content,
+  (Puppeteer → 78 × og:image     (UI dictionaries; theme content,
    PNGs 1200×630)                 changelog, legal stay in RU with fallback)
 ```
 
@@ -100,7 +100,7 @@ Adding a new language:
 2. Register it in `src/i18n/index.jsx` (`DICTS`, `SUPPORTED_LANGS`).
 3. Done — the switcher and fallback pick it up automatically.
 
-Kept in RU intentionally for now: 72 theme descriptions, changelog entries,
+Kept in RU intentionally for now: descriptions of pre-existing themes, changelog entries,
 the body of Privacy/Terms (only headers/SEO are translated). The fallback shows
 the RU original in EN mode.
 
@@ -112,12 +112,12 @@ the RU original in EN mode.
 frontend/
 ├── public/
 │   ├── og-image.png                 # OG image for the homepage (1200×630)
-│   ├── og/themes/                   # 72 PNGs — og:image per theme
+│   ├── og/themes/                   # 78 PNGs — og:image per theme
 │   ├── wallpapers/                # legacy background assets (stable URLs)
 │   ├── favicon.svg, sitemap.xml, robots.txt, _redirects
 │
 ├── scripts/
-│   └── generate-og.js               # Puppeteer: 72 og:image PNGs, runs before vite build
+│   └── generate-og.js               # Puppeteer: 78 og:image PNGs, runs before vite build
 │
 ├── src/
 │   ├── i18n/
@@ -164,7 +164,7 @@ frontend/
 │   │   ├── Privacy.jsx, Terms.jsx, NotFound.jsx
 │   │
 │   ├── data/
-│   │   ├── themes.js                # 72 themes, 10 categories (themes/themeCategories/themeIds)
+│   │   ├── themes.js                # 78 themes, 10 categories (themes/themeCategories/themeIds)
 │   │   ├── legacyWallpaperRoutes.js # legacy URLs → docs
 │   │   ├── features.js              # structural data of top features (id+icon+color)
 │   │   ├── changelog.js             # 5 versions
@@ -243,14 +243,14 @@ npm run generate-og  # only regenerate og:images (no build)
 ```
 
 > `npm run build` first runs `scripts/generate-og.js` — it removes old PNGs in
-> `public/og/themes/` and creates 72 new ones (1200×630) via Puppeteer; then
+> `public/og/themes/` and creates 78 new ones (1200×630) via Puppeteer; then
 > `vite build` bundles the frontend and runs the prerender.
 
 ---
 
 ## Data
 
-### Themes (`src/data/themes.js`) — 72 themes, 10 categories
+### Themes (`src/data/themes.js`) — 78 themes, 10 categories
 
 | Category | Icon |
 |---|---|

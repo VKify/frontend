@@ -2,7 +2,7 @@ import config from '../../config'
 import contract from '../../data/theme-contract.json'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Check, Copy, Palette, AlertCircle, ExternalLink, Zap, SlidersHorizontal, RotateCcw } from 'lucide-react'
+import { Check, Copy, Palette, AlertCircle, ExternalLink, SlidersHorizontal, RotateCcw } from 'lucide-react'
 import SEO from '../../components/common/SEO'
 import DetailNavbar from '../../components/common/DetailNavbar'
 import { decodeTheme, encodeTheme, buildSharedThemeSettings } from '../../utils/themeShare'
@@ -14,6 +14,8 @@ import WallpaperLayer from '../../components/common/WallpaperLayer'
 import { PARAM_META, GROUPS, ParamGroup, ColorStrip, FontSample } from './ThemeParamTable'
 import InstallModal from './InstallModal'
 import { useTranslation } from '../../i18n'
+import ThemeApplyAction from './ThemeApplyAction'
+import { themeTagLabel } from '../../utils/themeLabels'
 
 export default function ThemePreview() {
     const { t } = useTranslation()
@@ -121,6 +123,7 @@ export default function ThemePreview() {
             />
 
             <div className="pt-16">
+                <ThemeApplyAction variant="mobile" onApply={handleApply} detected={detected} applying={applying} applied={applied} applyError={applyError} />
                 {/* Реалистичный превью интерфейса VK в цветах темы + обои фоном */}
                 <div className="w-full overflow-hidden border-y border-black/5 dark:border-white/10">
                     <VkMockup
@@ -152,7 +155,7 @@ export default function ThemePreview() {
                                     <div className="flex flex-wrap gap-1.5 mt-3">
                                         {meta.tags.map(tag => (
                                             <span key={tag} className="px-2.5 py-1 text-xs bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 rounded-lg">
-                                                {tag}
+                                                {themeTagLabel(t, tag)}
                                             </span>
                                         ))}
                                     </div>
@@ -204,18 +207,7 @@ export default function ThemePreview() {
                         {/* Правая колонка (sticky) */}
                         <div className="order-1 lg:order-2 min-w-0 space-y-4 lg:sticky lg:top-24 self-start">
                             <div className="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl space-y-3">
-                                <button
-                                    onClick={handleApply}
-                                    disabled={detected === null || applying}
-                                    aria-busy={detected === null || applying}
-                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-wait"
-                                >
-                                    {detected === null ? t('install.detecting') : applying ? t('install.applying') : applied
-                                        ? <><Check className="w-4 h-4" /> {t('detail.applied')}</>
-                                        : <><Zap className="w-4 h-4" /> {t('detail.apply')}</>
-                                    }
-                                </button>
-                                {applyError && <p role="alert" className="text-sm text-red-500">{t('themePreview.applyFailed')}</p>}
+                                <ThemeApplyAction variant="desktop" onApply={handleApply} detected={detected} applying={applying} applied={applied} applyError={applyError} />
                                 <button
                                     onClick={handleCopy}
                                     className="flex items-center justify-center gap-2 w-full py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-[0.98] transition-all"

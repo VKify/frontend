@@ -1,9 +1,9 @@
 /**
  * Темы VKify — единый источник правды.
- * Список полностью синхронизирован с src/popup/constants/appearance.ts расширения.
+ * Список полностью синхронизирован с src/shared/theme-presets.ts расширения (релиз v2.4.0).
  * Каждая тема включает custom_theme_id, чтобы расширение активировало нужный пресет.
  *
- * Синхронизация: при добавлении темы в расширение — добавить её сюда же.
+ * Синхронизация: проверяйте схему `npm run check:themes -- --ref <public-release-tag>`.
  */
 
 /** Вычисляет цвет карточки из цвета фона (светлее для тёмных, темнее для светлых) */
@@ -538,6 +538,27 @@ export const themes = [
         preview: preview('#2a1f28', '#ffb7d5'),
     },
 
+    {
+        id: 'moss',
+        name: 'Moss',
+        category: 'nature',
+        description: 'Тёмно-зелёный фон с мягким светло-зелёным акцентом.',
+        descriptionEn: 'Dark green background with a soft light-green accent.',
+        tags: ['dark', 'nature'],
+        config: cfg('moss', '#18251b', '#a3c975'),
+        preview: preview('#18251b', '#a3c975'),
+    },
+    {
+        id: 'lagoon',
+        name: 'Lagoon',
+        category: 'nature',
+        description: 'Глубокий зелёно-бирюзовый фон с мятным акцентом.',
+        descriptionEn: 'Deep teal background with a mint accent.',
+        tags: ['dark', 'nature', 'cold'],
+        config: cfg('lagoon', '#102727', '#5ed6bc'),
+        preview: preview('#102727', '#5ed6bc'),
+    },
+
     // ── Minimal ────────────────────────────────────────────────────────────────
     {
         id: 'minimal-gray',
@@ -661,6 +682,27 @@ export const themes = [
         preview: preview('#1f1712', '#d4722c'),
     },
 
+    {
+        id: 'warm-terracotta',
+        name: 'Terracotta',
+        category: 'warm',
+        description: 'Тёплый тёмно-коричневый фон с терракотовым акцентом.',
+        descriptionEn: 'Warm dark brown background with a terracotta accent.',
+        tags: ['dark', 'warm'],
+        config: cfg('warm-terracotta', '#291b18', '#e99b7e'),
+        preview: preview('#291b18', '#e99b7e'),
+    },
+    {
+        id: 'warm-rose-gold',
+        name: 'Rose Gold',
+        category: 'warm',
+        description: 'Тёмный розовато-коричневый фон с акцентом розового золота.',
+        descriptionEn: 'Dark rosy-brown background with a rose-gold accent.',
+        tags: ['dark', 'warm'],
+        config: cfg('warm-rose-gold', '#291d23', '#e8b4a0'),
+        preview: preview('#291d23', '#e8b4a0'),
+    },
+
     // ── Cool ───────────────────────────────────────────────────────────────────
     {
         id: 'cool-ice',
@@ -697,6 +739,26 @@ export const themes = [
         tags: ['dark', 'cold', 'nature'],
         config: cfg('cool-winter', '#0d1b2a', '#8ecae6'),
         preview: preview('#0d1b2a', '#8ecae6'),
+    },
+    {
+        id: 'cool-glacier',
+        name: 'Glacier',
+        category: 'cool',
+        description: 'Тёмно-синий фон со светлым ледяным акцентом.',
+        descriptionEn: 'Dark blue background with a pale icy-blue accent.',
+        tags: ['dark', 'cold'],
+        config: cfg('cool-glacier', '#15232e', '#a5d8ed'),
+        preview: preview('#15232e', '#a5d8ed'),
+    },
+    {
+        id: 'cool-blueberry',
+        name: 'Blueberry',
+        category: 'cool',
+        description: 'Глубокий фиолетово-синий фон с сиреневым акцентом.',
+        descriptionEn: 'Deep blue-violet background with a lilac accent.',
+        tags: ['dark', 'cold'],
+        config: cfg('cool-blueberry', '#201c35', '#b4a0ed'),
+        preview: preview('#201c35', '#b4a0ed'),
     },
 ]
 

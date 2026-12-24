@@ -602,6 +602,23 @@ export const ru = {
     },
   },
 
+  themeTags: {
+    dark: 'Тёмная',
+    light: 'Светлая',
+    colorful: 'Цветная',
+    minimal: 'Минимализм',
+    neon: 'Неоновая',
+    nature: 'Природа',
+    retro: 'Ретро',
+    professional: 'Рабочая',
+    pastel: 'Пастельная',
+    warm: 'Тёплая',
+    cold: 'Холодная',
+    amoled: 'AMOLED',
+    classic: 'Классика',
+    soft: 'Мягкая',
+  },
+
   detail: {
     apply: 'Применить мгновенно',
     applied: 'Применено!',

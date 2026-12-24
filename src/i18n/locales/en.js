@@ -602,6 +602,23 @@ export const en = {
     },
   },
 
+  themeTags: {
+    dark: 'Dark',
+    light: 'Light',
+    colorful: 'Colorful',
+    minimal: 'Minimal',
+    neon: 'Neon',
+    nature: 'Nature',
+    retro: 'Retro',
+    professional: 'Professional',
+    pastel: 'Pastel',
+    warm: 'Warm',
+    cold: 'Cool',
+    amoled: 'AMOLED',
+    classic: 'Classic',
+    soft: 'Soft',
+  },
+
   detail: {
     apply: 'Apply instantly',
     applied: 'Applied!',
