@@ -732,13 +732,15 @@ export const en = {
     downloads: {
       title: 'Media downloads',
       subtitle: "Download buttons appear in supported VK sections.",
-      enableAll: "Enable all five",
+      enableAll: "Enable all seven",
       items: {
         video_download: { title: 'Videos', desc: 'Choose from available quality levels' },
         audio_download: { title: 'Music', desc: "Tracks and albums; format from settings" },
         clip_download:  { title: 'Clips', desc: 'A button beside the clip controls' },
         photo_download: { title: 'Photos', desc: 'Originals and albums as ZIP archives' },
         story_download: { title: 'Stories', desc: "Photos and videos in the vk.ru viewer" },
+        voice_download: { title: 'Voice messages', desc: 'Button beside voice messages' },
+        video_message_download: { title: 'Round video messages', desc: 'Button on round video messages' },
       },
     },
     quickSettings: 'Quick start',

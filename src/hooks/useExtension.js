@@ -53,13 +53,25 @@ export function useExtension({ verifyLegacyAcknowledgements = false } = {}) {
       const pending = pendingRef.current.get(id)
       if (requestId != null && !pending && (verifyLegacyAcknowledgements || issuedRef.current.has(requestId))) return
 
+      // Welcome's primitive writes must be confirmed value-for-value even
+      // with a request ID. The bridge can accept only a subset of a patch
+      // (e.g. unknown keys on an older version); a correlated partial ACK
+      // is not a successful save of the complete action.
+      const confirmsPatch = pending && s && Object.entries(pending.partial).every(([key, value]) => Object.is(s[key], value))
+      if (verifyLegacyAcknowledgements && requestId != null && pending && type === 'VKIFY_SETTINGS_SAVED' && !confirmsPatch) {
+        const confirmed = Object.fromEntries(Object.entries(pending.partial).filter(([key, value]) => s && Object.is(s[key], value)))
+        if (Object.keys(confirmed).length) setSettings(prev => ({ ...prev, ...confirmed }))
+        clearTimeout(pending.timer)
+        pendingRef.current.delete(id)
+        pending.resolve(false)
+        return
+      }
       if (requestId == null && verifyLegacyAcknowledgements) {
         // Welcome writes only primitive settings. An old bridge without IDs
         // must echo the requested values before we can report success. An
         // uncorrelated error after a timeout could belong to an older write.
         if (!pending) return
-        if (type === 'VKIFY_SETTINGS_SAVED' &&
-            (!s || !Object.entries(pending.partial).every(([key, value]) => Object.is(s[key], value)))) return
+        if (type === 'VKIFY_SETTINGS_SAVED' && !confirmsPatch) return
         if (type === 'VKIFY_SETTINGS_ERROR' && legacyTimeoutRef.current) return
       }
 

@@ -27,6 +27,8 @@ import {
   Image,
   Clapperboard,
   History,
+  Mic,
+  PlayCircle,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/common/SEO'
@@ -57,6 +59,8 @@ const DOWNLOAD_FEATURES = [
   { id: 'clip_download', Icon: Clapperboard },
   { id: 'photo_download', Icon: Image },
   { id: 'story_download', Icon: History },
+  { id: 'voice_download', Icon: Mic, message: true },
+  { id: 'video_message_download', Icon: PlayCircle, message: true },
 ]
 
 function ExtensionStatusBadge({ detected, version }) {
@@ -410,17 +414,22 @@ export default function Welcome() {
             </div>
           </div>
 
-          <div role="group" aria-label={t('welcome.downloads.title')} aria-busy={feedback.downloads?.phase === 'saving'} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {DOWNLOAD_FEATURES.map(({ id, Icon }) => (
-              <div key={id} className="grid min-w-0 grid-cols-[2.25rem_minmax(0,1fr)_2.75rem] items-center gap-x-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700/60 dark:bg-gray-800/60 sm:last:col-span-2 lg:grid-cols-[minmax(0,1fr)_2.75rem] lg:grid-rows-[44px_minmax(0,1fr)] lg:items-start lg:gap-y-3 lg:p-4 lg:last:col-span-1">
+          <div role="group" aria-label={t('welcome.downloads.title')} aria-busy={feedback.downloads?.phase === 'saving'} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-10">
+            {DOWNLOAD_FEATURES.map(({ id, Icon, message }) => (
+              <div key={id} data-download-key={id}
+                className={[
+                  'grid min-w-0 grid-cols-[2.25rem_minmax(0,1fr)_2.75rem] items-center gap-x-3 rounded-2xl border border-gray-100 bg-gray-50 p-3 dark:border-gray-700/60 dark:bg-gray-800/60',
+                  message ? 'lg:col-span-5 lg:p-4' : 'lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_2.75rem] lg:grid-rows-[44px_minmax(0,1fr)] lg:items-start lg:gap-y-3 lg:p-4',
+                  id === 'story_download' ? 'sm:col-span-2 lg:col-span-2' : '',
+                ].join(' ')}>
                 <div aria-hidden="true" className="grid size-9 place-items-center rounded-lg bg-[#0077ff]/10 text-blue-700 dark:text-blue-300 lg:self-center">
                   <Icon className="size-5" />
                 </div>
-                <div className="min-w-0 lg:col-span-2 lg:row-start-2">
+                <div className={message ? 'min-w-0' : 'min-w-0 lg:col-span-2 lg:row-start-2'}>
                   <p className="text-sm font-semibold text-gray-900 dark:text-white">{t('welcome.downloads.items.' + id + '.title')}</p>
                   <p className="mt-1 text-xs leading-relaxed text-gray-600 dark:text-gray-300">{t('welcome.downloads.items.' + id + '.desc')}</p>
                 </div>
-                <div className="lg:col-start-2 lg:row-start-1">
+                <div className={message ? '' : 'lg:col-start-2 lg:row-start-1'}>
                   <Toggle
                     checked={settings[id] ?? false}
                     onChange={enabled => setToggle('downloads', id, enabled)}

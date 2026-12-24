@@ -47,7 +47,7 @@ const { shouldEnable } = await loadSource('src/content/core/should-enable.ts')
 const bridgeCode = await bundle('src/content/site-bridge.ts', 'iife')
 const themeCode = await bundle('src/content/features/appearance/theme/state.ts', 'iife', 'WelcomeThemeRuntime')
 
-const downloads = ['video_download', 'audio_download', 'clip_download', 'photo_download', 'story_download']
+const downloads = ['video_download', 'audio_download', 'clip_download', 'photo_download', 'story_download', 'voice_download', 'video_message_download']
 const adKeys = ['block_left_ads', 'block_feed_ads_api']
 const tracker = 'block_trackers'
 const toggles = [...downloads, ...adKeys, tracker]
@@ -91,7 +91,7 @@ const initial = {
   custom_theme_id: '', custom_theme: '', custom_accent: '',
   // Unrelated existing preferences must survive Welcome controls.
   block_opacity: 0.42, glass_blur: 14, block_feed_ads_dom: true,
-  block_music_ads: false, video_message_download: true,
+  block_music_ads: false, video_card_frames: true, video_card_frame_position: 'middle',
 }
 const origin = 'http://127.0.0.1:49197'
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' }
@@ -105,7 +105,7 @@ const sections = { themes: 'main section:nth-of-type(1)', downloads: 'main secti
 const status = section => sections[section] + ' [data-save-state]'
 const labels = {
   video_download: 'Videos', audio_download: 'Music', clip_download: 'Clips',
-  photo_download: 'Photos', story_download: 'Stories', block_trackers: 'Tracker blocking',
+  photo_download: 'Photos', story_download: 'Stories', voice_download: 'Voice messages', video_message_download: 'Round video messages', block_trackers: 'Tracker blocking',
 }
 
 try {
@@ -168,7 +168,7 @@ try {
   await page.waitForSelector('main [data-connection="ready"]')
   check('Welcome detects actual source bridge version', (await page.$eval('main [data-connection]', e => e.innerText)).includes(manifest.version))
   check('bridge GET uses official siteExpose allowlist', await page.evaluate(keys => window.__realBridgeFixture.gets.every(actual => actual.length === keys.length && actual.every((key, i) => key === keys[i])), keysForScope('siteExpose')))
-  check('only eight labelled Welcome switches', (await page.$$('main button[role="switch"]')).length, 8)
+  check('only ten labelled Welcome switches', (await page.$$('main button[role="switch"]')).length, 10)
 
   async function snapshot() {
     return page.evaluate(() => JSON.parse(JSON.stringify(window.__realBridgeFixture)))
@@ -222,14 +222,24 @@ try {
     }
   }
   for (const enabled of [true, false]) {
-    const selector = sections.downloads + ' button[aria-label="Enable all five"]'
-    await save('all five ' + enabled, 'downloads', selector, Object.fromEntries(downloads.map(key => [key, enabled])))
+    const selector = sections.downloads + ' button[aria-label="Enable all seven"]'
+    await save('all seven ' + enabled, 'downloads', selector, Object.fromEntries(downloads.map(key => [key, enabled])))
+    check('all seven confirmed group state ' + enabled, await page.$$eval(sections.downloads + ' button[role="switch"]', (els, value) => els.every(e => e.getAttribute('aria-checked') === String(value)), enabled))
   }
   for (const enabled of [false, true]) {
     await save('primary API filters ' + enabled, 'quick', sections.quick + ' button[aria-label="Primary ad blocking"]', Object.fromEntries(adKeys.map(key => [key, enabled])))
     await save('trackers ' + enabled, 'quick', sections.quick + ' button[aria-label="Tracker blocking"]', { [tracker]: enabled })
   }
 
+  const beforeVoice = await snapshot()
+  await page.evaluate(() => { window.__realBridgeFixture.rejectNext = true })
+  await click(sections.downloads + ' button[aria-label="Voice messages"]')
+  await page.waitForSelector(status('downloads') + '[data-save-state="error"]')
+  const rejectedVoice = await snapshot()
+  check('voice storage rejection produces ERROR with no write/reload', {
+    type: rejectedVoice.acks.at(-1).type, writes: rejectedVoice.writes.length, reloads: rejectedVoice.reloads.length, voice: rejectedVoice.data.voice_download,
+  }, { type: 'VKIFY_SETTINGS_ERROR', writes: beforeVoice.writes.length, reloads: beforeVoice.reloads.length, voice: false })
+  await save('voice retry actual bridge', 'downloads', status('downloads') + ' + button', { voice_download: true })
   const before = await snapshot()
   await page.evaluate(() => { window.__realBridgeFixture.rejectNext = true })
   await click(sections.quick + ' button[aria-label="Tracker blocking"]')
@@ -242,8 +252,8 @@ try {
   const final = await snapshot()
   check('unrelated protection/download/group settings unchanged', {
     opacity: final.data.block_opacity, blur: final.data.glass_blur, dom: final.data.block_feed_ads_dom,
-    musicAds: final.data.block_music_ads, videoMessage: final.data.video_message_download, compact: Object.hasOwn(final.data, 'compact_spacing'),
-  }, { opacity: 0.42, blur: 14, dom: true, musicAds: false, videoMessage: true, compact: false })
+    musicAds: final.data.block_music_ads, videoFrames: final.data.video_card_frames, framePosition: final.data.video_card_frame_position, compact: Object.hasOwn(final.data, 'compact_spacing'),
+  }, { opacity: 0.42, blur: 14, dom: true, musicAds: false, videoFrames: true, framePosition: 'middle', compact: false })
   check('no page runtime errors', errors, [])
   await context.close()
   console.log('ACTUAL SOURCE BRIDGE / THEME FIXTURE PASSED:', passed)

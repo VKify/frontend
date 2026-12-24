@@ -732,13 +732,15 @@ export const ru = {
     downloads: {
       title: 'Скачивание медиа',
       subtitle: "Кнопки скачивания появятся в поддерживаемых разделах ВКонтакте.",
-      enableAll: "Включить все пять",
+      enableAll: "Включить все семь",
       items: {
         video_download: { title: 'Видео', desc: 'Выбор доступного качества' },
         audio_download: { title: 'Музыка', desc: "Треки и альбомы, формат по настройкам" },
         clip_download:  { title: 'Клипы', desc: 'Кнопка рядом с управлением клипом' },
         photo_download: { title: 'Фото', desc: 'Оригиналы и альбомы ZIP-архивом' },
         story_download: { title: 'Истории', desc: "Фото и видео из просмотрщика на vk.ru" },
+        voice_download: { title: 'Голосовые сообщения', desc: 'Кнопка рядом с голосовой записью' },
+        video_message_download: { title: 'Видеокружки', desc: 'Кнопка на круглом видеосообщении' },
       },
     },
     quickSettings: 'Быстрый старт',

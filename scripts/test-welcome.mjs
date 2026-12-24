@@ -155,7 +155,8 @@ try {
       await waitConnection(page, 'ready')
       check('all six catalogue themes', await page.$$eval(buttons, elements => Array.from(elements).map(e => e.innerText.trim())), featured.map(t => t.name))
       const names = await page.$$eval('main button[role="switch"]', elements => Array.from(elements).map(e => e.getAttribute('aria-label')))
-      check('eight named switches, compact mode removed', names.length === 8 && names.every(Boolean) && !names.includes('Компактный режим'))
+      check('ten named switches, exactly the two approved additions', names.length === 10 && names.every(Boolean) && names.includes('Голосовые сообщения') && names.includes('Видеокружки') && names.includes('Включить все семь') && !names.includes('Компактный режим'))
+      check('no writes on load', (await requestList(page)).length, 0)
       await page.waitForSelector('[data-welcome-mark] svg')
       check('actual official vector geometry', await page.$eval('[data-welcome-mark] svg', svg => ({
         viewBox: svg.getAttribute('viewBox'), paths: [...svg.querySelectorAll('path')].map(path => path.getAttribute('d')),
@@ -171,10 +172,10 @@ try {
       }))
       await shot(page, 'welcome-flat-desktop', null)
       await shot(page, 'welcome-flat-desktop-full', null, true)
-      await shot(page, 'welcome-flat-desktop-settings', downloadsSection)
-      check('desktop media labels share baseline despite variable descriptions', await page.$$eval(downloadsSection + ' [role="group"] > div p:first-child', labels => {
+      await shot(page, 'welcome-seven-desktop-settings', downloadsSection)
+      check('desktop media labels share baseline despite variable descriptions', await page.$$eval(downloadsSection + ' [data-download-key] p:first-child', labels => {
         const tops = labels.map(e => e.getBoundingClientRect().top)
-        return labels.length === 5 && Math.max(...tops) - Math.min(...tops) < 1
+        return labels.length === 7 && Math.max(...tops.slice(0,5)) - Math.min(...tops.slice(0,5)) < 1 && Math.abs(tops[5] - tops[6]) < 1 && tops[5] > tops[0]
       }))
       check('Welcome and footer use one continuous surface', await page.evaluate(() => {
         const canvas = document.querySelector('.welcome-canvas')
@@ -264,10 +265,41 @@ try {
       const all = await page.$(downloadsSection + ' button[role="switch"]')
       await clickElement(page, all)
       await waitState(page, downloadsSection, 'saving')
-      check('download group submits five booleans', (await lastRequest(page)).settings, { video_download: true, audio_download: true, clip_download: true, photo_download: true, story_download: true })
-      await send(page, await lastRequest(page))
+      const group = await lastRequest(page)
+      const seven = { video_download: true, audio_download: true, clip_download: true, photo_download: true, story_download: true, voice_download: true, video_message_download: true }
+      check('explicit group submits exactly seven booleans', group.settings, seven)
+      const { voice_download, video_message_download, ...acceptedFive } = seven
+      await send(page, group, 'saved', { settings: acceptedFive })
+      await waitState(page, downloadsSection, 'error')
+      check('correlated partial ACK never confirms all seven', await all.evaluate(e => e.getAttribute('aria-checked')), 'false')
+      check('partial ACK reflects only the five actually saved', await page.$$eval(downloadsSection + ' [data-download-key] button', els => els.map(e => e.getAttribute('aria-checked'))), ['true','true','true','true','true','false','false'])
+      await clickFeedbackAction(page, downloadsSection, 'Space')
+      await waitState(page, downloadsSection, 'saving')
+      const groupRetry = await lastRequest(page)
+      check('group retry resubmits exactly seven', groupRetry.settings, seven)
+      await send(page, group)
+      await sleep(180)
+      check('late partial-group ACK cannot confirm retry', (await status(page, downloadsSection)).phase, 'saving')
+      await send(page, groupRetry)
       await waitState(page, downloadsSection, 'saved')
       check('all download switches show confirmed values', await page.$$eval(downloadsSection + ' button[role="switch"]', els => Array.from(els).every(e => e.getAttribute('aria-checked') === 'true')))
+      for (const key of ['voice_download', 'video_message_download']) {
+        const control = await page.$('[data-download-key="' + key + '"] button')
+        await clickElement(page, control, 'Space')
+        await waitState(page, downloadsSection, 'saving')
+        const request = await lastRequest(page)
+        check(key + ' submits only its own boolean', request.settings, { [key]: false })
+        check(key + ' waits for confirmation', await control.evaluate(e => e.getAttribute('aria-checked')), 'true')
+        await send(page, request, 'error')
+        await waitState(page, downloadsSection, 'error')
+        check(key + ' error leaves actual value intact', await control.evaluate(e => e.getAttribute('aria-checked')), 'true')
+        await clickFeedbackAction(page, downloadsSection)
+        await waitState(page, downloadsSection, 'saving')
+        check(key + ' retry retains selected value', (await lastRequest(page)).settings, { [key]: false })
+        await send(page, await lastRequest(page))
+        await waitState(page, downloadsSection, 'saved')
+        check(key + ' changes after ACK', await control.evaluate(e => e.getAttribute('aria-checked')), 'false')
+      }
       const ad = await page.$(quickSection + ' button[aria-label="Основная блокировка рекламы"]')
       await clickElement(page, ad)
       await waitState(page, quickSection, 'saving')
@@ -286,7 +318,7 @@ try {
       await page.waitForSelector('[data-welcome-mark] svg')
       await shot(page, 'welcome-flat-mobile', null)
       await shot(page, 'welcome-flat-mobile-full', null, true)
-      await shot(page, 'welcome-flat-mobile-settings', downloadsSection)
+      await shot(page, 'welcome-seven-mobile-settings', '[data-download-key="voice_download"]')
       await clickTheme(page, 1)
       await waitState(page, themeSection, 'saving')
       const expired = await lastRequest(page)
@@ -303,6 +335,22 @@ try {
       await send(page, retry)
       await waitState(page, themeSection, 'saved')
       check('actual retry ACK accepted', (await status(page)).text.includes(featured[1].name))
+      const voice = await page.$('[data-download-key="voice_download"] button')
+      await clickElement(page, voice)
+      await waitState(page, downloadsSection, 'saving')
+      const voiceExpired = await lastRequest(page)
+      check('voice timeout uses only its setting', voiceExpired.settings, { voice_download: true })
+      await waitState(page, downloadsSection, 'error', 17000)
+      check('voice timeout preserves off state', await voice.evaluate(e => e.getAttribute('aria-checked')), 'false')
+      await clickFeedbackAction(page, downloadsSection)
+      await waitState(page, downloadsSection, 'saving')
+      const voiceRetry = await lastRequest(page)
+      await send(page, voiceExpired)
+      await sleep(250)
+      check('late voice ACK cannot resolve the new request', (await status(page, downloadsSection)).phase, 'saving')
+      await send(page, voiceRetry)
+      await waitState(page, downloadsSection, 'saved')
+      check('voice retry confirmed on', await voice.evaluate(e => e.getAttribute('aria-checked')), 'true')
       check('no mobile runtime errors', errors, [])
     } finally { await context.close() }
   }
@@ -368,7 +416,7 @@ try {
         await waitConnection(page, 'ready')
         await page.waitForSelector('[data-welcome-mark] svg')
         if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-flat-tablet-light', null)
-        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-flat-tablet-light-full', null, true)
+        if(width === 820 && lang === 'en' && theme === 'light') await shot(page, 'welcome-seven-tablet-light-settings', downloadsSection)
         const screen = await page.evaluate(selector => {
           const picks = [...document.querySelectorAll(selector)]
           const switches = [...document.querySelectorAll('main button[role="switch"]')]
@@ -414,7 +462,7 @@ try {
             statuses: document.querySelectorAll('main [data-save-state][role="status"][aria-live="polite"]').length,
           }
         }, buttons)
-        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, logo: screen.logo, flat: screen.flat, switchContrast: screen.switchContrast, steps: screen.steps, reducedTransitions: screen.reducedTransitions, linkTargets44: screen.links, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 8, logo: true, flat: true, switchContrast: true, steps: 3, reducedTransitions: true, linkTargets44: true, targets44: true, labels: true, statuses: 3, errors: [] })
+        check('responsive ' + width + ' ' + lang + ' ' + theme, { overflow: screen.width > screen.viewport, lang: screen.lang, theme: screen.theme, themes: screen.themes, controls: screen.controls, logo: screen.logo, flat: screen.flat, switchContrast: screen.switchContrast, steps: screen.steps, reducedTransitions: screen.reducedTransitions, linkTargets44: screen.links, targets44: screen.sizes, labels: screen.labels, statuses: screen.statuses, errors }, { overflow: false, lang, theme, themes: 6, controls: 10, logo: true, flat: true, switchContrast: true, steps: 3, reducedTransitions: true, linkTargets44: true, targets44: true, labels: true, statuses: 3, errors: [] })
       } finally { await context.close() }
     })))
   }
