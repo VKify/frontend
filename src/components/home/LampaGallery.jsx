@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Maximize2, X, ChevronLeft, ChevronRight, ZoomIn, ZoomOut } from 'lucide-react'
 import { useTranslation } from '../../i18n'
 
@@ -11,6 +11,18 @@ const shots = [
  {id:'example-3',title:['Сезоны и серии','Seasons and episodes'],body:['Выбирайте сезон и серию или продолжайте с сохранённой позиции.','Choose a season and episode or resume from your saved position.']},
  {id:'example-4',title:['Телеканалы','Live channels'],body:['Категории прямых эфиров и избранные каналы в том же интерфейсе.','Live TV categories and favourite channels in the same interface.']},
 ]
+// Scroll the strip only; scrollIntoView would also move its vertical ancestors.
+function revealSelectedThumbnail(strip, behavior) {
+  const active = strip?.querySelector('button[aria-pressed="true"]')
+  if (!active) return
+  const max = strip.scrollWidth - strip.clientWidth
+  if (max <= 0) return
+  const row = strip.getBoundingClientRect()
+  const item = active.getBoundingClientRect()
+  const centered = strip.scrollLeft + item.left - row.left - (strip.clientWidth - item.width) / 2
+  strip.scrollTo({ left: Math.max(0, Math.min(max, centered)), behavior })
+}
+
 export default function LampaGallery() {
   const { lang } = useTranslation()
   const en = lang !== 'ru'
@@ -18,8 +30,22 @@ export default function LampaGallery() {
   const [zoomed, setZoomed] = useState(false)
   const dialog = useRef(null)
   const viewport = useRef(null)
+  const thumbnails = useRef(null)
   const shot = shots[selected]
   const src = '/products/lampa/' + shot.id + (shot.id === 'example-3' ? '.png' : '.webp')
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    revealSelectedThumbnail(thumbnails.current, reduced ? 'auto' : 'smooth')
+  }, [selected])
+
+  useEffect(() => {
+    const strip = thumbnails.current
+    if (!strip || typeof ResizeObserver === 'undefined') return
+    const resize = new ResizeObserver(() => revealSelectedThumbnail(strip, 'auto'))
+    resize.observe(strip)
+    return () => resize.disconnect()
+  }, [])
   return (
     <section id="lampa-examples" className="scroll-mt-28 border-y border-gray-200 bg-gray-50 py-16 dark:border-gray-800 dark:bg-gray-900/40 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -36,7 +62,7 @@ export default function LampaGallery() {
                 <button aria-label={en ? 'Next screenshot' : 'Следующий снимок'} onClick={() => {setSelected(i=>(i+1)%shots.length);viewport.current.scrollTop=0}} className="rounded-full p-2 hover:bg-white/10"><ChevronRight className="size-5"/></button>
               </div>
             </div>
-            <div ref={viewport} tabIndex={0} role="region" aria-label={en ? 'Screenshot — scroll to explore' : 'Скриншот — прокрутите для просмотра'} className="aspect-[4/3] overflow-y-auto bg-[#1c2028] outline-offset-[-3px] focus-visible:outline-orange-500 sm:aspect-video">
+            <div ref={viewport} tabIndex={0} role="region" aria-label={en ? 'Screenshot — scroll to explore' : 'Скриншот — прокрутите для просмотра'} className="aspect-[4/3] overflow-y-auto [overflow-anchor:none] bg-[#1c2028] outline-offset-[-3px] focus-visible:outline-orange-500 sm:aspect-video">
               <div className="flex min-h-full items-center">
                 <img src={src} alt={shot.title[en ? 1 : 0]} loading="lazy" className="mx-auto block h-auto w-full" />
               </div>
@@ -46,7 +72,7 @@ export default function LampaGallery() {
               <button type="button" onClick={() => { setZoomed(false); dialog.current.showModal() }} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-white hover:bg-white/10"><Maximize2 className="size-4" />{en ? 'Enlarge' : 'Увеличить'}</button>
             </figcaption>
           </figure>
-          <div className="flex gap-3 overflow-x-auto pb-3" aria-label={en ? 'Screenshots' : 'Скриншоты'}>
+          <div ref={thumbnails} className="flex gap-3 overflow-x-auto scroll-auto pb-3" aria-label={en ? 'Screenshots' : 'Скриншоты'}>
             {shots.map((item,index)=><button key={item.id} type="button" aria-pressed={selected===index} onClick={()=>{setSelected(index);viewport.current.scrollTop=0}} className={'w-36 shrink-0 overflow-hidden rounded-xl border p-1.5 text-left transition-colors sm:flex-1 ' + (selected===index ? 'border-orange-500 bg-orange-500/10' : 'border-gray-200 hover:border-orange-400 dark:border-gray-800')}>
               <img src={'/products/lampa/'+item.id+(item.id==='example-3'?'.png':'.webp')} alt="" loading="lazy" className="aspect-video w-full rounded-lg object-cover object-top"/>
               <span className="block px-1 pb-1 pt-2 text-xs font-semibold">{item.title[en?1:0]}</span>

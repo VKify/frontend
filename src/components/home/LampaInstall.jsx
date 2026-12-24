@@ -11,9 +11,9 @@ export default function LampaInstall() {
   <div className="rounded-3xl border border-orange-500/25 bg-gradient-to-br from-orange-500/10 to-transparent p-6 sm:p-10">
    <h2 className="font-display text-3xl font-bold sm:text-4xl">{t('Установка','Installation')}</h2>
    <p className="mt-4 text-gray-600 dark:text-gray-400">{t('На Android: Настройки → Расширения → Добавить плагин. Вставьте ссылку, отключите прежний VKify (если установлен) и перезапустите Lampa.','On Android: Settings → Extensions → Add plugin. Paste the URL, disable any older VKify and restart Lampa.')}</p>
-   <div className="my-7 flex flex-wrap items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-950">
-    <a href="/plugins/vkify.js" className="min-w-0 flex-1 break-all font-mono text-sm text-orange-600 dark:text-orange-300">{lampaPluginUrl}</a>
-    <button onClick={async()=>{try{await navigator.clipboard.writeText(lampaPluginUrl);setStatus(t('Скопировано','Copied'))}catch{setStatus(t('Скопируйте ссылку вручную','Copy the link manually'))}}} className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white"><Copy className="size-4"/>{t('Копировать','Copy')}</button>
+   <div className="my-7 flex flex-col items-stretch gap-3 rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-950 sm:flex-row sm:items-center">
+    <a href="/plugins/vkify.js" className="min-w-0 w-full break-words font-mono text-sm text-orange-600 dark:text-orange-300 sm:w-auto sm:flex-1">{lampaPluginUrl}</a>
+    <button onClick={async()=>{try{await navigator.clipboard.writeText(lampaPluginUrl);setStatus(t('Скопировано','Copied'))}catch{setStatus(t('Скопируйте ссылку вручную','Copy the link manually'))}}} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white sm:w-auto sm:shrink-0"><Copy className="size-4"/>{t('Копировать','Copy')}</button>
    </div>
    <p role="status" className="mt-2 text-xs text-orange-500">{status}</p>
    <div className="mt-5 grid gap-3 sm:grid-cols-2">
