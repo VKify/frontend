@@ -851,6 +851,13 @@ export const ru = {
   },
 
   docsPage: {
+    searchLabel: "Поиск по документации",
+    searchPlaceholder: "Найти функцию или раздел",
+    searchClear: "Очистить поиск",
+    searchCount: "Найдено: {total}",
+    searchLimited: "Найдено: {total} · показано: {count}",
+    searchEmpty: "Ничего не найдено. Попробуйте другое название.",
+    sectionSelect: "Раздел документации",
     currentVersion: 'VKify {version}',
     kicker: 'Документация',
     quickTitle: 'Быстрый доступ к любой функции',

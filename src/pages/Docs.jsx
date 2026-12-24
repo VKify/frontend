@@ -1,7 +1,6 @@
 import config from '../config'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import { ArrowLeft, EyeOff, Command, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { VkIcon, VkMenuMock } from '../components/docs/vkIcons'
@@ -11,6 +10,8 @@ import { WEB_WALLPAPER_GUIDE } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 import ImageLightbox from '../components/docs/ImageLightbox'
 import PlatformNav from '../components/docs/PlatformNav'
+import DocsSearch from '../components/docs/DocsSearch'
+import { DocsSectionSelect, DocsToc, useDocsNavigation, jumpToDocAnchor } from '../components/docs/DocsNavigation'
 
 // Инлайн-разметка: **жирный** и `код`
 function renderRich(text) {
@@ -82,18 +83,14 @@ function DocMedia({ slug, item, t }) {
 export default function Docs({ platform }) {
   const { t, lang } = useTranslation()
   const { slug } = useParams()
-  const { hash } = useLocation()
+  const { pathname, hash } = useLocation()
   const isLampa = platform === 'lampa'
   const doc = isLampa ? lampaDocs : getDocBySlug(slug)
-  const sections = isLampa ? [lampaDocs] : DOCS
+  const sections = DOCS
   const meta = doc[lang] || doc.ru
   const features = doc.features
   const [copyState, setCopyState] = useState('')
-  // The sections are lazily mounted; direct popup links and legacy catalog
-  // redirects must reach the requested anchor after the document is rendered.
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [doc.slug, hash])
+  const activeSection = useDocsNavigation(features, doc.slug)
 
   async function copyPlugin() {
     try {
@@ -113,50 +110,23 @@ export default function Docs({ platform }) {
         <div className="absolute left-1/2 top-[-140px] h-[360px] w-[760px] max-w-[130vw] -translate-x-1/2 rounded-full bg-[#0077ff]/15 blur-[120px] dark:bg-[#0077ff]/25" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div data-docs-shell className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to="/docs" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400">
           <ArrowLeft className="size-4" />{lang === 'ru' ? 'Все платформы' : 'All platforms'}
         </Link>
         <PlatformNav active={isLampa ? 'lampa' : 'browser'} />
-        {/* Мобильный переключатель секций (горизонтальная лента) */}
-        <div className="lg:hidden -mx-4 px-4 mb-8 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-          {sections.map((d) => {
-            const active = d.slug === doc.slug
-            return (
-              <Link
-                key={d.slug}
-                to={`/docs/${d.slug}`}
-                className={`flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-[#0077ff] text-white shadow-md shadow-blue-500/25'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300'
-                }`}
-              >
-                <VkIcon name={d.heroIcon} size={18} />
-                {(d[lang] || d.ru).nav}
-              </Link>
-            )
-          })}
-          {COMING_SOON.map((d) => (
-            <span
-              key={d.slug}
-              title={t('docsPage.soonHint')}
-              className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium bg-gray-50 dark:bg-gray-900 text-gray-400 dark:text-gray-600 border border-dashed border-gray-200 dark:border-gray-700"
-            >
-              <VkIcon name={d.heroIcon} size={18} />
-              {(d[lang] || d.ru).nav}
-            </span>
-          ))}
-        </div>
-
-        <div className="lg:grid lg:grid-cols-[240px_1fr] lg:gap-12 lg:items-start">
-          {/* Левый сайдбар: секции + оглавление, липкий при прокрутке */}
-          <aside className="hidden lg:flex lg:flex-col lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto pr-2 scrollbar-hide">
+        <DocsSearch key={pathname} />
+        {!isLampa && <DocsSectionSelect documents={sections} current={doc.slug} />}
+        <div className={isLampa
+          ? 'grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]'
+          : 'grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[220px_minmax(0,1fr)_228px]'}>
+          {/* Слева — только навигация по разделам расширения. */}
+          {!isLampa && <aside className="hidden self-start lg:sticky lg:top-24 lg:block lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
             {/* Секции документации */}
             <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
               {t('docsPage.kicker')}{!isLampa && (' · ' + t('docsPage.currentVersion', { version: config.app.version }))}
             </p>
-            <nav className="space-y-1">
+            <nav aria-label={t('docsPage.sectionSelect')} className="space-y-1">
               {sections.map((d) => {
                 const active = d.slug === doc.slug
                 return (
@@ -164,9 +134,9 @@ export default function Docs({ platform }) {
                     key={d.slug}
                     to={`/docs/${d.slug}`}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
+                    className={`flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-blue-500 ${
                       active
-                        ? 'bg-[#0077ff]/10 text-[#0077ff] font-semibold'
+                        ? 'bg-[#0077ff]/10 font-semibold text-blue-700 dark:text-blue-300'
                         : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                     }`}
                   >
@@ -190,41 +160,19 @@ export default function Docs({ platform }) {
               ))}
             </nav>
 
-            {/* Оглавление активной секции */}
-            <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-800">
-              <p className="text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3">
-                {t('docsPage.onThisPage')}
-              </p>
-              <nav className="space-y-1">
-                {features.map((f) => (
-                  <a
-                    key={f.anchor}
-                    href={`#${f.anchor}`}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-gray-600 dark:text-gray-400 hover:text-[#0077ff] hover:bg-[#0077ff]/5 transition-colors"
-                  >
-                    <VkIcon name={f.icon} size={16} className="flex-shrink-0 text-gray-400 dark:text-gray-500" />
-                    {(f[lang] || f.ru).title}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
+          </aside>}
 
-          {/* Контент */}
-          <div className="min-w-0">
+          <article data-docs-article className="mx-auto w-full max-w-[780px] min-w-0">
+            <DocsToc features={features} active={activeSection} mobile />
             {/* Шапка секции */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-10"
-            >
+            <div className="mb-10">
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-400 shadow-xl shadow-blue-500/25 mb-5 text-white">
                 <VkIcon name={doc.heroIcon} size={28} />
               </div>
               <p className="text-sm font-semibold uppercase tracking-wider text-[#0077ff] mb-2">
                 {t('docsPage.kicker')}
               </p>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white mb-3">
+              <h1 tabIndex={-1} className="text-3xl sm:text-4xl font-bold tracking-tight text-gray-900 dark:text-white mb-3">
                 {meta.title}
               </h1>
               <p className="text-lg text-gray-600 dark:text-gray-400">
@@ -235,7 +183,7 @@ export default function Docs({ platform }) {
                   {meta.note}
                 </p>
               )}
-            </motion.div>
+            </div>
 
             {doc.overviewMedia && (
               <div className="mb-10">
@@ -268,18 +216,15 @@ export default function Docs({ platform }) {
             {isLampa && (
               <div className="mb-10 rounded-2xl border border-[#0077ff]/20 bg-[#0077ff]/5 p-5 text-sm">
                 <p className="mb-3 font-semibold text-gray-900 dark:text-white">{lang === 'ru' ? 'Ссылка для Android' : 'Android installation URL'}</p>
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-500/20 bg-white p-3 dark:bg-gray-950">
-                  <a className="min-w-0 break-all font-mono text-[#0077ff]" href="/plugins/vkify.js">https://vkify.ru/plugins/vkify.js</a>
-                  <button type="button" onClick={copyPlugin} className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500">{copyState === 'ok' ? <Check className="size-4" /> : <Copy className="size-4" />}{copyState === 'ok' ? (lang === 'ru' ? 'Скопировано' : 'Copied') : (lang === 'ru' ? 'Копировать' : 'Copy')}</button>
+                <div data-docs-lampa-copy className="flex flex-col items-stretch gap-3 rounded-xl border border-blue-500/20 bg-white p-3 dark:bg-gray-950 sm:flex-row sm:items-center">
+                  <a className="min-w-0 flex-1 select-all break-words font-mono text-blue-700 dark:text-blue-300" href="/plugins/vkify.js">https://vkify.ru/plugins/vkify.js</a>
+                  <button type="button" onClick={copyPlugin} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500">{copyState === 'ok' ? <Check className="size-4" /> : <Copy className="size-4" />}{copyState === 'ok' ? (lang === 'ru' ? 'Скопировано' : 'Copied') : (lang === 'ru' ? 'Копировать' : 'Copy')}</button>
                 </div>
-                <p role="status" className="text-xs text-gray-500">{copyState === 'error' ? (lang === 'ru' ? 'Не удалось скопировать. Выделите ссылку и скопируйте вручную.' : 'Could not copy. Select the URL and copy it manually.') : ''}</p>
+                <p role="status" className="mt-2 text-xs text-gray-600 dark:text-gray-400">{copyState === 'ok' ? (lang === 'ru' ? 'Ссылка скопирована' : 'URL copied') : copyState === 'error' ? (lang === 'ru' ? 'Не удалось скопировать. Выделите ссылку и скопируйте вручную.' : 'Could not copy. Select the URL and copy it manually.') : ''}</p>
                 <div className="mt-3 flex flex-wrap gap-4 text-[#0077ff]">
                   <a className="inline-flex items-center gap-2 hover:underline" href="https://github.com/lampa-app/LAMPA/releases"><Download className="size-4" />{lang === 'ru' ? 'Lampa для Android · без прокси' : 'Lampa for Android · no proxy'}</a>
                   <Link to="/lampa#lampa-examples">{lang === 'ru' ? 'Скриншоты' : 'Screenshots'}</Link>
                 </div>
-                <nav className="mt-4 flex flex-wrap gap-4 lg:hidden">
-                  {features.map(f => <a className="text-[#0077ff]" key={f.anchor} href={'#' + f.anchor}>{(f[lang] || f.ru).title}</a>)}
-                </nav>
               </div>
             )}
             {/* Разделы */}
@@ -287,23 +232,18 @@ export default function Docs({ platform }) {
               {features.map((f) => {
                 const tr = f[lang] || f.ru
                 return (
-                  <motion.section
-                    key={f.anchor}
-                    id={f.anchor}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    className="scroll-mt-24"
-                  >
-                    <a href={`#${f.anchor}`} className="group inline-flex items-center gap-3 mb-3">
-                      <span className="flex items-center justify-center w-11 h-11 rounded-2xl bg-[#0077ff]/10 text-[#0077ff]">
+                  <section key={f.anchor} id={f.anchor} className="scroll-mt-36 lg:scroll-mt-40 xl:scroll-mt-24">
+                    <Link to={pathname + '#' + f.anchor} state={{ docsJump: true }} onClick={event => {
+                      if (hash === '#' + f.anchor && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); jumpToDocAnchor(hash, true) }
+                    }} className="group mb-3 inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-blue-500">
+                      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#0077ff]/10 text-[#0077ff]">
                         <VkIcon name={f.icon} size={24} />
                       </span>
-                      <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                      <h2 tabIndex={-1} className="text-2xl font-bold text-gray-900 dark:text-white">
                         {tr.title}
                       </h2>
-                      <LinkIcon className="w-4 h-4 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    </a>
+                      <LinkIcon className="w-4 h-4 text-gray-300 dark:text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" aria-hidden="true" />
+                    </Link>
 
                     {tr.lead && <p className="text-lg text-gray-600 dark:text-gray-400 leading-relaxed mb-6">
                       {tr.lead}
@@ -366,11 +306,12 @@ export default function Docs({ platform }) {
                       </p>
                     </div>
                     }
-                  </motion.section>
+                  </section>
                 )
               })}
             </div>
-          </div>
+          </article>
+          <DocsToc features={features} active={activeSection} />
         </div>
       </div>
     </div>

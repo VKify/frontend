@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ArrowLeft, Check, Code2, FolderTree, Globe2, Settings2 } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { WEB_WALLPAPER_GUIDE } from '../data/webWallpaperGuide'
 import { BACKGROUND_DOC, WEB_WALLPAPER_GUIDE as GUIDE_PATH } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
+import PlatformNav from '../components/docs/PlatformNav'
+import DocsSearch from '../components/docs/DocsSearch'
+import { DocsToc, useDocsNavigation } from '../components/docs/DocsNavigation'
 
 const ICONS = [Code2, Settings2, Globe2]
 
@@ -30,23 +32,25 @@ function CodeBlock({ example }) {
 export default function WebWallpaperGuide() {
   const { lang } = useTranslation()
   const meta = WEB_WALLPAPER_GUIDE[lang] || WEB_WALLPAPER_GUIDE.ru
-  const { hash } = useLocation()
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'instant' })
-  }, [hash])
+  const activeSection = useDocsNavigation(WEB_WALLPAPER_GUIDE.features, WEB_WALLPAPER_GUIDE.slug)
 
   return (
     <div className="min-h-screen bg-white pb-20 pt-24 dark:bg-gray-950">
       <SEO title={meta.seoTitle} description={meta.seoDescription} url={GUIDE_PATH} />
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <div data-docs-shell className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Link to={BACKGROUND_DOC} className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-blue-600 dark:text-gray-400">
           <ArrowLeft className="h-4 w-4" />{lang === 'ru' ? 'Настройка фона' : 'Background settings'}
         </Link>
+        <PlatformNav active="browser" />
+        <DocsSearch />
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]">
+        <article data-docs-article className="mx-auto w-full max-w-[780px] min-w-0">
+        <DocsToc features={WEB_WALLPAPER_GUIDE.features} active={activeSection} mobile />
         <div className="mb-10">
           <span className="mb-4 inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 dark:bg-blue-500/10 dark:text-blue-300">
             {lang === 'ru' ? 'Отдельное руководство' : 'Standalone guide'}
           </span>
-          <h1 className="text-4xl font-black tracking-tight text-gray-950 sm:text-5xl dark:text-white">{meta.title}</h1>
+          <h1 tabIndex={-1} className="text-4xl font-black tracking-tight text-gray-950 sm:text-5xl dark:text-white">{meta.title}</h1>
           <p className="mt-4 max-w-3xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{meta.subtitle}</p>
         </div>
         <div className="mb-12 grid gap-4 rounded-3xl border border-gray-200 bg-gray-50 p-5 sm:grid-cols-[auto_1fr] dark:border-gray-800 dark:bg-gray-900">
@@ -61,16 +65,16 @@ export default function WebWallpaperGuide() {
             const content = feature[lang] || feature.ru
             const Icon = ICONS[featureIndex] || Code2
             return (
-              <section key={feature.anchor} id={feature.anchor} className="scroll-mt-24 rounded-3xl border border-gray-200 p-6 sm:p-8 dark:border-gray-800">
+              <section key={feature.anchor} id={feature.anchor} className="scroll-mt-36 rounded-3xl lg:scroll-mt-40 xl:scroll-mt-24 border border-gray-200 p-6 sm:p-8 dark:border-gray-800">
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300"><Icon className="h-5 w-5" /></span>
-                  <div><span className="text-xs font-bold text-blue-600">0{featureIndex + 1}</span><h2 className="text-2xl font-bold text-gray-950 dark:text-white">{content.title}</h2></div>
+                  <div><span className="text-xs font-bold text-blue-600">0{featureIndex + 1}</span><h2 tabIndex={-1} className="text-2xl font-bold text-gray-950 dark:text-white">{content.title}</h2></div>
                 </div>
                 <p className="mb-6 leading-relaxed text-gray-600 dark:text-gray-400">{content.lead}</p>
                 <ol className="space-y-3">
                   {content.how.map((step, index) => (
                     <li key={index} className="flex items-start gap-3 text-gray-700 dark:text-gray-300">
-                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><span className="leading-relaxed">{rich(step)}</span>
+                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" /><span className="min-w-0 break-words leading-relaxed">{rich(step)}</span>
                     </li>
                   ))}
                 </ol>
@@ -79,6 +83,9 @@ export default function WebWallpaperGuide() {
               </section>
             )
           })}
+        </div>
+        </article>
+        <DocsToc features={WEB_WALLPAPER_GUIDE.features} active={activeSection} />
         </div>
       </div>
     </div>

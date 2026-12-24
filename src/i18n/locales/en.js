@@ -851,6 +851,13 @@ export const en = {
   },
 
   docsPage: {
+    searchLabel: "Search documentation",
+    searchPlaceholder: "Find a feature or guide",
+    searchClear: "Clear search",
+    searchCount: "Found: {total}",
+    searchLimited: "Found: {total} · showing: {count}",
+    searchEmpty: "No results. Try a different feature name.",
+    sectionSelect: "Documentation section",
     currentVersion: 'VKify {version}',
     kicker: 'Documentation',
     quickTitle: 'Quick access to any feature',
