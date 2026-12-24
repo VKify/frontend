@@ -8,8 +8,8 @@
  *   - Быстрые настройки: тема VK, блокировка рекламы, трекеры
  *   - Ссылки на сообщества
  */
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   ExternalLink,
   Settings,
@@ -32,6 +32,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/common/SEO'
+import InstallButton from '../components/common/InstallButton'
 import { TelegramIcon, VKIcon, GitHubIcon } from '../components/common/SocialIcons'
 import { useExtension } from '../hooks/useExtension'
 import config from '../config'
@@ -39,11 +40,11 @@ import { themes } from '../data/themes'
 import { useTranslation } from '../i18n'
 
 const FEATURED_IDS = [
-  'catppuccin-mocha',
-  'nord-dark',
+  'mocha',
+  'nord',
   'dracula',
   'tokyo-night',
-  'gruvbox-dark',
+  'gruvbox',
   'github-dark',
 ]
 
@@ -65,7 +66,7 @@ function ExtensionStatusBadge({ detected, version }) {
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold
         bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400">
-        <Loader2 className="w-3 h-3 animate-spin" />
+        <Loader2 aria-hidden="true" className="w-3 h-3 motion-safe:animate-spin" />
         {t('welcome.detecting')}
       </span>
     )
@@ -75,7 +76,7 @@ function ExtensionStatusBadge({ detected, version }) {
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold
         bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
         <CheckCircle2 className="w-3.5 h-3.5" />
-        {t('welcome.installed', { version })}
+        {version ? t('welcome.installed', { version }) : t('welcome.installedNoVersion')}
       </span>
     )
   }
@@ -88,16 +89,17 @@ function ExtensionStatusBadge({ detected, version }) {
   )
 }
 
-function ThemePickCard({ theme, selected, onClick }) {
+function ThemePickCard({ theme, selected, confirmed, blocked, onClick }) {
   const { bg, accent, card: cardColor } = theme.preview
   return (
     <button
-      onClick={onClick}
-      className={`relative group rounded-2xl overflow-hidden text-left transition-all duration-200
-        ${selected
-          ? 'ring-2 ring-[#0077ff] ring-offset-2 ring-offset-white dark:ring-offset-gray-950 scale-[1.02]'
-          : 'hover:scale-[1.02] hover:shadow-lg'
-        }`}
+      type="button"
+      aria-pressed={selected}
+      aria-disabled={blocked}
+      onClick={() => { if (!blocked) onClick() }}
+      className={`relative group min-w-0 rounded-2xl overflow-hidden text-left transition-shadow duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-500
+        ${blocked ? 'cursor-wait' : 'hover:shadow-lg motion-safe:hover:-translate-y-0.5 motion-safe:transition-transform'}
+        ${selected ? 'ring-2 ring-blue-500 ring-offset-2 ring-offset-white dark:ring-offset-gray-900' : ''}`}
     >
       {/* Мини-превью */}
       <div className="h-20 relative" style={{ background: bg }}>
@@ -111,75 +113,156 @@ function ThemePickCard({ theme, selected, onClick }) {
             <div className="h-0.5 w-3/5 rounded-full opacity-20" style={{ background: accent }} />
           </div>
         </div>
-        {selected && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+        {confirmed && (
+          <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center bg-black/30">
             <CheckCircle2 className="w-6 h-6 text-white drop-shadow" />
           </div>
         )}
       </div>
       {/* Название */}
-      <div className="px-2 py-1.5 bg-white dark:bg-gray-900 border border-t-0 border-gray-200 dark:border-gray-800 rounded-b-2xl">
-        <p className="text-[11px] font-semibold text-gray-800 dark:text-gray-200 truncate">{theme.name}</p>
+      <div className="flex min-h-11 items-center px-2 py-1.5 bg-white dark:bg-gray-900 border border-t-0 border-gray-200 dark:border-gray-800 rounded-b-2xl">
+        <p className="text-xs font-semibold leading-tight text-gray-800 dark:text-gray-200 break-words">{theme.name}</p>
       </div>
     </button>
   )
 }
 
-function Toggle({ checked, onChange, disabled }) {
+function Toggle({ checked, onChange, disabled, label }) {
   return (
-    <label className={`relative inline-flex items-center ${disabled ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}>
-      <input
-        type="checkbox"
-        className="sr-only peer"
-        checked={checked}
-        onChange={e => !disabled && onChange(e.target.checked)}
-        disabled={disabled}
-      />
-      <div className="w-11 h-6 bg-gray-200 dark:bg-gray-700
-        peer-focus:ring-2 peer-focus:ring-[#0077ff]/50
-        rounded-full peer transition-colors
-        peer-checked:bg-[#0077ff]
-        after:content-[''] after:absolute after:top-[2px] after:left-[2px]
-        after:bg-white after:rounded-full after:h-5 after:w-5
-        after:transition-all peer-checked:after:translate-x-full" />
-    </label>
+    <button
+      type="button"
+      role="switch"
+      aria-label={label}
+      aria-checked={checked}
+      aria-disabled={disabled}
+      onClick={() => { if (!disabled) onChange(!checked) }}
+      className={`inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+    >
+      <span aria-hidden="true" className={`relative block h-6 w-11 rounded-full transition-colors ${checked ? 'bg-[#006de8]' : 'bg-gray-300 dark:bg-gray-700'}`}>
+        <span className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm motion-safe:transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
+      </span>
+    </button>
   )
+}
+
+const feedbackStyles = {
+  detecting: { Icon: Loader2, color: 'text-gray-600 dark:text-gray-300' },
+  'not-installed': { Icon: Plug, color: 'text-amber-800 dark:text-amber-300' },
+  selected: { Icon: Palette, color: 'text-blue-700 dark:text-blue-300' },
+  saving: { Icon: Loader2, color: 'text-blue-700 dark:text-blue-300' },
+  saved: { Icon: CheckCircle2, color: 'text-emerald-700 dark:text-emerald-300' },
+  error: { Icon: XCircle, color: 'text-red-700 dark:text-red-300' },
+}
+
+// Keep the live region mounted; a result is announced only when its text
+// changes, and retry/apply remains a separate keyboard-accessible control.
+function SaveFeedback({ phase = 'idle', message, actionLabel, onAction, actionDisabled = false }) {
+  const style = feedbackStyles[phase]
+  const Icon = style?.Icon
+  const statusRef = useRef(null)
+  return (
+    <div className={message ? 'mt-4 flex flex-wrap items-center justify-between gap-2' : ''}>
+      <p ref={statusRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" data-save-state={phase}
+        className={message ? `flex min-w-0 flex-1 items-start gap-2 text-sm leading-relaxed ${style?.color || ''}` : ''}>
+        {message && <>{Icon && <Icon aria-hidden="true" className={`mt-0.5 size-4 shrink-0 ${phase === 'saving' || phase === 'detecting' ? 'motion-safe:animate-spin' : ''}`} />}<span>{message}</span></>}
+      </p>
+      {actionLabel && (
+        <button type="button" aria-disabled={actionDisabled} onClick={() => {
+          if (actionDisabled) return
+          statusRef.current?.focus({ preventScroll: true })
+          onAction()
+        }}
+          className="inline-flex min-h-11 shrink-0 items-center rounded-xl border border-blue-500/30 px-4 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-blue-300">
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  )
+}
+
+function SettingsFeedback({ feedback, retry, disabled }) {
+  const { t } = useTranslation()
+  const phase = feedback?.phase || 'idle'
+  const message = phase === 'saving' ? t('welcome.settingsSaving')
+    : phase === 'saved' ? t('welcome.settingsSaved')
+      : phase === 'error' ? t('welcome.saveError') : ''
+  return <SaveFeedback phase={phase} message={message} actionLabel={phase === 'error' ? t('welcome.retrySave') : undefined}
+    onAction={() => retry(feedback.action)} actionDisabled={disabled} />
 }
 
 export default function Welcome() {
   const { t } = useTranslation()
-  const { detected, version, settings, saveSettings } = useExtension()
+  const reduced = useReducedMotion()
+  const { detected, version, settings, saveSettings, checkConnection } = useExtension({ verifyLegacyAcknowledgements: true })
 
   const [selectedTheme, setSelectedTheme] = useState(null)
-  const [themeSaved, setThemeSaved] = useState(false)
-
+  const [feedback, setFeedback] = useState({})
+  const activeRequest = useRef(null)
+  const connectionStatusRef = useRef(null)
+  const ready = detected === true
   const notConnected = detected === false
+  const busy = Object.values(feedback).some(result => result?.phase === 'saving')
+  const controlsDisabled = !ready || busy
+
+  // One write at a time across themes and switches; the ref also guards
+  // rapid activations before React can render the disabled state.
+  useEffect(() => () => { activeRequest.current = null }, [])
+
+  async function runSave(action) {
+    if (!ready || activeRequest.current) return
+    const token = {}
+    activeRequest.current = token
+    setFeedback(prev => ({ ...prev, [action.section]: { phase: 'saving', action } }))
+    let saved = false
+    try {
+      saved = await saveSettings(action.partial)
+    } catch { /* bridge unavailable */ }
+    if (activeRequest.current !== token) return
+    activeRequest.current = null
+    setFeedback(prev => ({ ...prev, [action.section]: { phase: saved ? 'saved' : 'error', action } }))
+  }
 
   function applyTheme(theme) {
+    if (activeRequest.current) return
     setSelectedTheme(theme.id)
-    setThemeSaved(false)
-    saveSettings(theme.config)
-    setTimeout(() => setThemeSaved(true), 300)
+    if (ready) {
+      runSave({ section: 'themes', themeId: theme.id, partial: theme.config })
+    } else {
+      // Local selection is a preview, not a queued write. Wait for the user
+      // to explicitly apply it once the extension is detected.
+      setFeedback(prev => ({ ...prev, themes: null }))
+    }
   }
 
-  function toggle(key) {
-    saveSettings({ [key]: !settings[key] })
+  const chosen = featuredThemes.find(theme => theme.id === selectedTheme)
+  const themeResult = feedback.themes?.action.themeId === selectedTheme ? feedback.themes : null
+  const themePhase = themeResult?.phase || (chosen ? (ready ? 'selected' : detected === null ? 'detecting' : 'not-installed') : 'idle')
+  const themeMessages = {
+    detecting: 'welcome.themeChecking',
+    'not-installed': 'welcome.themeNotInstalled',
+    selected: 'welcome.themeSelected',
+    saving: 'welcome.themeSaving',
+    saved: 'welcome.themeApplied',
+    error: 'welcome.saveError',
   }
+  const themeMessage = themeMessages[themePhase] ? t(themeMessages[themePhase], { name: chosen?.name }) : ''
+  const themeAction = themePhase === 'error' ? t('welcome.retrySave') : themePhase === 'selected' ? t('welcome.applyChosenTheme') : undefined
 
   const adProtectionEnabled = ['block_left_ads', 'block_feed_ads_api']
     .every(key => settings[key] ?? true)
 
   function setAdProtection(enabled) {
-    saveSettings({
-      block_left_ads: enabled,
-      block_feed_ads_api: enabled,
-    })
+    runSave({ section: 'quick', partial: { block_left_ads: enabled, block_feed_ads_api: enabled } })
   }
 
   const allDownloadsEnabled = DOWNLOAD_FEATURES.every(({ id }) => settings[id] ?? false)
 
   function setAllDownloads(enabled) {
-    saveSettings(Object.fromEntries(DOWNLOAD_FEATURES.map(({ id }) => [id, enabled])))
+    runSave({ section: 'downloads', partial: Object.fromEntries(DOWNLOAD_FEATURES.map(({ id }) => [id, enabled])) })
+  }
+
+  function setToggle(section, key, enabled) {
+    runSave({ section, partial: { [key]: enabled } })
   }
 
   return (
@@ -195,14 +278,14 @@ export default function Welcome() {
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={reduced ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           className="relative overflow-hidden rounded-[2rem] border border-white/70 bg-white/80 p-7 shadow-2xl shadow-blue-950/5 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/75 sm:p-10 lg:p-12"
         >
           <div className="absolute left-1/2 top-0 h-40 w-96 -translate-x-1/2 rounded-full bg-[#0077ff]/15 blur-3xl" />
           <div className="relative mx-auto max-w-3xl text-center">
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={reduced ? false : { opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.1 }}
               className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#0077ff] shadow-xl shadow-blue-500/25"
@@ -212,9 +295,11 @@ export default function Welcome() {
 
             <div className="mb-5 flex flex-wrap items-center justify-center gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-[#0077ff]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-[#0077ff]">
-                {t('welcome.kicker')}
+                {t(ready ? 'welcome.kicker' : 'welcome.setupKicker')}
               </span>
-              <ExtensionStatusBadge detected={detected} version={version} />
+              <div ref={connectionStatusRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" data-connection={ready ? 'ready' : notConnected ? 'not-installed' : 'detecting'}>
+                <ExtensionStatusBadge detected={detected} version={version} />
+              </div>
             </div>
 
             <h1 className="mb-4 text-4xl font-black tracking-tight text-gray-950 dark:text-white sm:text-6xl">
@@ -230,16 +315,27 @@ export default function Welcome() {
           <AnimatePresence>
             {notConnected && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
+                initial={reduced ? false : { opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="relative mt-6 overflow-hidden"
+                transition={{ duration: reduced ? 0 : 0.2 }}
+                className="relative mt-6"
               >
-                <div className="mx-auto flex max-w-lg items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-700/50 dark:bg-amber-900/20">
-                  <Plug className="w-4 h-4 text-amber-600 dark:text-amber-400 mt-0.5 flex-shrink-0" />
-                  <p className="text-sm text-amber-800 dark:text-amber-300">
-                    {t('welcome.notConnectedHint')}
-                  </p>
+                <div className="mx-auto max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-4 text-left dark:border-amber-700/50 dark:bg-amber-900/20">
+                  <div className="flex items-start gap-3">
+                    <Plug aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                    <p className="text-sm leading-relaxed text-amber-800 dark:text-amber-300">{t('welcome.notConnectedHint')}</p>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <InstallButton size="md" label={t('welcome.installExtension')} className="w-full sm:w-auto" />
+                    <button type="button" onClick={() => {
+                      connectionStatusRef.current?.focus({ preventScroll: true })
+                      checkConnection()
+                    }}
+                      className="min-h-11 rounded-xl px-3 py-2 text-sm font-semibold text-amber-800 hover:bg-amber-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:text-amber-200">
+                      {t('welcome.checkAgain')}
+                    </button>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -247,7 +343,7 @@ export default function Welcome() {
         </motion.div>
 
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
           className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm"
@@ -265,44 +361,29 @@ export default function Welcome() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 mb-5">
+          <div role="group" aria-label={t('welcome.popularThemes')} aria-busy={themePhase === 'saving'} className="grid grid-cols-2 min-[420px]:grid-cols-3 lg:grid-cols-6 gap-3">
             {featuredThemes.map(theme => (
               <ThemePickCard
                 key={theme.id}
                 theme={theme}
                 selected={selectedTheme === theme.id}
+                confirmed={selectedTheme === theme.id && themePhase === 'saved'}
+                blocked={busy}
                 onClick={() => applyTheme(theme)}
               />
             ))}
           </div>
 
           {/* Результат сохранения */}
-          <AnimatePresence>
-            {themeSaved && selectedTheme && (
-              <motion.div
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="flex items-center gap-2 text-sm text-green-600 dark:text-green-400"
-              >
-                <CheckCircle2 className="w-4 h-4" />
-                {notConnected
-                  ? t('welcome.themeAppliedDeferred')
-                  : t('welcome.themeApplied', { name: featuredThemes.find(x => x.id === selectedTheme)?.name })
-                }
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {notConnected && (
-            <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-              {t('welcome.themeWillApply')}
-            </p>
-          )}
+          <SaveFeedback phase={themePhase} message={themeMessage} actionLabel={themeAction} actionDisabled={controlsDisabled}
+            onAction={() => {
+              if (themeResult?.phase === 'error') runSave(themeResult.action)
+              else if (chosen) applyTheme(chosen)
+            }} />
         </motion.section>
 
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.25 }}
           className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:p-8"
@@ -315,13 +396,13 @@ export default function Welcome() {
               </h2>
               <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">{t('welcome.downloads.subtitle')}</p>
             </div>
-            <label className="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-200">
+            <div className="flex items-center gap-3 text-sm font-medium text-gray-700 dark:text-gray-200">
               {t('welcome.downloads.enableAll')}
-              <Toggle checked={allDownloadsEnabled} onChange={setAllDownloads} disabled={notConnected} />
-            </label>
+              <Toggle checked={allDownloadsEnabled} onChange={setAllDownloads} disabled={controlsDisabled} label={t('welcome.downloads.enableAll')} />
+            </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div role="group" aria-label={t('welcome.downloads.title')} aria-busy={feedback.downloads?.phase === 'saving'} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {DOWNLOAD_FEATURES.map(({ id, Icon }) => (
               <div key={id} className="flex items-center justify-between gap-3 rounded-2xl bg-gray-50 p-4 dark:bg-gray-800/60 lg:flex-col lg:items-start">
                 <div className="flex min-w-0 items-center gap-3 lg:block">
@@ -336,17 +417,19 @@ export default function Welcome() {
                 <div className="lg:mt-auto lg:self-end">
                   <Toggle
                     checked={settings[id] ?? false}
-                    onChange={() => toggle(id)}
-                    disabled={notConnected}
+                    onChange={enabled => setToggle('downloads', id, enabled)}
+                    disabled={controlsDisabled}
+                    label={t(`welcome.downloads.items.${id}.title`)}
                   />
                 </div>
               </div>
             ))}
           </div>
+          <SettingsFeedback feedback={feedback.downloads} retry={runSave} disabled={controlsDisabled} />
         </motion.section>
 
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
           className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm"
@@ -359,7 +442,7 @@ export default function Welcome() {
             <p className="mt-2 max-w-3xl text-sm text-gray-500 dark:text-gray-400">{t('welcome.quickSettingsSubtitle')}</p>
           </div>
 
-          <div className="divide-y divide-gray-100 dark:divide-gray-800">
+          <div role="group" aria-label={t('welcome.quickSettings')} aria-busy={feedback.quick?.phase === 'saving'} className="divide-y divide-gray-100 dark:divide-gray-800">
 
             {/* Единый пользовательский переключатель включает все слои блокировки рекламы. */}
             <div className="flex items-center justify-between py-4">
@@ -375,7 +458,8 @@ export default function Welcome() {
               <Toggle
                 checked={adProtectionEnabled}
                 onChange={setAdProtection}
-                disabled={notConnected}
+                disabled={controlsDisabled}
+                label={t('welcome.settings.ad_protection.title')}
               />
             </div>
 
@@ -392,8 +476,9 @@ export default function Welcome() {
               </div>
               <Toggle
                 checked={settings.block_trackers ?? true}
-                onChange={() => toggle('block_trackers')}
-                disabled={notConnected}
+                onChange={enabled => setToggle('quick', 'block_trackers', enabled)}
+                disabled={controlsDisabled}
+                label={t('welcome.settings.block_trackers.title')}
               />
             </div>
 
@@ -410,16 +495,18 @@ export default function Welcome() {
               </div>
               <Toggle
                 checked={settings.compact_spacing ?? false}
-                onChange={() => toggle('compact_spacing')}
-                disabled={notConnected}
+                onChange={enabled => setToggle('quick', 'compact_spacing', enabled)}
+                disabled={controlsDisabled}
+                label={t('welcome.settings.compact_spacing.title')}
               />
             </div>
 
           </div>
+          <SettingsFeedback feedback={feedback.quick} retry={runSave} disabled={controlsDisabled} />
         </motion.section>
 
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
@@ -430,7 +517,7 @@ export default function Welcome() {
               return (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 16 }}
+                  initial={reduced ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.45 + i * 0.08 }}
                   className="relative p-5 rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm"
@@ -450,7 +537,7 @@ export default function Welcome() {
         </motion.section>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={reduced ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55 }}
           className="text-center"
@@ -469,7 +556,7 @@ export default function Welcome() {
         </motion.div>
 
         <motion.section
-          initial={{ opacity: 0, y: 20 }}
+          initial={reduced ? false : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
         >
