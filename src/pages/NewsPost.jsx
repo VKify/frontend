@@ -124,7 +124,7 @@ export default function NewsPost() {
         </div>
 
         {/* Cover */}
-        <div className={`relative aspect-[8/5] rounded-3xl bg-gradient-to-br ${gradient} overflow-hidden mb-8`}>
+        <div className={`relative aspect-[1200/630] rounded-3xl bg-gradient-to-br ${gradient} overflow-hidden mb-8`}>
           <div
             className="absolute inset-0 opacity-20"
             style={{

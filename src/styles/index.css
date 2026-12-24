@@ -244,3 +244,191 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .docs-content-enter, .docs-palette[open] { animation: none !important; }
 }
+
+/* Product identity: one flat optical system for all platform marks. */
+.platform-brand {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  width: 100%;
+  min-width: 0;
+  border-radius: 25%;
+  border: 1px solid #dce5ef;
+  background: #edf2f8;
+  color: #0c1930;
+}
+.dark .platform-brand {
+  border-color: #314057;
+  background: #1b283b;
+  color: #e8f1ff;
+}
+.platform-brand-image { display: block; height: auto; object-fit: contain; }
+.platform-brand[data-product-mark="browser"] {
+  background: #0077ff;
+  color: white;
+  border-color: #0077ff;
+}
+.platform-brand-vk { width: 58%; height: auto; }
+.platform-brand[data-product-mark="lampa"] {
+  background: #192333;
+  color: white;
+  border-color: #34425a;
+}
+.platform-brand-lampa { width: 60%; height: auto; }
+.platform-brand-android {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  gap: 5cqw;
+}
+.platform-brand-android img { width: 72%; }
+[data-platform-tv-label] {
+  font-size: clamp(7px, 22cqw, 30px);
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: .07em;
+}
+[data-product-mark="android-tv"] .platform-brand-android img { width: 60%; }
+.platform-brand-desktop {
+  width: 100%;
+  display: grid;
+  grid-template-areas: "windows linux" "macos macos";
+  grid-template-columns: repeat(2, 1fr);
+  justify-items: center;
+  align-items: center;
+  gap: 6cqw 0;
+  padding-inline: 8%;
+}
+.platform-brand-desktop [data-platform-logo="windows"] { grid-area: windows; width: 72%; }
+.platform-brand-desktop [data-platform-logo="macos"] { grid-area: macos; width: 78%; }
+.platform-brand-desktop [data-platform-logo="linux"] { grid-area: linux; width: 65%; }
+.dark .platform-brand-desktop [data-platform-logo="macos"] { filter: invert(1); }
+
+/* Roadmap and device artwork share a flat stage and a single outlined device.
+   The device shape, not a random accent tile, identifies each platform. */
+.platform-artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  height: clamp(154px, 19vw, 190px);
+  overflow: hidden;
+  background: #edf4fe;
+  border-bottom: 1px solid #dce7f5;
+  color: #163f78;
+}
+.dark .platform-artwork {
+  background: #101f35;
+  border-color: #243650;
+  color: #83b9ff;
+}
+.platform-artwork-field {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(91%, 350px);
+  height: 100%;
+}
+.platform-artwork-guide {
+  position: absolute;
+  inline-size: 85%;
+  block-size: 65%;
+  background: #dbeafe;
+  border-radius: 100px 100px 0 0;
+  top: 20%;
+}
+.dark .platform-artwork-guide { background: #1b3555; }
+.platform-artwork-device {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  place-items: center;
+  width: min(70%, 244px);
+  margin-bottom: 12px;
+}
+.platform-artwork-screen {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  position: relative;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+  background: #f8fbff;
+  overflow: hidden;
+}
+.dark .platform-artwork-screen {
+  background: #172941;
+}
+.platform-artwork-stand {
+  display: block;
+  position: absolute;
+  top: 100%;
+  height: 9px;
+  width: 35%;
+  border-radius: 0 0 8px 8px;
+  border-bottom: 2px solid currentColor;
+  border-inline: 2px solid currentColor;
+}
+[data-platform-artwork="android"] .platform-artwork-device {
+  width: clamp(72px, 10vw, 84px);
+  height: auto;
+  margin-bottom: 0;
+  aspect-ratio: 9/17;
+}
+[data-platform-artwork="android"] .platform-artwork-screen {
+  aspect-ratio: 9/17;
+  border-radius: 19px;
+  width: 100%;
+  height: auto;
+}
+[data-platform-artwork="android"] .platform-artwork-stand { display: none; }
+[data-platform-artwork="android"] .platform-artwork-screen::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: 24%;
+  height: 3px;
+  border-radius: 8px;
+  background: currentColor;
+}
+[data-platform-artwork="desktop"] .platform-artwork-device { width: min(83%, 214px); }
+@media (min-width: 1024px) {
+  [data-platform-artwork="desktop"] .platform-artwork-device { width: min(83%, 244px); }
+}
+[data-platform-artwork="desktop"] .platform-artwork-screen { aspect-ratio: 16/10; }
+[data-platform-artwork="desktop"] .platform-artwork-stand { width: 31%; border-radius: 0; height: 11px; }
+.platform-brand[data-mark-artwork] {
+  width: 68%;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.platform-brand[data-mark-artwork][data-product-mark="android"] { width: 92%; }
+.platform-brand[data-mark-artwork][data-product-mark="android-tv"] { width: 56%; }
+.platform-brand[data-mark-artwork][data-product-mark="desktop"] { width: 91%; }
+.platform-brand[data-mark-artwork] .platform-brand-desktop {
+  grid-template-areas: "windows macos linux";
+  grid-template-columns: 1fr 1.65fr 1fr;
+  column-gap: 6%;
+  padding: 0;
+}
+.platform-brand[data-mark-artwork] .platform-brand-desktop [data-platform-logo="windows"] { width: 82%; }
+.platform-brand[data-mark-artwork] .platform-brand-desktop [data-platform-logo="macos"] { width: 100%; }
+.platform-brand[data-mark-artwork] .platform-brand-desktop [data-platform-logo="linux"] { width: 79%; }
+.platform-device-hero .platform-artwork {
+  height: auto;
+  aspect-ratio: 6/5;
+  border: 1px solid #dce7f5;
+  border-radius: 28px;
+}
+.dark .platform-device-hero .platform-artwork { border-color: #243650; }
+.platform-device-hero .platform-artwork-field { width: 94%; max-width: 100%; }
+.platform-device-hero .platform-artwork-device { width: 76%; max-width: 100%; }
+.platform-device-hero [data-platform-artwork="android"] .platform-artwork-device { width: 36%; max-width: 100%; }
+.platform-device-hero [data-platform-artwork="desktop"] .platform-artwork-device { width: 84%; }
+.platform-device-hero [data-platform-tv-label] { font-size: clamp(12px, 16cqw, 34px); }

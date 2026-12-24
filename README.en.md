@@ -117,7 +117,7 @@ frontend/
 │   ├── favicon.svg, sitemap.xml, robots.txt, _redirects
 │
 ├── scripts/
-│   └── generate-og.js               # Puppeteer: 78 og:image PNGs, runs before vite build
+│   └── generate-og.js               # Puppeteer: unified OG series, runs before vite build
 │
 ├── src/
 │   ├── i18n/
@@ -242,9 +242,11 @@ npm run preview      # preview the built version
 npm run generate-og  # only regenerate og:images (no build)
 ```
 
-> `npm run build` first runs `scripts/generate-og.js` — it removes old PNGs in
-> `public/og/themes/` and creates 78 new ones (1200×630) via Puppeteer; then
-> `vite build` bundles the frontend and runs the prerender.
+> Before the build, `scripts/generate-og.js` creates 95 distinct offline OG previews
+> (78 themes, 6 products, 1 fallback, 10 news posts) and 9 legacy aliases, all 1200×630.
+> Use `OG_THEMES`, `OG_PRODUCTS` or `OG_NEWS` with comma-separated IDs for a partial render;
+> `OG_OUT_DIR` selects a separate output directory. `npm run test:og` verifies image dimensions,
+> uniqueness and legacy URL compatibility. Then `vite build` bundles and prerenders the site.
 
 ---
 

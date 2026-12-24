@@ -89,6 +89,8 @@ try{
     if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'docs-lampa-wide-no-phantom.png')
     await go(page,'/')
     await verify(page,tag+' roadmap',['android','android-tv','desktop'],'#roadmap [data-product-mark]')
+    check(tag+' roadmap uses coherent flat device illustrations',await page.$$eval('#roadmap [data-platform-artwork]',nodes=>{const heights=nodes.map(e=>Math.round(e.getBoundingClientRect().height));return new Set(heights).size===1&&nodes.length===3&&nodes.every(n=>{const a=n.getBoundingClientRect(),b=n.querySelector('.platform-artwork-screen').getBoundingClientRect();return b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom+1})}));
+    if(width===390&&lang==='ru'&&theme==='dark'){await page.$eval('#roadmap',e=>e.scrollIntoView({block:'start',behavior:'instant'}));await capture(page,'home-roadmap-mobile.png')}
     check(tag+' home no new horizontal overflow beyond verified 320px baseline',await page.evaluate(width=>document.documentElement.scrollWidth<=innerWidth+(width===320?8:0),width))
     if(width===1440&&lang==='ru'&&theme==='dark'){
       await page.$eval('#roadmap',e=>e.scrollIntoView({block:'start',behavior:'instant'}));await capture(page,'home-roadmap-platforms.png')
@@ -97,7 +99,12 @@ try{
     await page.$eval(menu,e=>e.focus());await page.keyboard.press('Enter')
     const menuMarks=width>=1280?'#products-menu [data-product-mark]':'a[href="/desktop"][class*="justify-between"] [data-product-mark]'
     await page.waitForSelector(menuMarks,{visible:true})
-    if(width>=1280)await verify(page,tag+' desktop products menu',['android','android-tv','desktop'],menuMarks)
+    if(width>=1280){
+      await verify(page,tag+' desktop products menu',['android','android-tv','desktop'],menuMarks)
+      check(tag+' same optical slot and aligned menu labels',await page.$$eval('#products-menu [role=menuitem]',items=>{const markWidths=items.map(a=>Math.round(a.querySelector('[data-product-mark]').getBoundingClientRect().width)),labels=items.map(a=>Math.round(a.children[1].getBoundingClientRect().left));return new Set(markWidths).size===1&&new Set(labels).size===1&&items.length===5}));
+      if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'products-menu-aligned.png');
+      if(width===1440&&lang==='en'&&theme==='light')await capture(page,'products-menu-aligned-light.png');
+    }
     else {
       await verify(page,tag+' mobile products menu',['desktop'],menuMarks)
       check(tag+' mobile menu includes both Android identities',await page.$$eval('a[class*="justify-between"] [data-product-mark]',els=>['android','android-tv'].every(id=>els.some(el=>el.dataset.productMark===id))))

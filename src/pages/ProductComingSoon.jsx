@@ -12,7 +12,7 @@ import InstallButton from '../components/common/InstallButton'
 import SEO from '../components/common/SEO'
 import DonateModal from '../components/common/DonateModal'
 import ProductDevice from '../components/home/ProductDevice'
-import { ProductMark, markWidth } from '../components/home/ProductArtwork'
+import { ProductMark } from '../components/home/ProductArtwork'
 import { ProductStatus } from '../components/home/ProductsGrid'
 import { roadmapProducts } from '../data/products'
 import { useTranslation } from '../i18n'
@@ -42,7 +42,7 @@ export default function ProductComingSoon({ product }) {
           <HashLink to="/#products" scroll={scrollWithOffset} className="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-blue-600 dark:text-gray-400"><ArrowLeft className="size-4" />{t('ecosystem.products')}</HashLink>
           <div className="mt-8 grid items-center gap-6 lg:grid-cols-2 lg:gap-16">
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="min-w-0">
-              <div className="mb-6 flex items-center gap-3"><div className={markWidth(product, "w-10", "w-32 shrink-0")}><ProductMark product={product} /></div><ProductStatus product={product} /></div>
+              <div className="mb-6 flex items-center gap-3"><div className="w-12 shrink-0"><ProductMark product={product} /></div><ProductStatus product={product} /></div>
               <p className="mb-3 text-sm font-semibold tracking-wide text-blue-600 dark:text-blue-400">{copy.title}</p>
               <h1 className="font-display text-4xl font-black leading-[1.06] tracking-tight sm:text-5xl xl:text-6xl">{detail.heading}</h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{copy.description}</p>

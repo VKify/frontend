@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { products } from '../../data/products'
-import { ProductMark, markWidth } from './ProductArtwork'
+import { ProductMark } from './ProductArtwork'
 import { useTranslation } from '../../i18n'
 
 export default function RelatedProducts({ current }) {
@@ -12,7 +12,7 @@ export default function RelatedProducts({ current }) {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {products.filter(product => product.id !== current).map(product => (
           <Link key={product.id} to={product.href} className="group flex items-center gap-3 rounded-2xl border border-gray-200 p-4 transition-colors hover:border-blue-400 hover:bg-blue-500/5 dark:border-gray-800">
-            <span className={markWidth(product, "w-10 shrink-0", "w-28 shrink-0")}><ProductMark product={product} /></span>
+            <span className="w-12 shrink-0"><ProductMark product={product} /></span>
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-semibold">{t(product.labelKey)}</span>
               <span className="mt-1 block text-xs text-gray-500 dark:text-gray-400">{t('ecosystem.status.' + product.status)}</span>

@@ -86,7 +86,7 @@ export default function NewsCard({ post, isLatest = false, featured = false }) {
           to={`/news/${slug}`}
           className="group grid lg:grid-cols-5 rounded-3xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:shadow-2xl hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-200"
         >
-          <div className={`relative lg:col-span-2 aspect-[8/5] self-center bg-gradient-to-br ${gradient} overflow-hidden`}>
+          <div className={`relative lg:col-span-2 aspect-[1200/630] self-center bg-gradient-to-br ${gradient} overflow-hidden`}>
             <CoverPattern />
             {image && (
               <img
@@ -127,7 +127,7 @@ export default function NewsCard({ post, isLatest = false, featured = false }) {
         to={`/news/${slug}`}
         className="group flex flex-col h-full rounded-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden hover:shadow-xl hover:border-gray-300 dark:hover:border-gray-700 transition-all duration-150"
       >
-        <div className={`relative aspect-[8/5] bg-gradient-to-br ${gradient} overflow-hidden`}>
+        <div className={`relative aspect-[1200/630] bg-gradient-to-br ${gradient} overflow-hidden`}>
           <CoverPattern />
           {image && (
             <img

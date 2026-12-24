@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, ArrowRight, Clock3 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import SEO from '../components/common/SEO'
-import { ProductMark, markWidth } from '../components/home/ProductArtwork'
+import { ProductMark } from '../components/home/ProductArtwork'
 import DocsToolbar from '../components/docs/DocsToolbar'
 import { DocsContent } from '../components/docs/DocsMotion'
 import DocsSearch from '../components/docs/DocsSearch'
@@ -48,9 +48,9 @@ export default function PlatformDocs({ platform }) {
             </Link>)}
           </div>
           <div className="mb-4 mt-12 flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400"><Clock3 className="size-4" />{label('Документация в разработке', 'Documentation in development')}</div>
-          <div className="grid gap-3 lg:grid-cols-3">{upcoming.map(product => <Link key={product.id} to={'/docs/' + product.id} className="flex items-center gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className={markWidth(product, "w-9 shrink-0", "w-24 shrink-0 sm:w-28")}><ProductMark product={product} /></span><span className="min-w-0 flex-1 font-medium">{name(product.id)}</span><ArrowRight className="size-4 shrink-0 text-gray-400" /></Link>)}</div>
+          <div className="grid gap-3 lg:grid-cols-3">{upcoming.map(product => <Link key={product.id} to={'/docs/' + product.id} className="flex items-center gap-3 rounded-2xl border border-gray-200 p-5 transition-colors hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-900"><span className="w-12 shrink-0"><ProductMark product={product} /></span><span className="min-w-0 flex-1 font-medium">{name(product.id)}</span><ArrowRight className="size-4 shrink-0 text-gray-400" /></Link>)}</div>
         </> : <div className="mx-auto max-w-xl py-12 text-center sm:py-20">
-          <div className={'mx-auto mb-6 ' + (platform === 'desktop' ? 'w-44' : 'w-16')}><ProductMark product={products.find(p => p.id === platform)} /></div>
+          <div className="mx-auto mb-6 w-20"><ProductMark product={products.find(p => p.id === platform)} /></div>
           <h1 tabIndex={-1} className="text-3xl font-bold sm:text-4xl">{name(platform)}</h1>
           <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-500 dark:bg-gray-900 dark:text-gray-400"><Clock3 className="size-3.5" />{label('Документация в разработке', 'Documentation in development')}</span>
           <p className="mt-5 text-gray-600 dark:text-gray-400">{label('Инструкции появятся здесь. О самом продукте можно узнать уже сейчас.', 'Guides will appear here. You can explore the product now.')}</p>
