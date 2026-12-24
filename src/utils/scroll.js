@@ -29,10 +29,11 @@ function getHeaderOffset() {
 function smoothScrollToElement(element, offset) {
   if (!element) return
 
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const scrollToTarget = () => {
     const elementTop = element.getBoundingClientRect().top + window.scrollY
     const targetPosition = Math.max(0, elementTop - offset)
-    window.scrollTo({ top: targetPosition, behavior: 'smooth' })
+    window.scrollTo({ top: targetPosition, behavior: reduced ? 'instant' : 'smooth' })
   }
 
   if (window.scrollY < SCROLL_THRESHOLD) {
@@ -79,6 +80,10 @@ export function scrollWithOffset(el) {
 const SETTLE_WINDOW_MS = 1000
 
 export function scrollToTop() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    return
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' })
 
   const settle = () => {

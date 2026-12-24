@@ -2,8 +2,11 @@ import { forwardRef } from 'react'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 
+// Filled blue controls retain the VKify accent with WCAG AA text contrast.
+export const primaryActionSurface = 'bg-[#006de8] hover:bg-[#005dc9] text-white'
+
 const variants = {
-  primary: 'bg-[#0077ff] hover:bg-[#0066dd] text-white shadow-lg shadow-blue-500/25',
+  primary: primaryActionSurface + ' shadow-lg shadow-blue-500/25',
   secondary: 'bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700',
   ghost: 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white',
   danger: 'bg-red-500 hover:bg-red-600 text-white',

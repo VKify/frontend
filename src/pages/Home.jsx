@@ -22,9 +22,9 @@ export default function Home() {
       <SEO title={t('ecosystem.seoTitle')} description={t('ecosystem.subtitle')} image="/og/products/ecosystem.png" locale={lang} />
       <Hero ecosystem />
 
-      <Section id="products" variant="alternate" withGlow>
+      <Section id="products" variant="intoAlternate" withGlow className="!py-20 sm:!py-24 lg:!py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <SectionHeader reveal={false} title={t('ecosystem.availableHeading')} />
+          <SectionHeader reveal={false} className="!mb-10 sm:!mb-14 lg:!mb-20" title={t('ecosystem.availableHeading')} />
           <ProductsGrid />
           <div className="mt-10 flex justify-center">
             <Link to="/docs" className="inline-flex min-h-12 items-center gap-3 rounded-xl px-5 py-3 text-base font-semibold text-blue-600 transition-colors hover:bg-blue-500/10 focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-400"><BookOpen className="size-5" />{t('footer.links.docs')}<ArrowRight className="size-4" /></Link>

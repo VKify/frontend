@@ -111,6 +111,20 @@ const TABS = [
   { label: 'Статьи', icon: 'tabArticles' },
 ]
 
+// The homepage's branded demo profile is illustrative, not live VK data.
+const DEMO_EN = {
+  'ВКонтакте': 'VK', 'Поиск': 'Search', 'Профиль': 'Profile', 'Лента': 'Feed',
+  'Мессенджер': 'Messages', 'Звонки': 'Calls', 'Друзья': 'Friends',
+  'Сообщества': 'Communities', 'Фото': 'Photos', 'Музыка': 'Music', 'Видео': 'Videos',
+  'Клипы': 'Clips', 'Игры': 'Games', 'Стикеры': 'Stickers', 'Маркет': 'Market',
+  'Сервисы': 'Services', 'Голоса': 'Votes', 'Закладки': 'Bookmarks', 'Файлы': 'Files',
+  'Реклама': 'Ads', 'Помощь': 'Help', 'Настройки VKify': 'VKify settings',
+  'Альбомы': 'Albums', 'Статьи': 'Articles', 'Изменить обложку': 'Edit cover',
+  'Редактировать профиль': 'Edit profile', 'Ещё': 'More', 'Показать всё': 'Show all',
+  'Аудиозаписи видны только вам ·': 'Only you can see your audio ·',
+  'Изменить': 'Edit', 'Создать пост': 'Create post', 'Подписки': 'Following',
+}
+
 function extractFontFamily(cssValue) {
   if (!cssValue) return null
   const match = cssValue.match(/["']([^"']+)["']/)
@@ -128,8 +142,10 @@ function buildCssFilter(s) {
   return filter
 }
 
-export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpacity = 1, settings = {}, className = '', fitContainer = false, previewWidth = 0 }) {
+export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpacity = 1, settings = {}, className = '', fitContainer = false, previewWidth = 0, demoProfile = null }) {
   const p = useMemo(() => buildPalette({ bg, accent, blockOpacity }), [bg, accent, blockOpacity])
+  const demoText = label => demoProfile?.lang === 'en' ? (DEMO_EN[label] || label) : label
+  const coverBackground = demoProfile ? 'radial-gradient(ellipse at 82% 25%, ' + withAlpha(accent, 0.75) + ', transparent 48%), repeating-linear-gradient(128deg, transparent 0px, transparent 35px, ' + withAlpha(accent, 0.10) + ' 36px, ' + withAlpha(accent, 0.10) + ' 38px), linear-gradient(118deg, ' + withAlpha(accent, 0.30) + ', ' + bg + ')' : p.cover
 
   // ── Шрифт ──
   const fontFamilyName = (
@@ -316,7 +332,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
             }}>
               <VkLogo accent={p.accent} size={26} />
               {!compactMenu && bpSm && (
-                <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em' }}>ВКонтакте</span>
+                <span style={{ fontSize: 15, fontWeight: 700, letterSpacing: '-0.01em' }}>{demoText('ВКонтакте')}</span>
               )}
             </div>
 
@@ -328,7 +344,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                 padding: '0 12px', height: 32, width: 200, color: p.text3,
               }}>
                 <Search size={16} />
-                <span style={{ fontSize: 13 }}>Поиск</span>
+                <span style={{ fontSize: 13 }}>{demoText('Поиск')}</span>
               </div>
             )}
 
@@ -384,7 +400,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                     color: item.active ? p.accent : p.text,
                   }}>
                     {item.id === 'vkify' ? <Logo color={p.accent} className="w-5 h-5" /> : <VkIcon id={item.id === 'files' ? 'bookmarks' : item.id} size={20} color={p.accent} />}
-                    {!compactMenu && <span>{item.label}</span>}
+                    {!compactMenu && <span>{demoText(item.label)}</span>}
                   </div>
                 )
               )}
@@ -396,9 +412,9 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
 
               {/* ── Профиль ── */}
               <div style={{ ...block, position: 'relative', overflow: 'hidden' }}>
-                <div style={{ height: 150, position: 'relative', background: p.cover }}>
+                <div style={{ height: 150, position: 'relative', background: coverBackground }}>
                   <div style={{ ...btnField, position: 'absolute', top: 12, right: 12 }}>
-                    <Pencil size={13} /> {bpSm && <span>Изменить обложку</span>}
+                    <Pencil size={13} /> {bpSm && <span>{demoText('Изменить обложку')}</span>}
                   </div>
                 </div>
 
@@ -428,19 +444,19 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                      <Sk w={140} h={15} c={p.skel} />
-                      {!settings.hide_emoji_status && <span style={{ fontSize: 15, lineHeight: 1 }}>😎</span>}
+                      {demoProfile ? <span style={{ fontSize: 18, fontWeight: 700, color: p.text }}>VKify</span> : <Sk w={140} h={15} c={p.skel} />}
+                      {!demoProfile && !settings.hide_emoji_status && <span style={{ fontSize: 15, lineHeight: 1 }}>😎</span>}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <Sk w={120} h={9} c={withAlpha(p.accent, 0.55)} />
+                      {demoProfile ? <span style={{ fontSize: 12, color: p.accent }}>{demoProfile.subtitle}</span> : <Sk w={120} h={9} c={withAlpha(p.accent, 0.55)} />}
                       <ChevronRight size={13} style={{ color: p.accent }} />
                     </div>
                   </div>
                   {bpSm && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                    <div style={btnAccent}>Редактировать профиль</div>
+                    <div style={btnAccent}>{demoText('Редактировать профиль')}</div>
                     <div style={{ ...btnAccent, padding: 8 }}><VkIcon id="stats" size={17} color={p.accent} /></div>
-                    <div style={{ ...btnAccent, padding: '8px 10px' }}>Ещё <ChevronDown size={13} /></div>
+                    <div style={{ ...btnAccent, padding: '8px 10px' }}>{demoText('Ещё')} <ChevronDown size={13} /></div>
                   </div>
                   )}
                 </div>
@@ -463,7 +479,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                           background: tab.active ? p.field : 'transparent',
                         }}>
                           <VkIcon id={tab.icon} size={18} color={p.accent} />
-                          {tab.label}
+                          {demoText(tab.label)}
                         </div>
                       ))}
                     </div>
@@ -496,10 +512,10 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                       </div>
 
                       <div style={{ marginTop: 14, padding: 11, textAlign: 'center', borderRadius: 8, background: p.hover, color: p.accent, fontSize: 13, fontWeight: 600 }}>
-                        Показать всё
+                        {demoText('Показать всё')}
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, fontSize: 11.5, color: p.text2 }}>
-                        <Lock size={12} /> Аудиозаписи видны только вам · <span style={{ color: p.accent }}>Изменить</span>
+                        <Lock size={12} /> {demoText('Аудиозаписи видны только вам ·')} <span style={{ color: p.accent }}>{demoText('Изменить')}</span>
                       </div>
                     </div>
                   </div>
@@ -508,7 +524,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                   {!hidePostBox && (
                   <div style={{ ...block, padding: '15px 16px', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: p.accent, fontSize: 14, fontWeight: 600 }}>
-                      <Plus size={18} /> Создать пост
+                      <Plus size={18} /> {demoText('Создать пост')}
                     </div>
                     <div style={{ position: 'absolute', right: 16, display: 'flex', alignItems: 'center', gap: 16, color: p.accent }}>
                       <Smile size={19} />
@@ -524,7 +540,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                   {/* Друзья */}
                   <div style={{ ...block, padding: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700 }}>Друзья</span>
+                      <span style={{ fontSize: 14, fontWeight: 700 }}>{demoText('Друзья')}</span>
                       <Sk w={16} h={9} c={p.skel2} />
                     </div>
                     <div style={{ display: 'flex', gap: 14 }}>
@@ -540,7 +556,7 @@ export default function VkMockup({ bg, accent, card, wallpaper = null, blockOpac
                   {/* Подписки */}
                   <div style={{ ...block, padding: 14 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                      <span style={{ fontSize: 14, fontWeight: 700 }}>Подписки</span>
+                      <span style={{ fontSize: 14, fontWeight: 700 }}>{demoText('Подписки')}</span>
                       <Sk w={18} h={9} c={p.skel2} />
                     </div>
                     {Array.from({ length: 4 }).map((_, i) => (

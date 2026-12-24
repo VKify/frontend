@@ -14,6 +14,7 @@ export const ru = {
     roadmapDesktop: "Приложения для Windows, Linux и macOS.",
     allNews: "Все новости",
     availableHeading: "Уже доступно",
+    openPreviewTheme: "Открыть тему {name}",
     previewLabel: "Превью темы",
     browseThemes: "Все темы",
     installLampa: "Установить плагин",

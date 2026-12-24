@@ -14,6 +14,7 @@ export const en = {
     roadmapDesktop: "Apps for Windows, Linux and macOS.",
     allNews: "All news",
     availableHeading: "Available now",
+    openPreviewTheme: "Open theme {name}",
     previewLabel: "Theme preview",
     browseThemes: "All themes",
     installLampa: "Install plugin",

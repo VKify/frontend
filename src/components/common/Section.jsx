@@ -24,6 +24,7 @@ const Section = forwardRef(({
     default: 'bg-white dark:bg-gray-950',
     alternate: 'bg-gray-50 dark:bg-gray-900',
     gradient: 'bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950',
+    intoAlternate: 'bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900',
   }
 
   return (
@@ -100,7 +101,7 @@ export function SectionHeader({
       )}
 
       {/* Title */}
-      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
+      <h2 className={'text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 dark:text-white ' + (description ? 'mb-6' : '')}>
         {title}{' '}
         {titleHighlight && (
           <span className="bg-gradient-to-r from-[#0077ff] to-cyan-400 bg-clip-text text-transparent">

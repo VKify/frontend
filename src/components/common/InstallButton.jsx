@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from 'react'
 import FloatingMenu from './FloatingMenu'
+import { primaryActionSurface } from './Button'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ExternalLink, Check, Copy, Layers } from 'lucide-react'
 import { HashLink } from 'react-router-hash-link'
@@ -118,23 +119,23 @@ export default function InstallButton({
     <div className={`min-w-0 ${block ? 'w-full' : ''} ${className}`}>
       <div ref={ref} className="relative flex w-full rounded-xl shadow-lg shadow-blue-500/25 overflow-hidden">
         {handoff ? (
-          <button type="button" onClick={copyDesktopLink} className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+          <button type="button" onClick={copyDesktopLink} className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
             {copyState === 'copied' ? <Check className="size-5 shrink-0" /> : <Copy className="size-5 shrink-0" />}
             <span>{copyState === 'copied' ? t('detail.copied') : mainLabel}</span>
           </button>
         ) : internal ? <Link to={href}
-          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
           <MainLogo className={`${logoSizes[size]} shrink-0`} />
           <span>{mainLabel}</span>
         </Link> : <a href={href} target="_blank" rel="noopener noreferrer"
-          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold ${primaryActionSurface} transition-colors ${focus} ${sizes[size]}`}>
           <MainLogo className={`${logoSizes[size]} shrink-0`} />
           <span>{mainLabel}</span>
         </a>}
         {!single && <button type="button" onClick={() => setOpen(o => !o)}
           aria-label={t('install.chooseBrowser')} aria-expanded={open} aria-haspopup="menu"
-          className={`flex-none flex items-center bg-[#0077ff] hover:bg-[#0066dd] text-white border-l border-white/25 transition-colors ${focus} ${caretSizes[size]}`}>
-          <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          className={`flex-none flex min-w-11 items-center justify-center ${primaryActionSurface} border-l border-white/25 transition-colors ${focus} ${caretSizes[size]}`}>
+          <ChevronDown className={`w-4 h-4 motion-safe:transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
         </button>}
       </div>
       {handoff && <div role="status" className="empty:mt-0 mt-2 text-center text-xs text-gray-600 dark:text-gray-300">

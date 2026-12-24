@@ -1,6 +1,6 @@
 import EcosystemHeroVisual from './EcosystemHeroVisual'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Download, Sparkles, Shield, Palette, Lock } from 'lucide-react'
+import { ArrowRight, Download, Sparkles, Shield, Palette, Lock, LayoutGrid } from 'lucide-react'
 import Button from '../common/Button'
 import InstallButton from '../common/InstallButton'
 import Hero3DCard from './Hero3DCard'
@@ -32,7 +32,7 @@ export default function Hero({ ecosystem = false }) {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.3),rgba(0,0,0,0))]" />
         
         <motion.div
-          animate={reduced ? undefined : {
+          animate={ecosystem || reduced ? undefined : {
             x: [0, 100, 0],
             y: [0, -50, 0],
           }}
@@ -40,7 +40,7 @@ export default function Hero({ ecosystem = false }) {
           className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-gradient-to-r from-blue-400/30 to-purple-400/30 rounded-full blur-3xl"
         />
         <motion.div
-          animate={reduced ? undefined : {
+          animate={ecosystem || reduced ? undefined : {
             x: [0, -100, 0],
             y: [0, 50, 0],
           }}
@@ -59,9 +59,9 @@ export default function Hero({ ecosystem = false }) {
       />
 
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className={ecosystem ? "grid items-center gap-12 lg:grid-cols-[0.94fr_1.06fr] lg:gap-16" : "grid lg:grid-cols-2 gap-12 lg:gap-20 items-center"}>
           {/* Left Column - Content */}
-          <div className="text-center lg:text-left">
+          <div className="min-w-0 text-center lg:text-left">
             {/* Main Heading */}
             <motion.h1
               initial={reduced ? false : { opacity: 0, y: 20 }}
@@ -122,7 +122,7 @@ export default function Hero({ ecosystem = false }) {
                 size="md"
                 className={ecosystem ? "w-full sm:w-auto gap-2 !min-h-11 !py-2 sm:!h-11" : "w-full sm:w-auto gap-2"}
               >
-                <Sparkles className="w-4 h-4" />
+                {ecosystem ? <LayoutGrid className="size-4" aria-hidden="true" /> : <Sparkles className="w-4 h-4" />}
                 <span>{ecosystem ? t(handoff ? 'ecosystem.otherPlatforms' : 'ecosystem.allProducts') : t('common.allFeatures')}</span>
               </Button>
             </motion.div>
@@ -167,7 +167,7 @@ export default function Hero({ ecosystem = false }) {
       >
         {!ecosystem && <span className="text-xs font-medium">{t('common.learnMore')}</span>}
         <motion.div
-          animate={reduced ? undefined : { y: [0, 6, 0] }}
+          animate={ecosystem || reduced ? undefined : { y: [0, 6, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         >
           <ArrowRight className="w-4 h-4 rotate-90" />

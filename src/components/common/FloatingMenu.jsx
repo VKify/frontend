@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
 export default function FloatingMenu({ open, onClose, anchorRef, children, dropUp = false, block = false, align = 'right', id, label }) {
+  const reduced = useReducedMotion()
   const menuRef = useRef(null)
   const [coords, setCoords] = useState(null)
   const position = useCallback(() => {
@@ -35,7 +36,8 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
       if (!anchorRef.current?.contains(document.activeElement) && !menuRef.current?.contains(document.activeElement)) return
       event.preventDefault()
-      const items = [...menuRef.current.querySelectorAll('[role="menuitem"]')]
+      const items = [...(menuRef.current?.querySelectorAll('[role="menuitem"]') || [])]
+      if (!items.length) return
       const current = items.indexOf(document.activeElement)
       let index = current
       switch (event.key) {
@@ -64,10 +66,10 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
     <AnimatePresence>
       {open && coords && (
         <motion.div ref={menuRef} id={id} role="menu" aria-label={label}
-          initial={{ opacity: 0, y: dropUp ? -8 : 8, scale: 0.97 }}
+          initial={reduced ? false : { opacity: 0, y: dropUp ? -8 : 8, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: dropUp ? -8 : 8, scale: 0.97 }}
-          transition={{ duration: 0.15 }}
+          exit={reduced ? { opacity: 1 } : { opacity: 0, y: dropUp ? -8 : 8, scale: 0.97 }}
+          transition={{ duration: reduced ? 0 : 0.15 }}
           style={{ position: 'fixed', ...coords, zIndex: 60 }}
           className="overflow-y-auto rounded-2xl border border-gray-200 bg-white p-2 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
           {children}
