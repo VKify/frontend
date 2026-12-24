@@ -9,12 +9,15 @@ const remember = (key, y) => {
   if (positions.size > 80) positions.delete(positions.keys().next().value)
 }
 
-export function jumpToDocAnchor(hash, focus = false) {
+export function jumpToDocAnchor(hash, focus = false, smooth = false) {
   let id
   try { id = decodeURIComponent(hash.replace(/^#/, '')) } catch { return }
   const target = document.getElementById(id)
   if (!target) return
-  target.scrollIntoView({ block: 'start', behavior: 'instant' })
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 96
+  const distance = Math.abs(target.getBoundingClientRect().top - margin)
+  const animate = smooth && distance <= innerHeight * 3 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  target.scrollIntoView({ block: 'start', behavior: animate ? 'smooth' : 'instant' })
   if (focus) (target.querySelector('h2') || target).focus({ preventScroll: true })
 }
 
@@ -22,21 +25,25 @@ export function useDocsNavigation(features = [], slug = '') {
   const location = useLocation()
   const navigationType = useNavigationType()
   const [active, setActive] = useState(null)
+  const previousPath = useRef(location.pathname)
+  const mounted = useRef(false)
   useLayoutEffect(() => {
-    let frame
     const saved = navigationType === 'POP' ? positions.get(location.key) : undefined
-    // Route content mounts lazily; scroll only after its layout is committed.
-    frame = requestAnimationFrame(() => {
-      if (location.hash) jumpToDocAnchor(location.hash, location.state?.docsJump && navigationType !== 'POP')
-      else {
-        window.scrollTo({ top: saved ?? 0, behavior: 'instant' })
-        if (location.state?.docsJump && navigationType !== 'POP') document.querySelector('main h1')?.focus({ preventScroll: true })
-      }
-      remember(location.key, window.scrollY)
-    })
+    const explicit = location.state?.docsJump && navigationType !== 'POP'
+    const sameDocument = mounted.current && previousPath.current === location.pathname
+    previousPath.current = location.pathname
+    mounted.current = true
+    // Route and media layout are available before paint. Direct links and Back
+    // land immediately; only intentional, nearby in-document jumps animate.
+    if (location.hash) jumpToDocAnchor(location.hash, explicit, explicit && sameDocument)
+    else {
+      window.scrollTo({ top: saved ?? 0, behavior: 'instant' })
+      if (explicit) document.querySelector('main h1')?.focus({ preventScroll: true })
+    }
     const record = () => remember(location.key, window.scrollY)
+    record()
     window.addEventListener('scroll', record, { passive: true })
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', record) }
+    return () => window.removeEventListener('scroll', record)
   }, [location.key, location.hash, slug, navigationType])
 
   useEffect(() => {
@@ -98,7 +105,7 @@ export function DocsToc({ features, active, mobile = false }) {
         onClick={event => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) return
           if (details.current) details.current.open = false
-          if (href === hash) { event.preventDefault(); jumpToDocAnchor(href, true) }
+          if (href === hash) { event.preventDefault(); jumpToDocAnchor(href, true, true) }
         }}
         className={'flex min-h-11 items-center rounded-lg border-l-2 px-3 py-2 text-sm leading-snug focus-visible:outline-2 focus-visible:outline-blue-500 xl:min-h-10 ' +
           (selected ? 'border-blue-500 bg-blue-500/10 font-medium text-blue-700 dark:text-blue-300' : 'border-transparent text-gray-600 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-400 dark:hover:bg-gray-900 dark:hover:text-white')}>

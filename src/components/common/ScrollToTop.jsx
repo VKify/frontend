@@ -8,6 +8,8 @@ export default function ScrollToTop() {
   const prevPathname = useRef(pathname)
 
   useEffect(() => {
+    // Documentation restores light-weight routes and anchors before paint.
+    if (/^\/docs(?:\/|$)/.test(pathname)) { prevPathname.current = pathname; return }
     // Не скроллим если есть hash - HashLink обработает сам
     if (hash) return
 

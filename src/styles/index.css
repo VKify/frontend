@@ -227,3 +227,20 @@ body {
     transition-duration: 150ms !important;
   }
 }
+
+/* Documentation: keep the layout and navigation stationary between guides.
+   Only the newly committed content fades in; no artificial route delay. */
+@keyframes docs-content-in {
+  from { opacity: .68; }
+  to { opacity: 1; }
+}
+.docs-content-enter { animation: docs-content-in 180ms ease-out both; }
+.docs-palette::backdrop { background: rgb(3 7 18 / .57); backdrop-filter: blur(3px); }
+.docs-palette[open] { animation: docs-palette-in 160ms ease-out both; }
+@keyframes docs-palette-in {
+  from { opacity: 0; transform: translateY(-5px) scale(.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .docs-content-enter, .docs-palette[open] { animation: none !important; }
+}

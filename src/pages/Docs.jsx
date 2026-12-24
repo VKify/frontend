@@ -1,7 +1,7 @@
 import config from '../config'
 import { useState } from 'react'
 import { useParams, Link, useLocation } from 'react-router-dom'
-import { ArrowLeft, EyeOff, Command, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
+import { EyeOff, Command, Image as ImageIcon, Film, Link as LinkIcon, ZoomIn, Copy, Check, Download } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { VkIcon, VkMenuMock } from '../components/docs/vkIcons'
 import { DOCS, COMING_SOON, getDocBySlug } from '../data/docs'
@@ -9,8 +9,9 @@ import { lampaDocs } from '../data/lampaDocs'
 import { WEB_WALLPAPER_GUIDE } from '../data/legacyWallpaperRoutes'
 import { useTranslation } from '../i18n'
 import ImageLightbox from '../components/docs/ImageLightbox'
-import PlatformNav from '../components/docs/PlatformNav'
-import DocsSearch from '../components/docs/DocsSearch'
+import DocsToolbar from '../components/docs/DocsToolbar'
+import { DocsContent } from '../components/docs/DocsMotion'
+import dimensions from '../data/docsMediaDimensions.json'
 import { DocsSectionSelect, DocsToc, useDocsNavigation, jumpToDocAnchor } from '../components/docs/DocsNavigation'
 
 // Инлайн-разметка: **жирный** и `код`
@@ -41,6 +42,7 @@ function DocMedia({ slug, item, t }) {
   const isGif = item.type === 'gif'
   const label = item.label || (isGif ? t('docsPage.mediaGif') : t('docsPage.mediaShot'))
   const src = `/docs/${slug}/${item.file}`
+  const [width, height] = dimensions[slug + '/' + item.file] || []
 
   if (failed) {
     return (
@@ -63,6 +65,8 @@ function DocMedia({ slug, item, t }) {
         <img
           src={src}
           alt={label}
+          width={width}
+          height={height}
           loading="lazy"
           onError={() => setFailed(true)}
           className="w-full h-auto block transition-transform duration-300 group-hover:scale-[1.01]"
@@ -111,11 +115,7 @@ export default function Docs({ platform }) {
       </div>
 
       <div data-docs-shell className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Link to="/docs" className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-blue-600 dark:text-blue-400">
-          <ArrowLeft className="size-4" />{lang === 'ru' ? 'Все платформы' : 'All platforms'}
-        </Link>
-        <PlatformNav active={isLampa ? 'lampa' : 'browser'} />
-        <DocsSearch key={pathname} />
+        <DocsToolbar active={isLampa ? 'lampa' : 'browser'} />
         {!isLampa && <DocsSectionSelect documents={sections} current={doc.slug} />}
         <div className={isLampa
           ? 'grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_228px]'
@@ -164,6 +164,7 @@ export default function Docs({ platform }) {
 
           <article data-docs-article className="mx-auto w-full max-w-[780px] min-w-0">
             <DocsToc features={features} active={activeSection} mobile />
+            <DocsContent>
             {/* Шапка секции */}
             <div className="mb-10">
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#0077ff] to-blue-400 shadow-xl shadow-blue-500/25 mb-5 text-white">
@@ -234,7 +235,7 @@ export default function Docs({ platform }) {
                 return (
                   <section key={f.anchor} id={f.anchor} className="scroll-mt-36 lg:scroll-mt-40 xl:scroll-mt-24">
                     <Link to={pathname + '#' + f.anchor} state={{ docsJump: true }} onClick={event => {
-                      if (hash === '#' + f.anchor && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); jumpToDocAnchor(hash, true) }
+                      if (hash === '#' + f.anchor && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) { event.preventDefault(); jumpToDocAnchor(hash, true, true) }
                     }} className="group mb-3 inline-flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-blue-500">
                       <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#0077ff]/10 text-[#0077ff]">
                         <VkIcon name={f.icon} size={24} />
@@ -310,6 +311,7 @@ export default function Docs({ platform }) {
                 )
               })}
             </div>
+            </DocsContent>
           </article>
           <DocsToc features={features} active={activeSection} />
         </div>

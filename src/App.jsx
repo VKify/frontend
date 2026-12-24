@@ -20,15 +20,13 @@ const Changelog = lazy(() => import('./pages/Changelog'))
 const ChangelogVersion = lazy(() => import('./pages/ChangelogVersion'))
 const News = lazy(() => import('./pages/News'))
 const NewsPost = lazy(() => import('./pages/NewsPost'))
-const PlatformDocs = lazy(() => import('./pages/PlatformDocs'))
-const Docs = lazy(() => import('./pages/Docs'))
+const DocsWorkspace = lazy(() => import('./pages/DocsWorkspace'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const Themes = lazy(() => import('./pages/Themes'))
 const ThemePreview = lazy(() => import('./pages/ThemePreview'))
 const ThemeDetail = lazy(() => import('./pages/ThemeDetail'))
-const WebWallpaperGuide = lazy(() => import('./pages/WebWallpaperGuide'))
 const FirefoxInstall = lazy(() => import('./pages/FirefoxInstall'))
 
 function LegacyChangelog() {
@@ -75,13 +73,7 @@ function App() {
                         <Route path="/changelog/:version" element={<LegacyChangelog />} />
                         <Route path="/news" element={<News />} />
                         <Route path="/news/:slug" element={<NewsPost />} />
-                        <Route path="/docs" element={<PlatformDocs />} />
-                        <Route path="/docs/browser" element={<Docs />} />
-                        <Route path={WEB_WALLPAPER_GUIDE} element={<WebWallpaperGuide />} />
-                        {products.filter(product => product.id !== 'browser').map(product => (
-                            <Route key={product.id} path={'/docs/' + product.id} element={product.id === 'lampa' ? <Docs platform="lampa" /> : <PlatformDocs platform={product.id} />} />
-                        ))}
-                        <Route path="/docs/:slug" element={<Docs />} />
+                        <Route path="/docs/*" element={<DocsWorkspace />} />
                         <Route path="/privacy" element={<Privacy />} />
                         <Route path="/terms" element={<Terms />} />
                         <Route path="/themes" element={<Themes />} />

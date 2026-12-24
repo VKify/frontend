@@ -8,6 +8,7 @@ import config from '../src/config/index.js'
 import { AVATAR_SHAPES } from '../src/data/avatarShapes.js'
 import contract from '../src/data/theme-contract.json' with { type: 'json' }
 import { DOCS } from '../src/data/docs.js'
+import dimensions from '../src/data/docsMediaDimensions.json' with { type: 'json' }
 import { changelog } from '../src/data/changelog.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -17,6 +18,14 @@ const { values } = parseArgs({
 })
 const targets = new Set()
 let screenshots = 0
+const checkedImages = new Set()
+function checkDimensions(slug, media) {
+  const key = slug + '/' + media.file
+  const png = readFileSync(resolve(root, 'public/docs', key))
+  assert(png.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])), 'Unexpected docs image format: ' + key)
+  assert.deepEqual(dimensions[key], [png.readUInt32BE(16), png.readUInt32BE(20)], 'Update reserved screenshot dimensions for ' + key)
+  checkedImages.add(key)
+}
 for (const doc of DOCS) {
   assert(doc.features.length, `${doc.slug}: empty page`)
   const anchors = new Set()
@@ -31,12 +40,14 @@ for (const doc of DOCS) {
     }
     for (const media of feature.media) {
       assert(existsSync(resolve(root, 'public/docs', doc.slug, media.file)), `Missing screenshot ${doc.slug}/${media.file}`)
+      checkDimensions(doc.slug, media)
       screenshots++
     }
   }
-  if (doc.overviewMedia) assert(existsSync(resolve(root, 'public/docs', doc.slug, doc.overviewMedia.file)), `Missing overview ${doc.slug}`)
+  if (doc.overviewMedia) checkDimensions(doc.slug, doc.overviewMedia)
 }
 
+assert.deepEqual(Object.keys(dimensions).sort(), [...checkedImages].sort(), 'Stale docs image dimensions')
 console.log('Verified local RU/EN content: ' + DOCS.length + ' pages, ' + targets.size + ' articles and ' + screenshots + ' screenshot references.')
 
 // A release check may pin a local tag/commit rather than a mutable sibling.

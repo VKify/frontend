@@ -59,12 +59,16 @@ async function anchor(page,id,{focus=false}={}){
   await page.waitForFunction(id=>[...document.querySelectorAll('[data-docs-toc] a[aria-current="location"]')].some(a=>a.getAttribute('href').endsWith('#'+id)),{timeout:8000},id)
   if(focus)check(id+' focus moved to destination heading',await page.evaluate(id=>document.activeElement===document.querySelector('#'+id+' h2'),id))
 }
-const search='[data-docs-search] input'
+const search='[data-docs-palette] input'
+const searchTrigger='[data-docs-search-trigger]'
 const mobileToc='[data-docs-toc="mobile"]'
 const desktopToc='[data-docs-toc="desktop"]'
 async function type(page,text){
-  await page.$eval(search,e=>{e.focus();e.scrollIntoView({block:'center',behavior:'instant'})})
-  await page.type(search,text,{delay:2})
+  if(!await page.$('dialog[data-docs-palette][open]')) {
+    await page.$eval(searchTrigger,e=>{e.scrollIntoView({block:'center',behavior:'instant'});e.focus()});await page.keyboard.press('Enter')
+    await page.waitForSelector('dialog[data-docs-palette][open]',{visible:true})
+  }
+  await page.$eval(search,e=>e.focus());await page.type(search,text,{delay:2})
 }
 async function link(page,width,id){
   const selector=(width<1280?mobileToc:desktopToc)+' a[href$="#'+id+'"]'
@@ -88,12 +92,14 @@ try{
   check('individual item search maps to containing section',searchDocs('Истории','en').matches[0].pathname,'/docs/hiding#feed')
   check('empty query returns no index dump',searchDocs('   ','ru'),{matches:[],total:0})
   check('unknown query no results',searchDocs('vkify-nosuch-item-314159','en').total,0)
-  for(const width of [320,390,820,1280,1440,1920])for(const lang of ['ru','en'])for(const theme of ['dark','light']){
+  if (process.env.VKIFY_TEST_INTERACTIONS_ONLY !== '1') for(const width of [320,390,820,1280,1440,1920])for(const lang of ['ru','en'])for(const theme of ['dark','light']){
     const tag=[width,lang,theme].join(' '),{page,context,errors,requests}=await setup({width,lang,theme})
     await go(page,'/docs')
     let measure=await shell(page)
     check(tag+' docs hub aligned with real header',measure.docs,measure.header)
     check(tag+' docs hub no horizontal overflow',measure.overflow,false)
+    const hero=await page.evaluate(()=>{const shell=document.querySelector('[data-docs-shell]').getBoundingClientRect(),b=document.querySelector('[data-docs-search-trigger]').getBoundingClientRect(),h=document.querySelector('main h1').getBoundingClientRect();return{aligned:Math.abs(shell.right-parseFloat(getComputedStyle(document.querySelector('[data-docs-shell]')).paddingRight)-b.right)<2,below:b.top>h.bottom,width:b.width}})
+    check(tag+' hero search integrated at aligned right edge / mobile stack',hero.aligned&&(width>=1024?hero.width===400:hero.below))
     if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'docs-landing-wide.png')
     await go(page,'/docs/view#custom_background')
     await anchor(page,'custom_background')
@@ -136,11 +142,14 @@ try{
     await go(page,'/docs')
     const query=lang==='ru'?'voice messages':'скачивание голосовых'
     await type(page,query)
-    await page.waitForSelector('[data-docs-search] a[href="/docs/center#voice_download"]')
+    await page.waitForSelector('[data-docs-search] a[href="/docs/center#voice_download"]',{visible:true})
+    check(tag+' accessible open dialog and input focused',await page.evaluate(()=>{const d=document.querySelector('[data-docs-palette]'),i=d.querySelector('input');return d.open&&d.hasAttribute('aria-labelledby')&&document.activeElement===i&&i.getAttribute('role')==='combobox'&&!!document.getElementById(i.getAttribute('aria-activedescendant'))}))
     check(tag+' bilingual search result is localized',await page.$eval('[data-docs-search] a[href="/docs/center#voice_download"]',(el,lang)=>lang==='ru'?el.innerText.includes('Скачивание голосовых'):el.innerText.includes('Download voice messages'),lang))
+    check(tag+' dialog fully inside viewport',await page.$eval('[data-docs-palette]',e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight}))
     check(tag+' query not in URL, storage, requests or pageview queues',await page.evaluate(q=>!location.href.includes(encodeURIComponent(q))&&location.search===''&&![...Object.values(localStorage),...Object.values(sessionStorage),JSON.stringify(window.dataLayer||[]),JSON.stringify(window.ym?.a||[])].some(value=>String(value).includes(q)),query)&&!requests.some(url=>url.includes(encodeURIComponent(query))))
-    check(tag+' recording-sensitive search markup',await page.evaluate(()=>document.querySelector('[data-docs-search]').classList.contains('ym-hide-content')&&document.querySelector('[data-docs-search] input').classList.contains('ym-disable-keys')&&document.querySelector('[data-docs-search] form').classList.contains('ym-disable-submit')))
+    check(tag+' recording-sensitive search markup',await page.evaluate(()=>document.querySelector('[data-docs-palette]').classList.contains('ym-hide-content')&&document.querySelector('[data-docs-search] input').classList.contains('ym-disable-keys')&&document.querySelector('[data-docs-search] form').classList.contains('ym-disable-submit')))
     if(width===390&&lang==='en'&&theme==='light')await capture(page,'docs-mobile-search.png')
+    if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'docs-desktop-search.png')
     await page.keyboard.press('Enter')
     await anchor(page,'voice_download',{focus:true})
     check(tag+' search Enter navigates to exact feature without query',await page.evaluate(()=>location.pathname==='/docs/center'&&location.search===''))
@@ -152,7 +161,7 @@ try{
   await type(page,'vkify-nosuch-item-314159')
   check('zero results announced',await page.$eval('[data-docs-search] [role=status]',e=>e.innerText.includes('Ничего не найдено')))
   await page.keyboard.press('Escape')
-  check('Escape clears query, focus stays in input',await page.evaluate(()=>document.activeElement===document.querySelector('[data-docs-search] input')&&document.activeElement.value===''))
+  check('Escape closes palette and restores trigger',await page.evaluate(()=>!document.querySelector('[data-docs-palette]').open&&document.activeElement===document.querySelector('[data-docs-search-trigger]')&&document.querySelector('[data-docs-palette] input').value===''))
   await type(page,'Истории')
   await page.waitForSelector('[data-docs-search] a[href="/docs/hiding#feed"]')
   await page.$eval('[data-docs-search] a[href="/docs/hiding#feed"]',el=>el.focus());await page.keyboard.press('Enter')
@@ -186,7 +195,7 @@ try{
   await page.waitForSelector('[data-docs-search] a[href="/docs/view#custom_background"]')
   await page.$eval('[data-docs-search] a[href="/docs/view#custom_background"]',el=>el.focus())
   await page.keyboard.press('Escape')
-  check('Escape from result restores focus and clears search',await page.evaluate(()=>document.activeElement===document.querySelector('[data-docs-search] input')&&document.activeElement.value===''))
+  check('Escape from result restores focus and closes search',await page.evaluate(()=>!document.querySelector('[data-docs-palette]').open&&document.activeElement===document.querySelector('[data-docs-search-trigger]')&&document.querySelector('[data-docs-palette] input').value===''))
   await type(page,'Фон')
   await page.waitForSelector('[data-docs-search] a[href="/docs/view#custom_background"]')
   await page.$eval('[data-docs-search] a[href="/docs/view#custom_background"]',el=>el.focus())
@@ -199,7 +208,64 @@ try{
   await page.waitForFunction(()=>{const n=document.querySelector('[data-docs-toc=desktop]'),a=n?.querySelector('a[aria-current=location]'),box=n?.getBoundingClientRect(),r=a?.getBoundingClientRect();return box&&r&&r.top>=box.top&&r.bottom<=box.bottom})
   check('long desktop TOC scrolls to active link without moving the article',true)
   await anchor(page,'widget_stack')
+  await page.goto(origin+'/docs',{waitUntil:'networkidle2'})
+  await page.waitForSelector('[data-docs-shell]')
+  await page.keyboard.down('Control');await page.keyboard.press('k');await page.keyboard.up('Control')
+  await page.waitForSelector('dialog[data-docs-palette][open]',{visible:true})
+  check('Ctrl+K opens palette with initial focus and real quick links',await page.evaluate(()=>document.activeElement===document.querySelector('[data-docs-palette] input')&&document.querySelectorAll('[data-docs-palette] [role=option]').length===4))
+  const initial=await page.$eval(search,e=>e.getAttribute('aria-activedescendant'))
+  await page.keyboard.press('ArrowDown')
+  check('ArrowDown changes active option but retains typing focus',await page.evaluate(initial=>document.activeElement===document.querySelector('[data-docs-palette] input')&&document.activeElement.getAttribute('aria-activedescendant')!==initial&&document.getElementById(document.activeElement.getAttribute('aria-activedescendant')).getAttribute('aria-selected')==='true',initial))
+  await page.keyboard.press('ArrowUp')
+  check('ArrowUp returns to first selection',await page.$eval(search,e=>e.getAttribute('aria-activedescendant')),initial)
+  for(let i=0;i<8;i++){await page.keyboard.press('Tab');check('native modal focus remains within dialog '+i,await page.evaluate(()=>document.querySelector('[data-docs-palette]').contains(document.activeElement)))}
+  await page.keyboard.press('Escape')
+  // Native keyboard focus loops via browser chrome in some modes; explicit close button remains available.
+  await page.waitForFunction(()=>!document.querySelector('[data-docs-palette]').open)
+  await go(page,'/docs')
+  const timeline=await page.evaluate(async()=>{
+    const header=document.querySelector('header'),start=performance.now(),frames=[]
+    document.querySelector('main a[href="/docs/browser"]').click()
+    while(performance.now()-start<500){await new Promise(r=>requestAnimationFrame(r));const e=document.querySelector('[data-docs-content]'),article=document.querySelector('[data-docs-article]');frames.push({ms:Math.round(performance.now()-start),shell:!!document.querySelector('[data-docs-shell]')?.offsetHeight,header:header===document.querySelector('header'),article:!!article?.offsetHeight,opacity:e?Number(getComputedStyle(e).opacity):null,animation:e?getComputedStyle(e).animationName:null})}
+    return frames
+  })
+  check('cold internal navigation never hides docs shell or remounts global header',timeline.every(f=>f.shell&&f.header))
+  check('new article is rendered within first two animation frames',timeline.slice(0,2).some(f=>f.article))
+  console.log('TRANSITION_FRAMES',JSON.stringify(timeline.filter((f,i)=>i===0||i===timeline.length-1||i%12===0)))
+  check('180ms purposeful fade starts visible and settles opaque',timeline.some(f=>f.opacity>=.68&&f.opacity<.99&&f.animation==='docs-content-in')&&timeline.at(-1).opacity===1)
+  await page.waitForSelector('main aside a[href="/docs/hiding"]',{visible:true})
+  const quick=await page.evaluate(async()=>{
+    const sidebar=document.querySelector('main aside'),header=document.querySelector('header'),history=window.history.length;
+    sidebar.querySelector('a[href="/docs/hiding"]').click()
+    await new Promise(r=>requestAnimationFrame(r))
+    const same=sidebar===document.querySelector('main aside')
+    sidebar.querySelector('a[href="/docs/center"]').click()
+    await new Promise(r=>requestAnimationFrame(r))
+    sidebar.querySelector('a[href="/docs/view"]').click()
+    await new Promise(r=>requestAnimationFrame(r))
+    return{same,header:header===document.querySelector('header'),path:location.pathname,history:window.history.length-history,shell:!!document.querySelector('[data-docs-shell]')?.offsetHeight}
+  })
+  check('rapid route changes keep sidebar and header and no artificial delay',quick.same&&quick.header&&quick.shell&&quick.path==='/docs/view'&&quick.history===3)
+  await page.goBack({waitUntil:'networkidle2'})
+  check('Back after rapid navigation returns to prior page',new URL(page.url()).pathname,'/docs/center')
+  await go(page,'/docs/view#clock_enabled')
+  await anchor(page,'clock_enabled')
+  const anchorTimeline=await page.evaluate(async()=>{
+    const start=scrollY,frames=[]
+    document.querySelector('[data-docs-toc=desktop] a[href$="#display_mode"]').click()
+    for(let i=0;i<40;i++){await new Promise(r=>requestAnimationFrame(r));frames.push(Math.round(scrollY))}
+    return{start,frames}
+  })
+  await anchor(page,'display_mode')
+  check('near anchor moves across multiple frames rather than single jump',new Set(anchorTimeline.frames).size>3)
+  console.log('ANCHOR_FRAMES',JSON.stringify(anchorTimeline))
+  await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}])
+  await page.evaluate(()=>document.querySelector('main aside a[href="/docs/hiding"]').click())
+  await page.waitForFunction(()=>location.pathname==='/docs/hiding')
+  check('reduced motion disables docs route animation',await page.$eval('[data-docs-content]',e=>getComputedStyle(e).animationName),'none')
+  check('every rendered screenshot has intrinsic dimensions',await page.$$eval('[data-docs-article] figure img',imgs=>imgs.every(i=>Number(i.getAttribute('width'))>0&&Number(i.getAttribute('height'))>0)))
   check('motion-enabled navigation also has no uncaught errors',errors,[])
+
   await context.close()
   console.log('TOTAL '+count+' passed')
 }finally{await browser.close()}

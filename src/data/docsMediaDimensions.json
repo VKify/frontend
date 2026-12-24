@@ -1,0 +1,170 @@
+{
+  "view/overview.png": [
+    880,
+    1046
+  ],
+  "view/clock.png": [
+    880,
+    3125
+  ],
+  "view/layout.png": [
+    880,
+    3125
+  ],
+  "view/sidebar.png": [
+    880,
+    2379
+  ],
+  "view/font.png": [
+    880,
+    1316
+  ],
+  "view/background.png": [
+    880,
+    642
+  ],
+  "hiding/overview.png": [
+    880,
+    726
+  ],
+  "hiding/profile.png": [
+    880,
+    489
+  ],
+  "hiding/feed.png": [
+    880,
+    489
+  ],
+  "hiding/messenger.png": [
+    880,
+    619
+  ],
+  "hiding/menu.png": [
+    880,
+    376
+  ],
+  "center/overview.png": [
+    880,
+    858
+  ],
+  "center/message-templates.png": [
+    880,
+    757
+  ],
+  "center/friends-audit.png": [
+    880,
+    1836
+  ],
+  "center/community-inbox.png": [
+    880,
+    1672
+  ],
+  "center/audio-download.png": [
+    880,
+    960
+  ],
+  "center/equalizer.png": [
+    880,
+    826
+  ],
+  "center/account-backup.png": [
+    880,
+    1047
+  ],
+  "center/visualizer.png": [
+    880,
+    3381
+  ],
+  "center/dialog-files.png": [
+    880,
+    422
+  ],
+  "center/all-dialog-files.png": [
+    880,
+    1165
+  ],
+  "center/dialog-statistics.png": [
+    880,
+    1650
+  ],
+  "center/subscriptions.png": [
+    880,
+    1045
+  ],
+  "center/video-catalog.png": [
+    880,
+    2120
+  ],
+  "center/mini-player.png": [
+    880,
+    1200
+  ],
+  "center/lyrics.png": [
+    880,
+    3145
+  ],
+  "widgets/overview.png": [
+    880,
+    1549
+  ],
+  "notes/overview.png": [
+    880,
+    585
+  ],
+  "privacy/overview.png": [
+    880,
+    898
+  ],
+  "privacy/crypto.png": [
+    880,
+    808
+  ],
+  "onlinespy/overview.png": [
+    880,
+    660
+  ],
+  "onlinespy/activity.png": [
+    880,
+    458
+  ],
+  "onlinespy/online.png": [
+    880,
+    394
+  ],
+  "onlinespy/profiles.png": [
+    880,
+    394
+  ],
+  "scripts/overview.png": [
+    880,
+    618
+  ],
+  "ads/overview.png": [
+    880,
+    998
+  ],
+  "ads/keywords.png": [
+    880,
+    514
+  ],
+  "ads/statistics.png": [
+    880,
+    665
+  ],
+  "css/overview.png": [
+    880,
+    871
+  ],
+  "css/editor.png": [
+    880,
+    871
+  ],
+  "more/overview.png": [
+    880,
+    2048
+  ],
+  "more/telegram.png": [
+    840,
+    408
+  ]
+}
