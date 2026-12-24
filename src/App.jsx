@@ -118,6 +118,9 @@ function App() {
                         <Route path="/firefox" element={<FirefoxInstall />} />
                         <Route path="*" element={<NotFound />} />
                     </Routes>
+                    {/* Restart the single finite flurry only after a new page resolves.
+                        Query, locale, theme and in-page anchor changes keep this node. */}
+                    <div key={pathname.replace(/\/+$/, '')} className="season-snow" aria-hidden="true" />
                     <ScrollToTop />
                     <EntryReady />
                 </Suspense>

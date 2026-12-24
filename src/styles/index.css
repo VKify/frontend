@@ -490,15 +490,16 @@ body {
    viewport. The 78 links, names, filter results and preview DOM remain intact. */
 .theme-card-preview { content-visibility: auto; }
 
-/* A short, quiet winter flurry in the open hero sky. The VKify mark, header,
-   reading pages and 404 are untouched. No sensor, JS particle loop or assets.
-   Hide the snapshot layer until React replaces the HTML, so it plays once. */
+/* A short, quiet winter flurry in the top of every page, below the header and
+   modal controls. No sensor, JS particle loop or assets. The route-keyed node
+   restarts only after a new page resolves; static snapshots never play it. */
 .season-snow { display: none; }
 @supports (mask-image: linear-gradient(black, black)) or (-webkit-mask-image: linear-gradient(black, black)) {
   html[data-new-year] #root[data-vkify-mounted="true"] .season-snow {
     --snow-color: #376fae;
     display: block;
-    position: absolute;
+    position: fixed;
+    z-index: 40;
     inset: 0 0 auto;
     height: 190px;
     overflow: hidden;

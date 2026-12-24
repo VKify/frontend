@@ -38,6 +38,7 @@ const allSnapshots=await snapshots(dir)
 check('all 145 canonical production snapshots present',allSnapshots.length===145)
 for(const [file,html] of allSnapshots){
  check(path.relative(dir,file)+' snapshot has gate but no baked seasonal attribute',html.includes('id="vkify-season"')&&!/<html\b[^>]*\bdata-new-year\b/i.test(html)&&html.includes('data-vkify-snapshot'))
+ check(path.relative(dir,file)+' exactly one shared decorative layer', [...html.matchAll(/class="season-snow"/g)].length===1)
 }
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.woff2':'font/woff2'}
 const browser=await puppeteer.launch({headless:true,...(process.env.VKIFY_TEST_CHROME?{executablePath:process.env.VKIFY_TEST_CHROME}:{}),args:['--disable-background-networking','--disable-sync','--no-first-run','--disable-extensions','--host-resolver-rules=MAP * ~NOTFOUND']})
@@ -57,7 +58,7 @@ async function setup({width,lang,theme,reduced,date=inSeason,base=dir}){
   const perf=window.__seasonPerf={cls:0,frames:[],longtasks:[]}
   try{new PerformanceObserver(list=>{for(const entry of list.getEntries())if(!entry.hadRecentInput)perf.cls+=entry.value}).observe({type:'layout-shift',buffered:true})}catch{}
   try{new PerformanceObserver(list=>{for(const entry of list.getEntries())perf.longtasks.push(entry.duration)}).observe({type:'longtask',buffered:true})}catch{}
-  const capture=()=>{const root=document.querySelector('#root');if(root?.querySelector('h1'))perf.frames.push({snapshot:root.hasAttribute('data-vkify-snapshot'),active:document.documentElement.hasAttribute('data-new-year')});if(!root?.hasAttribute('data-vkify-mounted'))requestAnimationFrame(capture)}
+  const capture=()=>{const root=document.querySelector('#root');if(root?.querySelector('h1')){const snow=root.querySelector('.season-snow');perf.frames.push({snapshot:root.hasAttribute('data-vkify-snapshot'),active:document.documentElement.hasAttribute('data-new-year'),snowPainted:!!snow&&getComputedStyle(snow,'::before').content==='""'})}if(!root?.hasAttribute('data-vkify-mounted'))requestAnimationFrame(capture)}
   requestAnimationFrame(capture)
  },{lang,theme,date})
  await page.setRequestInterception(true)
@@ -69,11 +70,13 @@ async function setup({width,lang,theme,reduced,date=inSeason,base=dir}){
    let file=path.resolve(base,'.'+decodeURIComponent(url.pathname))
    if(file!==base&&!file.startsWith(base+path.sep))return req.abort()
    const stat=await fs.stat(file).catch(()=>null)
+   let status=200
    if(stat?.isDirectory())file=path.join(file,'index.html')
+   else if(!stat&&req.isNavigationRequest()){file=path.join(base,'404.html');status=404}
    if(path.extname(file)==='.js')await scriptsGate
-   return req.respond({status:200,contentType:mime[path.extname(file)]||'application/octet-stream',body:await fs.readFile(file)})
+   return req.respond({status,contentType:mime[path.extname(file)]||'application/octet-stream',body:await fs.readFile(file)})
  }catch{if(!req.isInterceptResolutionHandled())await req.abort().catch(()=>{})}})
- return {context,page,errors,requests,async go(route){const navigation=page.goto(origin+route,{waitUntil:'domcontentloaded'});
+ return {context,page,errors,requests,async go(route){const navigation=page.goto(origin+route,{waitUntil:'domcontentloaded'}).catch(error=>{if(!/ERR_ABORTED/.test(String(error)))throw error});
   try{await page.waitForSelector('#root[data-vkify-snapshot] main h1',{timeout:20000});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))}finally{releaseScripts()}
   await navigation;await page.waitForSelector('#root[data-vkify-mounted=true] main h1',{timeout:20000});await page.evaluate(()=>document.fonts.ready);await wait(reduced?110:950)}}
 }
@@ -81,25 +84,30 @@ async function setup({width,lang,theme,reduced,date=inSeason,base=dir}){
 const state=()=>{const q=s=>document.querySelector(s),box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(n=>Math.round(n*10)/10)},pseudo=(e,p)=>{if(!e)return null;const s=getComputedStyle(e,p);return{content:s.content,position:s.position,pointer:s.pointerEvents,animation:s.animationName,duration:s.animationDuration,iterations:s.animationIterationCount,opacity:Number(s.opacity),transform:s.transform,mask:s.maskImage}}
  const brand=q('header nav a[href="/"]'), snow=q('main .season-snow'), heading=q('main h1'),logo=brand?.querySelector('svg')
  const surface=snow?{display:getComputedStyle(snow).display,pointer:getComputedStyle(snow).pointerEvents,position:getComputedStyle(snow).position,hidden:snow.getAttribute('aria-hidden'),box:box(snow)}:null
- return {season:document.documentElement.hasAttribute('data-new-year'),surface,snowBefore:pseudo(snow,'::before'),snowAfter:pseudo(snow,'::after'),hat:document.querySelectorAll('.season-brand').length,logo:logo?.outerHTML,heading:heading?.innerText,geometry:[box(q('header')),box(brand),box(logo),box(snow?.parentElement),box(heading)],maxWidth:document.documentElement.scrollWidth,width:innerWidth,perf:structuredClone(window.__seasonPerf),dom:document.querySelectorAll('#root *').length,toggles:[...document.querySelectorAll('header button')].map(e=>[e.getAttribute('aria-label'),box(e)])}
+ return {season:document.documentElement.hasAttribute('data-new-year'),snowCount:document.querySelectorAll('.season-snow').length,surface,snowBefore:pseudo(snow,'::before'),snowAfter:pseudo(snow,'::after'),hat:document.querySelectorAll('.season-brand').length,logo:logo?.outerHTML,heading:heading?.innerText,geometry:[box(q('header')),box(brand),box(logo),box(snow?.parentElement),box(heading)],maxWidth:document.documentElement.scrollWidth,width:innerWidth,perf:structuredClone(window.__seasonPerf),dom:document.querySelectorAll('#root *').length,toggles:[...document.querySelectorAll('header button')].map(e=>[e.getAttribute('aria-label'),box(e)])}
 }
 async function capture(page,file){if(!shots)return;await fs.mkdir(shots,{recursive:true});await page.screenshot({path:path.join(shots,file+'.png')})}
 const cases=[];for(const width of [320,390,820,1280,1440,1920])for(const lang of ['ru','en'])for(const theme of ['dark','light'])cases.push({width,lang,theme,reduced:lang==='en',route:'/'})
 for(const width of [390,1440])for(const lang of ['ru','en'])for(const theme of ['dark','light'])cases.push({width,lang,theme,reduced:lang==='en',route:'/browser'})
-for(const route of ['/docs/lampa','/privacy','/news','/welcome','/themes','/themes/dracula','/android-tv','/lampa'])cases.push({width:390,lang:'ru',theme:'dark',reduced:true,route})
+for(const route of ['/docs','/docs/browser','/docs/lampa','/docs/android','/docs/android-tv','/docs/desktop','/docs/web-wallpapers','/privacy','/terms','/news','/news/vkify-lampa-launch','/welcome','/uninstall','/themes','/themes/dracula','/theme/','/android','/android-tv','/desktop','/lampa','/firefox','/browser/changelog','/browser/changelog/2.4.0','/not-found-season-probe?fixture=1#missing']){
+ cases.push({width:390,lang:'ru',theme:'dark',reduced:false,route})
+ cases.push({width:1440,lang:'en',theme:'light',reduced:true,route})
+}
 cases.push({width:1440,lang:'en',theme:'light',reduced:true,route:'/',date:end})
 cases.push({width:390,lang:'ru',theme:'dark',reduced:true,route:'/browser',date:'2026-12-19T12:00:00+03:00'})
+cases.push({width:390,lang:'en',theme:'light',reduced:true,route:'/docs/lampa',date:end})
+cases.push({width:1440,lang:'ru',theme:'dark',reduced:true,route:'/news/vkify-lampa-launch',date:'2026-12-19T12:00:00+03:00'})
 async function work(){while(cases.length){const cfg=cases.shift(),tag=[cfg.route,cfg.width,cfg.lang,cfg.theme,cfg.reduced?'reduce':'normal',cfg.date||'season'].join(' '),p=await setup(cfg)
  try{await p.go(cfg.route);const a=await p.page.evaluate(state),active=!cfg.date
   check(tag+' correct mounted seasonal visibility',a.season===active)
-  check(tag+' no stale season frame before React mounts',a.perf.frames.length>0&&a.perf.frames.some(f=>f.snapshot)&&a.perf.frames.every(f=>f.active===active))
+  check(tag+' no stale season frame before React mounts',a.perf.frames.length>0&&a.perf.frames.some(f=>f.snapshot)&&a.perf.frames.every(f=>f.active===active)&&a.perf.frames.filter(f=>f.snapshot).every(f=>!f.snowPainted))
   check(tag+' no horizontal overflow or runtime errors',a.maxWidth<=a.width&&p.errors.length===0)
 
-  const heroRoute=['/','/browser'].includes(cfg.route), expectedVisible=active&&heroRoute
-  check(tag+' original logo untouched and no seasonal layer on reading pages',a.hat===0&&!!a.surface===heroRoute)
-  check(tag+' visible only in season, exclusively noninteractive hero sky',heroRoute?(expectedVisible?a.surface.display==='block'&&a.surface.position==='absolute'&&a.surface.pointer==='none'&&a.surface.hidden==='true'&&a.surface.box[0]>=-.5&&a.surface.box[0]+a.surface.box[2]<=a.width+.5:a.surface.display==='none'):!a.surface)
+  const expectedVisible=active
+  check(tag+' original logo untouched and exactly one shared seasonal layer',a.hat===0&&a.snowCount===1&&!!a.surface)
+  check(tag+' visible only in season, exclusively noninteractive viewport top',expectedVisible?a.surface.display==='block'&&a.surface.position==='fixed'&&a.surface.pointer==='none'&&a.surface.hidden==='true'&&a.surface.box[0]>=-.5&&a.surface.box[1]===0&&a.surface.box[0]+a.surface.box[2]<=a.width+.5:a.surface.display==='none')
   check(tag+' two original vector layers, finite 4.8s or static reduced motion',!expectedVisible||[a.snowBefore,a.snowAfter].every(s=>s.content==='""'&&s.pointer==='none'&&s.mask.includes('data:image/svg+xml')&&(cfg.reduced?s.animation==='none'&&s.opacity===.48:s.animation==='seasonal-flurry'&&s.duration==='4.8s'&&s.iterations==='1'&&s.opacity>0)))
-  if(active&&([390,1440].includes(cfg.width))&&['/','/browser','/docs/lampa'].includes(cfg.route)&&((cfg.lang==='ru'&&cfg.theme==='dark')||(cfg.lang==='en'&&cfg.theme==='light')))await capture(p.page,['flurry',cfg.route.slice(1).replaceAll('/','-')||'home',cfg.width,cfg.lang,cfg.theme].join('-'))
+  if(active&&([390,1440].includes(cfg.width))&&['/','/browser','/docs/lampa','/news','/themes/dracula','/android-tv'].includes(cfg.route)&&((cfg.lang==='ru'&&cfg.theme==='dark')||(cfg.lang==='en'&&cfg.theme==='light')))await capture(p.page,['flurry',cfg.route.slice(1).replaceAll('/','-')||'home',cfg.width,cfg.lang,cfg.theme].join('-'))
   const prevRequests=p.requests.size
   await p.page.evaluate(end=>window.__seasonDate(end),active?end:inSeason);await wait(60)
   const b=await p.page.evaluate(state)
@@ -117,6 +125,42 @@ try{
    await page.waitForFunction(()=>{const e=document.querySelector('.season-snow');return ['::before','::after'].every(s=>Number(getComputedStyle(e,s).opacity)===0)&&e.getAnimations({subtree:true}).every(a=>a.animationName!=='seasonal-flurry'||a.playState!=='running')},{timeout:6500})
    await capture(page,'flurry-desktop-rest');check('normal motion stops completely after 4.8 seconds: opacity zero and no running animation',true)
  }finally{await motion.context.close()}
+
+ // Actual link clicks and Back, with a retained document token proving SPA
+ // navigation. A settled animation must start afresh on each different page.
+ const spa=await setup({width:1440,lang:'ru',theme:'dark',reduced:false});try{
+   await spa.go('/');const {page}=spa
+   const settle=()=>page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)===0&&document.querySelector('.season-snow').getAnimations({subtree:true}).every(a=>a.animationName!=='seasonal-flurry'||a.playState!=='running'),{timeout:8000})
+   await settle()
+   await page.evaluate(()=>{window.__snowDocumentToken='same-document'})
+   const nav=async(target,action)=>{
+     await page.evaluate(()=>{window.__previousSnow=document.querySelector('.season-snow')})
+     await action()
+     await page.waitForFunction(path=>location.pathname.replace(/\/$/,'')===path&&document.querySelector('.season-snow')!==window.__previousSnow&&document.querySelector('.season-snow')&&document.querySelector('main h1'),{timeout:20000},target.replace(/\/$/,''))
+     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)>.1,{timeout:5000})
+     check('SPA '+target+' restarts exactly one finite animation in same document',await page.evaluate(()=>{const e=document.querySelector('.season-snow'),s=getComputedStyle(e,'::before');return window.__snowDocumentToken==='same-document'&&document.querySelectorAll('.season-snow').length===1&&s.animationName==='seasonal-flurry'&&s.animationDuration==='4.8s'&&getComputedStyle(e).pointerEvents==='none'}))
+   }
+   const click=async selector=>{await page.waitForSelector(selector,{visible:true});await page.$eval(selector,e=>e.scrollIntoView({block:'center',behavior:'instant'}));await page.click(selector)}
+   await nav('/news',()=>click('header a[href="/news"]'))
+   await nav('/news/vkify-lampa-launch',()=>click('main a[href="/news/vkify-lampa-launch"]'))
+   await nav('/news',()=>page.goBack({waitUntil:'domcontentloaded'}))
+   await nav('/themes',()=>click('header a[href="/themes"]'))
+   await nav('/themes/dracula',()=>click('main a[href="/themes/dracula"]'))
+   await nav('/themes',()=>page.goBack({waitUntil:'domcontentloaded'}))
+   await nav('/docs',()=>click('header a[href="/docs"]'))
+   await nav('/docs/lampa',()=>click('main a[href="/docs/lampa"]'))
+   await settle()
+   await page.evaluate(()=>{window.__previousSnow=document.querySelector('.season-snow')})
+   const anchor=await page.$$eval('[data-docs-toc="desktop"] a[href*="#"]',els=>els.find(e=>e.getBoundingClientRect().width)?.getAttribute('href'))
+   assert(anchor,'actual Lampa TOC link exists')
+   await click('[data-docs-toc="desktop"] a[href="'+anchor+'"]')
+   await page.waitForFunction(()=>location.hash.length>1)
+   check('same-page anchor preserves settled layer instead of repeating snow',await page.evaluate(()=>document.querySelector('.season-snow')===window.__previousSnow&&Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)===0))
+   await nav('/docs/android',()=>click('[data-docs-toolbar] a[href="/docs/android"]'))
+   await nav('/not-found-season-internal',()=>page.evaluate(()=>{const old=history.state||{};history.pushState({idx:(old.idx||0)+1,key:'fixture-season-error',usr:null},'', '/not-found-season-internal');dispatchEvent(new PopStateEvent('popstate',{state:history.state}))}))
+   await nav('/',()=>click('main a[data-not-found-home]'))
+   check('SPA traversal has no runtime errors',spa.errors.length===0)
+ }finally{await spa.context.close()}
  if(oldDir)for(const route of ['/','/browser'])for(const [width,lang,theme] of [[1440,'ru','dark'],[390,'en','light']]){
   const p=await setup({width,lang,theme,reduced:width<=390||lang==='en',base:oldDir});try{await p.go(route);await capture(p.page,['baseline',route.slice(1)||'home',width,lang,theme].join('-'))}finally{await p.context.close()}
  }
