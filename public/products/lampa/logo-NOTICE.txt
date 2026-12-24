@@ -1,0 +1,5 @@
+Lampa logo (unmodified original SVG)
+Source: https://github.com/yumata/lampa/blob/830836382376d649c1f7546bef2c3e78fe8b868f/img/logo-icon.svg
+The LAMPA Android client's README also references this mark: https://github.com/lampa-app/LAMPA/blob/main/README.md
+Asset license: GPL-2.0 (see logo-LICENSE.txt and upstream https://github.com/yumata/lampa/blob/830836382376d649c1f7546bef2c3e78fe8b868f/LICENSE). This notice and license apply only to the independently distributed Lampa artwork, not VKify's own MIT source.
+Lampa branding belongs to its respective owners; use identifies the supported platform and does not imply affiliation.

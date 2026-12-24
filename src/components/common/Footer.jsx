@@ -376,7 +376,7 @@ function BottomBar({ currentYear, latestVersion }) {
   )
 }
 
-export default function Footer() {
+export default function Footer({ seamless = false }) {
   const { t } = useTranslation()
   const [isDonateOpen, setIsDonateOpen] = useState(false)
   const currentYear = useMemo(() => new Date().getFullYear(), [])
@@ -393,8 +393,8 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="relative bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950 border-t border-gray-200/50 dark:border-gray-800/50">
-        <AnimatedBackground />
+      <footer className={seamless ? 'relative' : 'relative bg-gradient-to-b from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-950 border-t border-gray-200/50 dark:border-gray-800/50'}>
+        {!seamless && <AnimatedBackground />}
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div

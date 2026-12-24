@@ -24,6 +24,43 @@
   --primary-light: #0a3a6b;
 }
 
+/* Shared, static canvas for the entire ecosystem home, including its footer.
+   Sections remain transparent, so no glow or gradient is cut at a block edge. */
+.home-canvas {
+  --home-base: #ffffff;
+  --home-low: #f3f6fb;
+  --home-top: rgb(0 119 255 / 15%);
+  --home-blue: rgb(96 165 250 / 20%);
+  --home-violet: rgb(167 139 250 / 24%);
+  --home-cyan: rgb(56 189 248 / 22%);
+  --home-mid-glow: rgb(59 130 246 / 5%);
+  --home-foot-glow: rgb(129 140 248 / 8%);
+  background-color: var(--home-base);
+  background-image:
+    radial-gradient(ellipse 75% 680px at 50% -150px, var(--home-top), transparent),
+    radial-gradient(ellipse clamp(300px, 48vw, 680px) 570px at 5% 420px, var(--home-blue), transparent),
+    radial-gradient(ellipse clamp(280px, 42vw, 600px) 560px at 24% 540px, var(--home-violet), transparent),
+    radial-gradient(ellipse clamp(300px, 47vw, 660px) 590px at 98% 440px, var(--home-cyan), transparent),
+    radial-gradient(ellipse 90% 30% at 45% 51%, var(--home-mid-glow), transparent),
+    radial-gradient(ellipse 85% 640px at 85% 100%, var(--home-foot-glow), transparent),
+    linear-gradient(to bottom, var(--home-base), var(--home-low) 49%, var(--home-base) 78%, var(--home-low));
+}
+
+.dark .home-canvas {
+  --home-base: #030712;
+  --home-low: #101725;
+  --home-top: rgb(0 119 255 / 27%);
+  --home-blue: rgb(96 165 250 / 23%);
+  --home-violet: rgb(167 139 250 / 25%);
+  --home-cyan: rgb(34 211 238 / 19%);
+  --home-mid-glow: rgb(59 130 246 / 5%);
+  --home-foot-glow: rgb(99 102 241 / 8%);
+}
+
+.home-hero-pattern {
+  mask-image: linear-gradient(to bottom, #000 0%, #000 50%, transparent 92%);
+}
+
 * {
   margin: 0;
   padding: 0;

@@ -11,7 +11,7 @@ const leadKeys = { android: 'roadmapAndroid', 'android-tv': 'roadmapTv', desktop
 export default function Roadmap() {
   const { t } = useTranslation()
   return (
-    <Section id="roadmap" variant="gradient" className="!py-20 sm:!py-24 lg:!py-32">
+    <Section id="roadmap" variant="transparent" className="!py-20 sm:!py-24 lg:!py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader reveal={false} className="!mb-10 sm:!mb-14 lg:!mb-20" title={t('ecosystem.upcomingTitle')} />
         <ol className="grid gap-4 sm:gap-5 lg:grid-cols-3 lg:gap-8">

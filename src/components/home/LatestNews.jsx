@@ -7,7 +7,7 @@ import Section, { SectionHeader } from '../common/Section'
 export default function LatestNews() {
   const { t, lang } = useTranslation()
   return (
-    <Section id="latest-news" variant="intoAlternate" withGlow className="!py-20 sm:!py-24 lg:!py-32">
+    <Section id="latest-news" variant="transparent" className="!py-20 sm:!py-24 lg:!py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader reveal={false} className="!mb-10 sm:!mb-14 lg:!mb-20" title={t('ecosystem.latest')} />
         <div className="grid items-stretch gap-6 md:grid-cols-3 lg:gap-8">

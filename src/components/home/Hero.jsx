@@ -26,9 +26,9 @@ export default function Hero({ ecosystem = false }) {
   }
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white dark:bg-gray-950">
-      {/* Background */}
-      <div className="absolute inset-0">
+    <section className={`relative min-h-screen flex items-center justify-center ${ecosystem ? 'overflow-visible' : 'overflow-hidden bg-white dark:bg-gray-950'}`}>
+      {/* The ecosystem uses the page-wide canvas instead of clipped section glows. */}
+      {!ecosystem && <div className="absolute inset-0" aria-hidden="true">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.3),rgba(0,0,0,0))]" />
         
         <motion.div
@@ -47,11 +47,12 @@ export default function Hero({ ecosystem = false }) {
           transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
           className="absolute bottom-1/4 -right-20 w-[500px] h-[500px] bg-gradient-to-r from-cyan-400/30 to-blue-400/30 rounded-full blur-3xl"
         />
-      </div>
+      </div>}
 
       {/* Dot Pattern */}
-      <div 
-        className="absolute inset-0 opacity-[0.02] dark:opacity-[0.03]"
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 opacity-[0.02] dark:opacity-[0.03] ${ecosystem ? 'home-hero-pattern' : ''}`}
         style={{
           backgroundImage: `radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)`,
           backgroundSize: '40px 40px',
@@ -154,7 +155,7 @@ export default function Hero({ ecosystem = false }) {
       </div>
 
       {/* Bottom Gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white dark:from-gray-950 to-transparent pointer-events-none" />
+      {!ecosystem && <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-white dark:from-gray-950 to-transparent pointer-events-none" />}
 
       {/* Scroll Indicator */}
       <motion.button

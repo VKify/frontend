@@ -1,7 +1,7 @@
 export const products = [
   { id: 'browser', status: 'ready', icon: 'Globe' },
   { id: 'android', status: 'development', icon: 'Smartphone' },
-  { id: 'lampa', status: 'ready', icon: 'Puzzle' },
+  { id: 'lampa', status: 'ready', icon: 'Lampa' },
   { id: 'android-tv', status: 'planned', icon: 'Tv' },
   { id: 'desktop', status: 'longTerm', icon: 'Monitor' },
 ].map(product => ({

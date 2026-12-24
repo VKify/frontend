@@ -5,7 +5,7 @@ import { forwardRef } from 'react'
  * Единый компонент секции с унифицированным стилем
  * 
  * @param {string} id - ID секции для навигации
- * @param {string} variant - Вариант фона: 'default' | 'alternate' | 'gradient'
+ * @param {string} variant - Вариант фона: 'default' | 'alternate' | 'gradient' | 'transparent'
  * @param {string} className - Дополнительные классы
  * @param {boolean} withPattern - Добавить паттерн на фон
  * @param {boolean} withGlow - Добавить декоративное свечение
@@ -24,7 +24,7 @@ const Section = forwardRef(({
     default: 'bg-white dark:bg-gray-950',
     alternate: 'bg-gray-50 dark:bg-gray-900',
     gradient: 'bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-950',
-    intoAlternate: 'bg-gradient-to-b from-white to-gray-50 dark:from-gray-950 dark:to-gray-900',
+    transparent: 'bg-transparent',
   }
 
   return (

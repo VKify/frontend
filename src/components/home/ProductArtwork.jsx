@@ -1,4 +1,4 @@
-import { Monitor, Puzzle, Tv } from 'lucide-react'
+import { Monitor, Tv } from 'lucide-react'
 import Logo from '../common/Logo'
 import BrowserLogo from '../common/BrowserLogo'
 import { products } from '../../data/products'
@@ -9,7 +9,6 @@ const gradients = {
   android: 'from-emerald-400 to-teal-600',
   'android-tv': 'from-violet-500 to-indigo-600',
   desktop: 'from-cyan-400 to-blue-600',
-  lampa: 'from-orange-400 to-rose-500',
 }
 
 function AndroidMark() {
@@ -24,7 +23,15 @@ function AndroidMark() {
 }
 
 export function ProductMark({ product }) {
-  const Icon = { 'android-tv': Tv, desktop: Monitor, lampa: Puzzle }[product.id]
+  // Lampa's original mark is white; keep it unchanged on a neutral dark tile.
+  if (product.id === 'lampa') {
+    return (
+      <span aria-hidden="true" className="grid aspect-square w-full place-items-center rounded-[28%] border border-slate-400/25 bg-[#161c29] shadow-lg">
+        <img src="/products/lampa/logo-icon.svg" alt="" width="110" height="104" draggable={false} className="block h-auto w-[62%]" />
+      </span>
+    )
+  }
+  const Icon = { 'android-tv': Tv, desktop: Monitor }[product.id]
   return (
     <span aria-hidden="true" className={`grid aspect-square w-full place-items-center rounded-[28%] border border-white/25 bg-gradient-to-br text-white shadow-lg ${gradients[product.id]}`}>
       <span className="grid size-[56%] place-items-center">

@@ -18,11 +18,11 @@ export default function Home() {
   }
 
   return (
-    <div className="bg-white text-gray-900 dark:bg-gray-950 dark:text-white">
+    <div className="text-gray-900 dark:text-white">
       <SEO title={t('ecosystem.seoTitle')} description={t('ecosystem.subtitle')} image="/og/products/ecosystem.png" locale={lang} />
       <Hero ecosystem />
 
-      <Section id="products" variant="intoAlternate" withGlow className="!py-20 sm:!py-24 lg:!py-32">
+      <Section id="products" variant="transparent" className="!py-20 sm:!py-24 lg:!py-32">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeader reveal={false} className="!mb-10 sm:!mb-14 lg:!mb-20" title={t('ecosystem.availableHeading')} />
           <ProductsGrid />
