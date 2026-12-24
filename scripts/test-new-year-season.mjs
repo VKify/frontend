@@ -81,7 +81,7 @@ async function setup({width,lang,theme,reduced,date=inSeason,base=dir}){
   await navigation;await page.waitForSelector('#root[data-vkify-mounted=true] main h1',{timeout:20000});await page.evaluate(()=>document.fonts.ready);await wait(reduced?110:950)}}
 }
 
-const state=()=>{const q=s=>document.querySelector(s),box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(n=>Math.round(n*10)/10)},pseudo=(e,p)=>{if(!e)return null;const s=getComputedStyle(e,p);return{content:s.content,position:s.position,pointer:s.pointerEvents,animation:s.animationName,duration:s.animationDuration,iterations:s.animationIterationCount,opacity:Number(s.opacity),transform:s.transform,mask:s.maskImage}}
+const state=()=>{const q=s=>document.querySelector(s),box=e=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(n=>Math.round(n*10)/10)},pseudo=(e,p)=>{if(!e)return null;const s=getComputedStyle(e,p);return{content:s.content,position:s.position,pointer:s.pointerEvents,animation:s.animationName,duration:s.animationDuration,iterations:s.animationIterationCount,opacity:Number(s.opacity),transform:s.transform,mask:s.maskImage,maskRepeat:s.maskRepeat,maskSize:s.maskSize}}
  const brand=q('header nav a[href="/"]'), snow=q('main .season-snow'), heading=q('main h1'),logo=brand?.querySelector('svg')
  const surface=snow?{display:getComputedStyle(snow).display,pointer:getComputedStyle(snow).pointerEvents,position:getComputedStyle(snow).position,hidden:snow.getAttribute('aria-hidden'),box:box(snow)}:null
  return {season:document.documentElement.hasAttribute('data-new-year'),snowCount:document.querySelectorAll('.season-snow').length,surface,snowBefore:pseudo(snow,'::before'),snowAfter:pseudo(snow,'::after'),hat:document.querySelectorAll('.season-brand').length,logo:logo?.outerHTML,heading:heading?.innerText,geometry:[box(q('header')),box(brand),box(logo),box(snow?.parentElement),box(heading)],maxWidth:document.documentElement.scrollWidth,width:innerWidth,perf:structuredClone(window.__seasonPerf),dom:document.querySelectorAll('#root *').length,toggles:[...document.querySelectorAll('header button')].map(e=>[e.getAttribute('aria-label'),box(e)])}
@@ -106,7 +106,7 @@ async function work(){while(cases.length){const cfg=cases.shift(),tag=[cfg.route
   const expectedVisible=active
   check(tag+' original logo untouched and exactly one shared seasonal layer',a.hat===0&&a.snowCount===1&&!!a.surface)
   check(tag+' visible only in season, exclusively noninteractive viewport top',expectedVisible?a.surface.display==='block'&&a.surface.position==='fixed'&&a.surface.pointer==='none'&&a.surface.hidden==='true'&&a.surface.box[0]>=-.5&&a.surface.box[1]===0&&a.surface.box[0]+a.surface.box[2]<=a.width+.5:a.surface.display==='none')
-  check(tag+' two original vector layers, finite 4.8s or static reduced motion',!expectedVisible||[a.snowBefore,a.snowAfter].every(s=>s.content==='""'&&s.pointer==='none'&&s.mask.includes('data:image/svg+xml')&&(cfg.reduced?s.animation==='none'&&s.opacity===.48:s.animation==='seasonal-flurry'&&s.duration==='4.8s'&&s.iterations==='1'&&s.opacity>0)))
+  check(tag+' two original vector layers, seamless continuous snow or static reduced motion',!expectedVisible||[a.snowBefore,a.snowAfter].every(s=>s.content==='""'&&s.pointer==='none'&&s.mask.includes('data:image/svg+xml')&&s.maskRepeat==='repeat'&&s.maskSize===(cfg.width<640?'590px 124px':'760px 160px')&&(cfg.reduced?s.animation==='none'&&s.opacity===.48:s.animation==='seasonal-flurry'&&['10s','14s'].includes(s.duration)&&s.iterations==='infinite'&&s.opacity>=.68)))
   if(active&&([390,1440].includes(cfg.width))&&['/','/browser','/docs/lampa','/news','/themes/dracula','/android-tv'].includes(cfg.route)&&((cfg.lang==='ru'&&cfg.theme==='dark')||(cfg.lang==='en'&&cfg.theme==='light')))await capture(p.page,['flurry',cfg.route.slice(1).replaceAll('/','-')||'home',cfg.width,cfg.lang,cfg.theme].join('-'))
   const prevRequests=p.requests.size
   await p.page.evaluate(end=>window.__seasonDate(end),active?end:inSeason);await wait(60)
@@ -120,25 +120,55 @@ try{
  await Promise.all(Array.from({length:3},()=>work()))
 
  const mobile=await setup({width:390,lang:'ru',theme:'dark',reduced:true});try{await mobile.go('/');const {page}=mobile;await page.$eval('header button[aria-controls="mobile-navigation"]',e=>e.focus());await page.keyboard.press('Enter');await page.waitForSelector('#mobile-navigation[open] a[href="/"] svg');check('keyboard opens mobile menu with original logo, no decorative overlay',await page.$eval('#mobile-navigation',e=>!e.querySelector('.season-snow,.season-brand')));await capture(page,'flurry-mobile-menu');await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('#mobile-navigation').open);check('Escape restores mobile menu focus',await page.$eval('header button[aria-controls="mobile-navigation"]',e=>document.activeElement===e))}finally{await mobile.context.close()}
- const motion=await setup({width:1440,lang:'ru',theme:'dark',reduced:false});try{
-   await motion.go('/');const {page}=motion,first=await page.evaluate(state);await capture(page,'flurry-desktop-frame-1');await wait(850);const second=await page.evaluate(state);await capture(page,'flurry-desktop-frame-2');check('actual snowfall translates downward over time',first.snowBefore.opacity>.1&&second.snowBefore.opacity>.1&&first.snowBefore.transform!==second.snowBefore.transform)
-   await page.waitForFunction(()=>{const e=document.querySelector('.season-snow');return ['::before','::after'].every(s=>Number(getComputedStyle(e,s).opacity)===0)&&e.getAnimations({subtree:true}).every(a=>a.animationName!=='seasonal-flurry'||a.playState!=='running')},{timeout:6500})
-   await capture(page,'flurry-desktop-rest');check('normal motion stops completely after 4.8 seconds: opacity zero and no running animation',true)
- }finally{await motion.context.close()}
+ const readAnimation=()=>{const snow=document.querySelector('.season-snow');return snow.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry').map(a=>({time:a.currentTime,duration:a.effect.getTiming().duration,state:a.playState}))}
+ const motionCheck=async width=>{
+  const motion=await setup({width,lang:'ru',theme:'dark',reduced:false})
+  try{
+   await motion.go('/');const {page}=motion,first=await page.evaluate(state)
+   await capture(page,'flurry-'+width+'-frame-1')
+   await wait(850)
+   const second=await page.evaluate(state)
+   check(width+' actual snowfall translates downward over time',first.snowBefore.opacity>=.68&&second.snowBefore.opacity>=.68&&first.snowBefore.transform!==second.snowBefore.transform)
+   await page.waitForFunction(()=>{const e=document.querySelector('.season-snow'),a=e.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry');return a.length===2&&a.every(x=>x.playState==='running'&&x.currentTime>5000)&&['::before','::after'].every(s=>Number(getComputedStyle(e,s).opacity)>=.68)},{timeout:10000})
+   check(width+' snow still visible and running after the old 4.8s expiry',true)
+   await page.waitForFunction(()=>{const e=document.querySelector('.season-snow'),a=e.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry');return a.length===2&&a.every(x=>x.playState==='running'&&x.currentTime>2*x.effect.getTiming().duration+100)&&['::before','::after'].every(s=>Number(getComputedStyle(e,s).opacity)>=.68)},{timeout:35000})
+   const later=await page.evaluate(readAnimation)
+   check(width+' both CSS layers still run after two actual cycles',later.length===2&&later.every(a=>a.state==='running'&&a.time>2*a.duration))
+   await capture(page,'flurry-'+width+'-two-cycles')
+   const seams=await page.evaluate(async ()=>{
+    const e=document.querySelector('.season-snow'),animations=e.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry').sort((a,b)=>a.effect.getTiming().duration-b.effect.getTiming().duration)
+    const result=[]
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
+    for(const [i,a] of animations.entries()){
+     a.pause();await a.ready;const duration=a.effect.getTiming().duration,pseudo=i?'::after':'::before'
+     const read=()=>{const s=getComputedStyle(e,pseudo);return{y:new DOMMatrixReadOnly(s.transform).m42,opacity:Number(s.opacity),tile:parseFloat(s.maskSize.split(' ')[1]),repeat:s.maskRepeat}}
+     a.currentTime=duration-16;await frame();const before=read()
+     a.currentTime=duration+16;await frame();const after=read()
+     result.push({before,after,duration})
+     a.play()
+    }
+    return result
+   })
+   check(width+' both mask tiles wrap seamlessly without an opacity gap',seams.length===2&&seams.every(({before:b,after:a,duration:d})=>b.repeat==='repeat'&&a.repeat==='repeat'&&b.tile===a.tile&&b.opacity===a.opacity&&a.opacity>=.68&&Math.abs((b.tile-b.y)+a.y-32*b.tile/d)<.25))
+  }finally{await motion.context.close()}
+ }
+ await Promise.all([390,1440].map(motionCheck))
 
- // Actual link clicks and Back, with a retained document token proving SPA
- // navigation. A settled animation must start afresh on each different page.
+ // Actual link clicks and Back, retaining the same DOM layer and running CSS
+ // animations, including while a lazy route resolves and on same-page anchors.
  const spa=await setup({width:1440,lang:'ru',theme:'dark',reduced:false});try{
    await spa.go('/');const {page}=spa
-   const settle=()=>page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)===0&&document.querySelector('.season-snow').getAnimations({subtree:true}).every(a=>a.animationName!=='seasonal-flurry'||a.playState!=='running'),{timeout:8000})
-   await settle()
-   await page.evaluate(()=>{window.__snowDocumentToken='same-document'})
+   await page.waitForFunction(()=>document.querySelector('.season-snow').getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry').length===2)
+   await page.evaluate(()=>{window.__snowDocumentToken='same-document';window.__sharedSnow=document.querySelector('.season-snow');window.__sharedSnowAnimations=window.__sharedSnow.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry')})
    const nav=async(target,action)=>{
-     await page.evaluate(()=>{window.__previousSnow=document.querySelector('.season-snow')})
+     const oldHeading=await page.$eval('main h1',e=>e.innerText)
+     const oldTimings=await page.evaluate(readAnimation)
      await action()
-     await page.waitForFunction(path=>location.pathname.replace(/\/$/,'')===path&&document.querySelector('.season-snow')!==window.__previousSnow&&document.querySelector('.season-snow')&&document.querySelector('main h1'),{timeout:20000},target.replace(/\/$/,''))
-     await page.waitForFunction(()=>Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)>.1,{timeout:5000})
-     check('SPA '+target+' restarts exactly one finite animation in same document',await page.evaluate(()=>{const e=document.querySelector('.season-snow'),s=getComputedStyle(e,'::before');return window.__snowDocumentToken==='same-document'&&document.querySelectorAll('.season-snow').length===1&&s.animationName==='seasonal-flurry'&&s.animationDuration==='4.8s'&&getComputedStyle(e).pointerEvents==='none'}))
+     await page.waitForFunction((path,heading)=>location.pathname.replace(/\/$/,'')===path&&document.querySelector('main h1')&&document.querySelector('main h1').innerText!==heading,{timeout:20000},target.replace(/\/$/,''),oldHeading)
+     check('SPA '+target+' preserves the same two running animations without reset',await page.evaluate(old=>{
+      const e=document.querySelector('.season-snow'),animations=e.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry')
+      return window.__snowDocumentToken==='same-document'&&e===window.__sharedSnow&&document.querySelectorAll('.season-snow').length===1&&animations.length===2&&animations.every((a,i)=>a===window.__sharedSnowAnimations[i]&&a.playState==='running'&&a.currentTime>=old[i].time)&&['::before','::after'].every(s=>Number(getComputedStyle(e,s).opacity)>=.68)&&getComputedStyle(e).pointerEvents==='none'
+     },oldTimings))
    }
    const click=async selector=>{await page.waitForSelector(selector,{visible:true});await page.$eval(selector,e=>e.scrollIntoView({block:'center',behavior:'instant'}));await page.click(selector)}
    await nav('/news',()=>click('header a[href="/news"]'))
@@ -149,13 +179,12 @@ try{
    await nav('/themes',()=>page.goBack({waitUntil:'domcontentloaded'}))
    await nav('/docs',()=>click('header a[href="/docs"]'))
    await nav('/docs/lampa',()=>click('main a[href="/docs/lampa"]'))
-   await settle()
-   await page.evaluate(()=>{window.__previousSnow=document.querySelector('.season-snow')})
+
    const anchor=await page.$$eval('[data-docs-toc="desktop"] a[href*="#"]',els=>els.find(e=>e.getBoundingClientRect().width)?.getAttribute('href'))
    assert(anchor,'actual Lampa TOC link exists')
    await click('[data-docs-toc="desktop"] a[href="'+anchor+'"]')
    await page.waitForFunction(()=>location.hash.length>1)
-   check('same-page anchor preserves settled layer instead of repeating snow',await page.evaluate(()=>document.querySelector('.season-snow')===window.__previousSnow&&Number(getComputedStyle(document.querySelector('.season-snow'),'::before').opacity)===0))
+   check('same-page anchor preserves uninterrupted snowfall',await page.evaluate(()=>{const e=document.querySelector('.season-snow');return e===window.__sharedSnow&&e.getAnimations({subtree:true}).filter(a=>a.animationName==='seasonal-flurry').every((a,i)=>a===window.__sharedSnowAnimations[i]&&a.playState==='running')&&Number(getComputedStyle(e,'::before').opacity)>=.68}))
    await nav('/docs/android',()=>click('[data-docs-toolbar] a[href="/docs/android"]'))
    await nav('/not-found-season-internal',()=>page.evaluate(()=>{const old=history.state||{};history.pushState({idx:(old.idx||0)+1,key:'fixture-season-error',usr:null},'', '/not-found-season-internal');dispatchEvent(new PopStateEvent('popstate',{state:history.state}))}))
    await nav('/',()=>click('main a[data-not-found-home]'))
