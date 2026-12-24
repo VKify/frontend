@@ -899,6 +899,7 @@ export const ru = {
   },
 
   legal: {
+    contents: 'Содержание',
     privacy: privacyPolicy.ru,
     terms: {
       seoTitle: 'Условия использования',

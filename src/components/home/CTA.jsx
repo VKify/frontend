@@ -237,6 +237,7 @@ export default function CTA() {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                   <motion.button
                     onClick={() => setIsDonateOpen(true)}
+                    aria-haspopup="dialog" aria-controls="browser-donate-dialog" aria-expanded={isDonateOpen}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     className="flex items-center gap-3 px-6 py-3 bg-white/10 backdrop-blur-sm text-white font-medium rounded-xl border border-white/20 hover:bg-white/20 hover:border-white/30 transition-all"
@@ -277,7 +278,7 @@ export default function CTA() {
         </div>
       </section>
 
-      <DonateModal isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
+      <DonateModal id="browser-donate-dialog" isOpen={isDonateOpen} onClose={() => setIsDonateOpen(false)} />
     </>
   )
 }

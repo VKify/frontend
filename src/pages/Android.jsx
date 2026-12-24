@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowDown, MessageCircle, Music2, Newspaper, PencilLine, Users, Download, Palette, Smartphone, ShieldCheck } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { HashLink } from 'react-router-hash-link'
+import { scrollWithOffset } from '../utils/scroll'
 import SEO from '../components/common/SEO'
 import ProductDevice from '../components/home/ProductDevice'
 import RelatedProducts from '../components/home/RelatedProducts'
@@ -24,7 +26,7 @@ export default function Android() {
       <SEO title={text('VKify для Android', 'VKify for Android')} description={text('Лента, сообщения, музыка и публикации ВКонтакте в приложении VKify для Android. Возможности и текущее состояние проекта.', 'VK feed, messages, music and publishing in VKify for Android. Features and project status.')} image={product.image} url="/android" locale={lang} />
       <section className="relative overflow-hidden bg-gradient-to-br from-emerald-500/10 via-transparent to-teal-500/5 pb-16 pt-28 md:pt-36">
         <div className={wrap}>
-          <Link to="/#products" className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"><ArrowLeft className="size-4" />{text('Все продукты', 'All products')}</Link>
+          <HashLink to="/#products" scroll={scrollWithOffset} className="inline-flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"><ArrowLeft className="size-4" />{text('Все продукты', 'All products')}</HashLink>
           <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
             <div className="pt-8">
               <div className="mb-6 flex flex-wrap gap-3 text-xs font-semibold"><span className="rounded-full bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:text-emerald-300">ANDROID 8+</span><span className="rounded-full bg-blue-500/10 px-3 py-2 text-blue-700 dark:text-blue-300">{text('В активной разработке', 'In active development')}</span></div>

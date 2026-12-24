@@ -10,7 +10,7 @@ const donateOptions = [
   { id: 'tribute', title: 'Tribute', href: 'https://t.me/tribute/app?startapp=dE4k', icon: Wallet, color: 'bg-violet-50 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300' },
 ]
 
-export default function DonateModal({ isOpen, onClose }) {
+export default function DonateModal({ isOpen, onClose, id = 'donate-dialog' }) {
   const { t } = useTranslation()
   const dialog = useRef(null)
   const closeButton = useRef(null)
@@ -27,7 +27,7 @@ export default function DonateModal({ isOpen, onClose }) {
     }
   }, [isOpen])
 
-  return <dialog ref={dialog} id="donate-dialog" data-donate-dialog aria-labelledby="donate-title" aria-describedby="donate-subtitle"
+  return <dialog ref={dialog} id={id} data-donate-dialog aria-labelledby={`${id}-title`} aria-describedby={`${id}-subtitle`}
     onCancel={event => {event.preventDefault();onClose()}}
     onClick={event => {if(event.target === event.currentTarget) onClose()}}
     className="site-donate-dialog rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-xl dark:border-gray-700 dark:bg-gray-900 dark:text-white">
@@ -35,10 +35,10 @@ export default function DonateModal({ isOpen, onClose }) {
       <header className="border-b border-gray-200 pb-3 dark:border-gray-800 sm:pb-4">
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"><Heart className="size-5" aria-hidden="true" /></span>
-          <h2 id="donate-title" className="min-w-0 flex-1 text-lg font-bold leading-tight sm:text-xl">{t('donate.title')}</h2>
+          <h2 id={`${id}-title`} className="min-w-0 flex-1 text-lg font-bold leading-tight sm:text-xl">{t('donate.title')}</h2>
           <button type="button" ref={closeButton} onClick={onClose} aria-label={t('donate.close')} className="site-focus site-icon-control size-11 rounded-xl text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"><X className="size-5" aria-hidden="true" /></button>
         </div>
-        <p id="donate-subtitle" className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('donate.subtitle')}</p>
+        <p id={`${id}-subtitle`} className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('donate.subtitle')}</p>
       </header>
       <div className="space-y-2 py-3 sm:py-4">
         {donateOptions.map(option => <a key={option.id} data-donate-option={option.id} href={option.href} target="_blank" rel="noopener noreferrer"

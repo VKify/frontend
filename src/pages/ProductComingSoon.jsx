@@ -48,7 +48,7 @@ export default function ProductComingSoon({ product }) {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-gray-600 dark:text-gray-400">{copy.description}</p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button to="/news" size="sm" className="gap-2">{t('ecosystem.follow')}<ArrowRight className="size-4" /></Button>
-                <Button size="sm" variant="secondary" className="gap-2" onClick={() => setDonateOpen(true)}><Heart className="size-4" />{t('ecosystem.support')}</Button>
+                <Button size="sm" variant="secondary" className="gap-2" onClick={() => setDonateOpen(true)} aria-haspopup="dialog" aria-controls="platform-donate-dialog" aria-expanded={donateOpen}><Heart className="size-4" />{t('ecosystem.support')}</Button>
               </div>
             </motion.div>
             <ProductDevice product={product} />
@@ -99,7 +99,7 @@ export default function ProductComingSoon({ product }) {
         </div>
       </section>
       <RelatedProducts current={product.id} />
-      <DonateModal isOpen={donateOpen} onClose={() => setDonateOpen(false)} />
+      <DonateModal id="platform-donate-dialog" isOpen={donateOpen} onClose={() => setDonateOpen(false)} />
     </div>
   )
 }

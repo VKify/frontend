@@ -18,7 +18,9 @@
     "test:og": "node scripts/test-social-previews.mjs",
     "test:site-polish": "node scripts/test-site-polish.mjs",
     "test:news": "node scripts/test-news-navigation.mjs",
-    "test:news-search": "node --test scripts/test-news-search.mjs"
+    "test:news-search": "node --test scripts/test-news-search.mjs",
+    "test:secondary-pages": "node scripts/test-secondary-pages.mjs",
+    "test:legal-layout": "node --test scripts/test-legal-layout.mjs"
   },
   "dependencies": {
     "@vkontakte/icons": "^3.59.0",

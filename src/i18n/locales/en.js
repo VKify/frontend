@@ -899,6 +899,7 @@ export const en = {
   },
 
   legal: {
+    contents: 'Contents',
     privacy: privacyPolicy.en,
     terms: {
       seoTitle: 'Terms of use',
