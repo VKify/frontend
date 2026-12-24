@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import { useTranslation } from '../../i18n'
@@ -39,6 +39,7 @@ function NavbarProgressBar() {
  */
 export default function DetailNavbar({ backTo, title, accent, actions }) {
     const navigate = useNavigate()
+    const location = useLocation()
     const { t } = useTranslation()
 
     return (
@@ -48,7 +49,7 @@ export default function DetailNavbar({ backTo, title, accent, actions }) {
                 border-b border-gray-100 dark:border-gray-900"
         >
             <button
-                onClick={() => navigate(backTo)}
+                onClick={() => location.state?.fromCatalog === backTo ? navigate(-(location.state.catalogHops || 1)) : navigate(backTo)}
                 className="flex items-center gap-2 text-sm font-medium text-gray-500 dark:text-gray-400
                     hover:text-gray-900 dark:hover:text-white transition-colors"
             >

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
+import { isCatalog } from '../../hooks/useCatalogLocation'
 
 export default function ScrollToTop() {
   const { pathname, hash } = useLocation()
+  const navigationType = useNavigationType()
   const prevPathname = useRef(pathname)
 
   useEffect(() => {
@@ -11,10 +13,10 @@ export default function ScrollToTop() {
 
     // Скроллим только при реальной смене страницы
     if (prevPathname.current !== pathname) {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+      if (navigationType !== 'POP' || !isCatalog(pathname)) window.scrollTo({ top: 0, behavior: 'instant' })
       prevPathname.current = pathname
     }
-  }, [pathname, hash])
+  }, [pathname, hash, navigationType])
 
   return null
 }

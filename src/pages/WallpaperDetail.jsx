@@ -5,7 +5,7 @@
  * - Skeleton для всех загружаемых полей
  */
 import { useState, useRef, useEffect } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import { Download, Copy, Check, Globe, Zap, Sparkles } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import DetailNavbar from '../components/common/DetailNavbar'
@@ -33,6 +33,8 @@ function InfoRow({ label, value, loading }) {
 }
 
 function SimilarCard({ wallpaper }) {
+    const { state } = useLocation()
+    const nextState = state?.fromCatalog === '/wallpapers' ? { ...state, catalogHops: (state.catalogHops || 1) + 1 } : undefined
     const videoRef = useRef(null)
     const isVideo  = wallpaper.type === WALLPAPER_TYPES.VIDEO
 
@@ -52,7 +54,7 @@ function SimilarCard({ wallpaper }) {
     return (
         <Link
             to={`/wallpapers/${wallpaper.id}`}
-            className="group block rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900"
+            state={nextState} className="group block rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-900"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
         >
@@ -236,7 +238,7 @@ export default function WallpaperDetail() {
     const { t }      = useTranslation()
     const { id }     = useParams()
     const share = useCopyToClipboard()
-    const { detected, applied, apply, showInstallModal, closeInstallModal } = useApplyToVK()
+    const { detected, applied, applying, applyError, apply, showInstallModal, closeInstallModal } = useApplyToVK()
 
     const wallpaper = getWallpaperById(id)
     const similar   = wallpaper ? getSimilarWallpapers(wallpaper, 3) : []
@@ -300,7 +302,7 @@ export default function WallpaperDetail() {
 
     return (
         <div className="min-h-screen bg-white dark:bg-gray-950">
-            {showInstallModal && <InstallModal onClose={closeInstallModal} />}
+            {showInstallModal && <InstallModal kind="wallpaper" onClose={closeInstallModal} />}
             <SEO title={t('wallpaperDetail.seoTitle', { title: wallpaper.title })} description={wallpaper.description} url={`/wallpapers/${wallpaper.id}`} image={wallpaper.poster} />
 
             <DetailNavbar backTo="/wallpapers" title={wallpaper.title} />
@@ -377,15 +379,18 @@ export default function WallpaperDetail() {
 
                                 <button
                                     onClick={handleApplyInVK}
-                                    className="hidden lg:flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-wait"
+                                    disabled={detected === null || applying}
+                                    aria-busy={detected === null || applying}
+                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-wait disabled:opacity-60 disabled:cursor-wait"
                                 >
-                                    {applied
+                                    {detected === null ? t('install.detecting') : applying ? t('install.applying') : applied
                                         ? <><Check className="w-4 h-4" /> {t('detail.applied')}</>
                                         : <><Zap className="w-4 h-4" /> {t('detail.apply')}</>
                                     }
                                 </button>
 
                                 {/* Поделиться */}
+                                {applyError && <p role="alert" className="text-sm text-red-500">{t('install.wallpaperApplyFailed')}</p>}
                                 <button
                                     onClick={handleShare}
                                     className="flex items-center justify-center gap-2 w-full py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-[0.98] transition-all"

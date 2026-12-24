@@ -4,7 +4,6 @@ import Roadmap from '../components/home/Roadmap'
 import Hero from '../components/home/Hero'
 import Features from '../components/home/Features'
 import CTA from '../components/home/CTA'
-import BrowserShowcase from '../components/home/BrowserShowcase'
 import { ArrowRight, Layers, BookOpen } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import SEO from '../components/common/SEO'
@@ -29,18 +28,19 @@ export default function Home() {
       <SEO title={t('ecosystem.seoTitle')} description={t('ecosystem.subtitle')} image="/og/products/ecosystem.png" locale={lang} />
       <Hero ecosystem />
 
-      <Section id="products" variant="alternate" withGlow className="!py-16 md:!py-24">
+      <Section id="products" variant="alternate" withGlow className="!py-10 md:!py-16">
         <div className={container}>
           <SectionHeader badge={t('ecosystem.products')} badgeIcon={Layers} title={t('ecosystem.productsTitle')} description={t('ecosystem.productsDescription')} className="!mb-10" />
-          <BrowserShowcase />
-          <div className="mb-6 mt-12 flex flex-wrap items-end justify-between gap-4">
+          <h3 className="mb-4 font-display text-2xl font-bold">{t('ecosystem.availableHeading')}</h3>
+          <ProductsGrid group="ready" />
+          <div className="mb-4 mt-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="font-display text-2xl font-bold">{t('ecosystem.upNext')}</h3>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('ecosystem.upNextDescription')}</p>
             </div>
             <HashLink to="/#roadmap" scroll={scrollWithOffset} className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400">{t('ecosystem.roadmap')}<ArrowRight className="size-4" /></HashLink>
           </div>
-          <ProductsGrid />
+          <ProductsGrid group="roadmap" />
           <div className="mt-6 flex flex-col gap-5 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-7">
             <div className="flex items-start gap-4">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-500/10 text-blue-500"><BookOpen className="size-5" /></span>

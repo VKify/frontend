@@ -7,7 +7,7 @@
  * - Параметры конфигурации
  * - Похожие темы
  */
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import { Copy, Check, ExternalLink, Zap } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import DetailNavbar from '../components/common/DetailNavbar'
@@ -31,10 +31,12 @@ function getSimilar(theme, limit = 4) {
 
 // Мини-карточка похожей темы
 function SimilarThemeCard({ theme }) {
+    const { state } = useLocation()
+    const nextState = state?.fromCatalog === '/themes' ? { ...state, catalogHops: (state.catalogHops || 1) + 1 } : undefined
     const isDark = isDarkColor(theme.preview.bg)
 
     return (
-        <Link to={`/themes/${theme.id}`} className="group block">
+        <Link to={`/themes/${theme.id}`} state={nextState} className="group block">
             <div
                 className="relative rounded-xl overflow-hidden h-24 border border-black/5 dark:border-white/5
           transition-all duration-150 group-hover:-translate-y-0.5 group-hover:shadow-lg"
@@ -92,7 +94,7 @@ export default function ThemeDetail() {
     const { id }    = useParams()
     const shareLink = useCopyToClipboard()
     const pageLink  = useCopyToClipboard()
-    const { detected, applied, apply, showInstallModal, closeInstallModal } = useApplyToVK()
+    const { detected, applied, applying, applyError, apply, showInstallModal, closeInstallModal } = useApplyToVK()
 
     const theme   = themes.find(t => t.id === id)
     const similar = theme ? getSimilar(theme) : []
@@ -206,14 +208,17 @@ export default function ThemeDetail() {
                             <div className="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl space-y-3">
                                 <button
                                     onClick={handleApplyInVK}
-                                    className="hidden lg:flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all"
+                                    disabled={detected === null || applying}
+                                    aria-busy={detected === null || applying}
+                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-wait"
                                 >
-                                    {applied
+                                    {detected === null ? t('install.detecting') : applying ? t('install.applying') : applied
                                         ? <><Check className="w-4 h-4" /> {t('detail.applied')}</>
                                         : <><Zap className="w-4 h-4" /> {t('detail.apply')}</>
                                     }
                                 </button>
 
+                                {applyError && <p role="alert" className="text-sm text-red-500">{t('themePreview.applyFailed')}</p>}
                                 <button
                                     onClick={handleCopyLink}
                                     className="flex items-center justify-center gap-2 w-full py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 text-sm font-semibold rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 active:scale-[0.98] transition-all"

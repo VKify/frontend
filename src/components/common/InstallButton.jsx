@@ -1,9 +1,11 @@
 import { useState, useRef, useCallback } from 'react'
 import FloatingMenu from './FloatingMenu'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ExternalLink, Check } from 'lucide-react'
+import { ChevronDown, ExternalLink, Check, Copy, Layers } from 'lucide-react'
+import { HashLink } from 'react-router-hash-link'
+import { scrollWithOffset } from '../../utils/scroll'
 import { useTranslation } from '../../i18n'
-import { useInstall, INSTALL_OPTIONS } from '../../hooks/useInstall'
+import { useInstall, INSTALL_OPTIONS, DESKTOP_INSTALL_URL } from '../../hooks/useInstall'
 import BrowserLogo from './BrowserLogo'
 import { browserIcons } from './BrowserIcons'
 
@@ -29,20 +31,34 @@ export default function InstallButton({
   label,
   block = false,
   dropUp = false,
+  single = false,
 }) {
   const { t } = useTranslation()
-  const { browser, href, logo, internal } = useInstall()
+  const { browser, href, logo, internal, handoff } = useInstall()
+  const [copyState, setCopyState] = useState('idle')
+  const copyDesktopLink = async () => {
+    try {
+      await navigator.clipboard.writeText(DESKTOP_INSTALL_URL)
+      setCopyState('copied')
+    } catch { setCopyState('manual') }
+  }
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const closeMenu = useCallback(() => setOpen(false), [])
   const MainLogo = browserIcons[logo] || browserIcons.chrome
-  const mainLabel = label || t('common.install')
+  const mainLabel = handoff ? t('install.copyForDesktop') : label || t('common.install')
+  const focus = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white'
 
   const menu = (
     <FloatingMenu open={open} onClose={closeMenu} anchorRef={ref} block={block} dropUp={dropUp} label={t('install.chooseBrowser')}>
       <div className="space-y-1">
+        {handoff && (
+          <HashLink to="/#products" role="menuitem" scroll={scrollWithOffset} onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:text-white dark:hover:bg-gray-800">
+            <Layers className="size-5 text-blue-500" />{t('ecosystem.otherPlatforms')}
+          </HashLink>
+        )}
         {INSTALL_OPTIONS.map((opt) => {
-          const isCurrent = browser === opt.id
+          const isCurrent = !handoff && browser === opt.id
           return opt.internal ? (
             <Link
               key={opt.id}
@@ -93,44 +109,39 @@ export default function InstallButton({
         })}
       </div>
       <p className="px-3 pt-2 pb-1 mt-2 text-[11px] leading-snug text-gray-400 dark:text-gray-500 border-t border-gray-100 dark:border-gray-800">
-        {t('install.chromiumHint')}
+        {t(handoff ? 'install.compatibleHint' : 'install.chromiumHint')}
       </p>
     </FloatingMenu>
   )
 
   return (
-    <div ref={ref} className={`relative inline-flex ${block ? 'w-full' : ''} ${className}`}>
-      <div className="flex w-full rounded-xl shadow-lg shadow-blue-500/25 overflow-hidden">
-        {/* flex-auto (а не flex-1) — основа = контент, поэтому при ширине
-            «auto» кнопка не схлопывается, а при w-full тянется во всю ширину. */}
-        {internal ? <Link
-          to={href}
-          className={`flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors focus:outline-none ${sizes[size]}`}
-        >
-          <MainLogo className={logoSizes[size]} />
-          <span className="whitespace-nowrap">{mainLabel}</span>
-        </Link> : <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors focus:outline-none ${sizes[size]}`}
-        >
-          <MainLogo className={logoSizes[size]} />
-          <span className="whitespace-nowrap">{mainLabel}</span>
+    <div className={`min-w-0 ${block ? 'w-full' : ''} ${className}`}>
+      <div ref={ref} className="relative flex w-full rounded-xl shadow-lg shadow-blue-500/25 overflow-hidden">
+        {handoff ? (
+          <button type="button" onClick={copyDesktopLink} className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+            {copyState === 'copied' ? <Check className="size-5 shrink-0" /> : <Copy className="size-5 shrink-0" />}
+            <span>{copyState === 'copied' ? t('detail.copied') : mainLabel}</span>
+          </button>
+        ) : internal ? <Link to={href}
+          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+          <MainLogo className={`${logoSizes[size]} shrink-0`} />
+          <span>{mainLabel}</span>
+        </Link> : <a href={href} target="_blank" rel="noopener noreferrer"
+          className={`min-w-0 flex-auto inline-flex items-center justify-center font-semibold bg-[#0077ff] hover:bg-[#0066dd] text-white transition-colors ${focus} ${sizes[size]}`}>
+          <MainLogo className={`${logoSizes[size]} shrink-0`} />
+          <span>{mainLabel}</span>
         </a>}
-        <button
-          type="button"
-          onClick={() => setOpen((o) => !o)}
-          aria-label={t('install.chooseBrowser')}
-          aria-expanded={open}
-          aria-haspopup="menu"
-          className={`flex-none flex items-center bg-[#0077ff] hover:bg-[#0066dd] text-white border-l border-white/25 transition-colors focus:outline-none ${caretSizes[size]}`}
-        >
+        {!single && <button type="button" onClick={() => setOpen(o => !o)}
+          aria-label={t('install.chooseBrowser')} aria-expanded={open} aria-haspopup="menu"
+          className={`flex-none flex items-center bg-[#0077ff] hover:bg-[#0066dd] text-white border-l border-white/25 transition-colors ${focus} ${caretSizes[size]}`}>
           <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-        </button>
+        </button>}
       </div>
-
-      {menu}
+      {handoff && <div role="status" className="empty:mt-0 mt-2 text-center text-xs text-gray-600 dark:text-gray-300">
+        {copyState === 'copied' && t('install.desktopCopied')}
+        {copyState === 'manual' && <><p>{t('install.desktopManual')}</p><input aria-label={t('install.desktopUrl')} readOnly value={DESKTOP_INSTALL_URL} onFocus={e => e.currentTarget.select()} className="mt-1 w-full rounded-md border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white" /></>}
+      </div>}
+      {!single && menu}
     </div>
   )
 }

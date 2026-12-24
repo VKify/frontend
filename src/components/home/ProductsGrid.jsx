@@ -1,7 +1,10 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import ProductDevice from './ProductDevice'
-import { products } from '../../data/products'
+import { HashLink } from 'react-router-hash-link'
+import { scrollWithOffset } from '../../utils/scroll'
+import { availableProducts, roadmapProducts } from '../../data/products'
+import { ProductMark } from './ProductArtwork'
+import InstallButton from '../common/InstallButton'
 import { useTranslation } from '../../i18n'
 
 const badgeColors = {
@@ -22,45 +25,27 @@ export function ProductStatus({ product }) {
   )
 }
 
-const surfaces = {
-  android: 'from-emerald-500/10 via-teal-500/5 to-transparent',
-  lampa: 'from-orange-500/10 via-rose-500/5 to-transparent',
-  'android-tv': 'from-violet-500/10 via-indigo-500/5 to-transparent',
-  desktop: 'from-sky-500/10 via-blue-500/5 to-transparent',
-}
-
-export default function ProductsGrid() {
-  const { t, lang } = useTranslation()
+export default function ProductsGrid({ group = 'ready' }) {
+  const { t } = useTranslation()
+  const ready = group === 'ready'
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {products.filter(product => product.id !== 'browser').map((product) => (
-        <article key={product.id} data-product={product.id} className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-[2rem] border border-gray-200 bg-white transition-shadow duration-300 hover:shadow-xl hover:shadow-blue-500/5 focus-within:ring-2 focus-within:ring-blue-500 dark:border-gray-800 dark:bg-gray-950">
-          <div className={'relative grid items-center gap-3 bg-gradient-to-br p-6 sm:grid-cols-[1fr_1.1fr] sm:p-8 ' + surfaces[product.id]}>
-            <div className="relative z-10">
+    <div className={'grid gap-3 sm:gap-4 ' + (ready ? 'sm:grid-cols-2' : 'sm:grid-cols-2 lg:grid-cols-3')}>
+      {(ready ? availableProducts : roadmapProducts).map(product => (
+        <article key={product.id} data-product={product.id} data-product-status={product.status} className="flex min-w-0 flex-col rounded-2xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="w-12 shrink-0" aria-hidden="true"><ProductMark product={product} /></span>
+            <div className="min-w-0">
               <ProductStatus product={product} />
-              <h3 className="mt-5 font-display text-3xl font-bold tracking-tight">
-                <Link to={product.href} className="after:absolute after:inset-0 focus:outline-none">{t(product.labelKey)}</Link>
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('ecosystem.platforms.' + product.id + '.summary')}</p>
-            </div>
-            <div className="pointer-events-none mx-auto w-full max-w-[280px]" aria-hidden="true">
-              <ProductDevice product={product} />
+              <h3 className="mt-2 font-display text-xl font-bold tracking-tight"><Link to={product.href} className="hover:text-blue-600 dark:hover:text-blue-400">{t(product.labelKey)}</Link></h3>
             </div>
           </div>
-          <div className="flex flex-1 flex-col border-t border-gray-200/70 px-6 py-5 dark:border-gray-800 sm:px-8">
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              {t('ecosystem.platforms.' + product.id + '.features').slice(0, 3).map(feature => (
-                <li key={feature} className="flex items-center gap-2 text-xs leading-relaxed text-gray-600 dark:text-gray-400">
-                  <span className="size-1 shrink-0 rounded-full bg-blue-500/60" />{feature}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-auto flex items-center justify-between gap-4 pt-6">
-              <Link to={product.href} className="inline-flex w-full items-center justify-between gap-3 rounded-xl text-sm font-semibold text-blue-600 transition-colors hover:text-blue-500 focus-visible:outline-blue-500 dark:text-blue-400">
-                {lang === 'ru' ? (product.id === 'lampa' ? 'Возможности и установка' : 'Подробнее о продукте') : (product.id === 'lampa' ? 'Features and installation' : 'Explore the product')}
-                <ArrowUpRight className="size-5" />
-              </Link>
-            </div>
+          <p className="my-4 flex-1 text-sm leading-relaxed text-gray-600 dark:text-gray-400">{t('ecosystem.platforms.' + product.id + '.summary')}</p>
+          <div className="flex flex-wrap items-start gap-3">
+            {product.id === 'browser' && <InstallButton size="sm" label={t('common.install')} />}
+            {product.id === 'lampa' && ready && <HashLink to="/lampa#lampa-install" scroll={scrollWithOffset} className="inline-flex min-h-10 items-center rounded-xl bg-[#0077ff] px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600">{t('ecosystem.installLampa')}</HashLink>}
+            <Link to={product.href} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-blue-600 hover:underline focus-visible:outline-blue-500 dark:text-blue-400">
+              {t('ecosystem.productDetailsLink')}<ArrowUpRight className="size-4" />
+            </Link>
           </div>
         </article>
       ))}

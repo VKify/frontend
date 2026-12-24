@@ -12,4 +12,5 @@ export const products = [
   image: '/og/products/' + product.id + '.png',
 }))
 
-export const roadmapProducts = products.filter(product => product.id !== 'browser')
+export const availableProducts = products.filter(product => product.status === 'ready')
+export const roadmapProducts = products.filter(product => product.status !== 'ready')

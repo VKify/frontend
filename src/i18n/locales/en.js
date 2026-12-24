@@ -4,18 +4,23 @@ export const en = {
   langName: 'English',
 
   ecosystem: {
+    availableHeading: "Available now",
+    previewLabel: "Theme preview",
+    browseThemes: "All themes",
+    installLampa: "Install plugin",
+    productDetailsLink: "Explore",
     otherPlatforms: "More VKify platforms",
     stageNumber: "Stage {number} of {total}",
     fullRoadmap: "View the full roadmap",
     upNext: "Coming to more platforms",
-    upNextDescription: "Android and Lampa are our next priorities, followed by a standalone TV client and desktop apps.",
+    upNextDescription: "Android is being prepared for its public release. Standalone TV and desktop clients are planned.",
     newsDescription: "Releases, new features, and progress on upcoming platforms.",
     "footerDescription": "Appearance, privacy, and extra VK features across platforms.",
     "projectLinks": "Project",
     "extensionResources": "Resources",
     "currentStage": "Where we are now",
-    "availableNow": "VKify is available in your browser",
-    "availableDescription": "Try themes, ad blocking, and music tools in the browser extension today.",
+    "availableNow": "Available now",
+    "availableDescription": "The browser extension and Lampa plugin are available.",
     "productDetails": {
       "android": {
         "heading": "Your VK, always with you",
@@ -65,7 +70,7 @@ export const en = {
     "tagline": "The VKify ecosystem",
     "seoTitle": "An ecosystem for a better VK experience",
     "hero": "Your VK.",
-    "subtitle": "Change how VK looks, filter ads, and control your privacy. Start with the browser extension today while we work on bringing VKify to more devices.",
+    "subtitle": "Themes, fewer ads, and more ways to use VK. The browser extension and Lampa plugin are available now.",
     "install": "Install extension",
     "allProducts": "All products",
     "products": "Products",
@@ -151,7 +156,7 @@ export const en = {
       "lampa": {
         "name": "Lampa plugin",
         "title": "VKify for Lampa",
-        "description": "We are preparing a plugin for watching VK Video in Lampa. Its first working release follows the stable Android client in our priorities, as it may be simpler than a full TV app.",
+        "description": "The plugin for watching VK Video in Lampa is available. Features and restrictions depend on the device and connection method.",
         "features": [
           "VK Video catalog in Lampa",
           "Video search",
@@ -163,11 +168,10 @@ export const en = {
     },
     "heroAccent": "Your rules.",
     "productsTitle": "VKify across devices",
-    "productsDescription": "Start with the browser extension or see what we’re planning for phones, TVs, and desktop.",
+    "productsDescription": "Choose an available product or explore the upcoming platforms.",
     "roadmapDescription": "A stable Android client comes first, followed by TV products and desktop applications.",
     "roadmapSteps": {
       "android": "Bring the Android client to a stable public release.",
-      "lampa": "Release the first working plugin. It may be simpler to deliver than a full TV client.",
       "android-tv": "Develop a standalone client with a more convenient interface and broader functionality.",
       "desktop": "Work on Windows, Linux, and macOS after the mobile and TV products have stabilized."
     },
@@ -192,7 +196,24 @@ export const en = {
     vkAria: 'VKontakte',
   },
 
+  catalog: {
+    results: "Results: {count}",
+    reset: "Reset filters",
+  },
+
   install: {
+    copyForDesktop: "Copy link for PC",
+    desktopCopied: "Link copied. Open it on your computer.",
+    desktopManual: "Copy this link manually:",
+    desktopUrl: "Desktop link",
+    desktopHint: "Extension installation may be unavailable in your mobile browser. Copy the desktop link or choose a compatible browser.",
+    compatibleHint: "Choose a store manually if your browser supports extensions.",
+    continuePreview: "Continue preview",
+    closeDialog: "Close installation dialog",
+    detecting: "Checking extension…",
+    applying: "Applying…",
+    wallpaperSubtitle: "Install VKify to apply wallpapers instantly.",
+    wallpaperApplyFailed: "Could not apply the wallpaper. Please try again.",
     title: 'Install VKify',
     subtitle: 'With the extension, themes apply instantly — no extra steps.',
     benefits: [

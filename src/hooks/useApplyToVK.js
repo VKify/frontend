@@ -11,27 +11,30 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useExtension } from './useExtension'
 
-export function useApplyToVK(appliedMs = 3000, autoPrompt = true) {
+export function useApplyToVK(appliedMs = 3000) {
   const { detected, settings, saveSettings } = useExtension()
   const [applied, setApplied] = useState(false)
   const [applyError, setApplyError] = useState(false)
+  const [applying, setApplying] = useState(false)
+  const saving = useRef(false)
   const [showInstallModal, setShowInstallModal] = useState(false)
   const timerRef = useRef(null)
-
-  // Если расширение точно не найдено — сразу предлагаем установку.
-  useEffect(() => {
-    if (autoPrompt && detected === false) setShowInstallModal(true)
-  }, [detected, autoPrompt])
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   const apply = useCallback(async (settings) => {
-    if (!settings) return
+    if (!settings || detected === null || saving.current) return
     if (detected) {
+      saving.current = true
+      setApplying(true)
       setApplied(false)
       setApplyError(false)
       clearTimeout(timerRef.current)
-      if (await saveSettings(settings)) {
+      let ok = false
+      try { ok = await saveSettings(settings) }
+      catch { /* bridge unavailable */ }
+      finally { saving.current = false; setApplying(false) }
+      if (ok) {
         setApplied(true)
         timerRef.current = setTimeout(() => setApplied(false), appliedMs)
       } else {
@@ -44,5 +47,5 @@ export function useApplyToVK(appliedMs = 3000, autoPrompt = true) {
 
   const closeInstallModal = useCallback(() => setShowInstallModal(false), [])
 
-  return { settings, detected, applied, applyError, apply, showInstallModal, closeInstallModal }
+  return { settings, detected, applied, applying, applyError, apply, showInstallModal, closeInstallModal }
 }

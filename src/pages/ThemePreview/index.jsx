@@ -24,7 +24,7 @@ export default function ThemePreview() {
     const originalRef = useRef(null)   // исходные настройки для сброса
 
     const link = useCopyToClipboard()
-    const { settings: extensionSettings, detected, applied, applyError, apply, showInstallModal, closeInstallModal } = useApplyToVK(3000, false)
+    const { settings: extensionSettings, detected, applied, applying, applyError, apply, showInstallModal, closeInstallModal } = useApplyToVK(3000)
 
     useEffect(() => {
         setError(false)
@@ -206,9 +206,11 @@ export default function ThemePreview() {
                             <div className="p-5 bg-gray-50 dark:bg-gray-900 rounded-2xl space-y-3">
                                 <button
                                     onClick={handleApply}
-                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all"
+                                    disabled={detected === null || applying}
+                                    aria-busy={detected === null || applying}
+                                    className="flex items-center justify-center gap-2 w-full py-3 bg-[#0077ff] hover:bg-blue-500 text-white text-sm font-bold rounded-xl active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-wait"
                                 >
-                                    {applied
+                                    {detected === null ? t('install.detecting') : applying ? t('install.applying') : applied
                                         ? <><Check className="w-4 h-4" /> {t('detail.applied')}</>
                                         : <><Zap className="w-4 h-4" /> {t('detail.apply')}</>
                                     }

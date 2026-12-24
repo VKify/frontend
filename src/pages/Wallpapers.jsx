@@ -6,6 +6,7 @@
  */
 import { useState, useMemo, useDeferredValue, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useCatalogLocation } from '../hooks/useCatalogLocation'
 import { Image as ImageIcon, Play, Globe, Search } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import { pluralizeRu } from '../utils/colors'
@@ -20,7 +21,7 @@ const TYPE_BADGE = {
     [WALLPAPER_TYPES.WEB]:   { icon: Globe,      color: 'bg-blue-500/80'    },
 }
 
-function WallpaperCard({ wallpaper }) {
+function WallpaperCard({ wallpaper, catalogState, rememberPosition }) {
     const { t } = useTranslation()
     const videoRef = useRef(null)
     const [hovered,  setHovered]  = useState(false)
@@ -63,8 +64,8 @@ function WallpaperCard({ wallpaper }) {
 
     return (
         <Link
-            to={`/wallpapers/${wallpaper.id}`}
-            className="group block"
+            to={`/wallpapers/${wallpaper.id}`} state={catalogState} onClick={rememberPosition}
+            className="group block rounded-2xl focus-visible:outline-blue-500"
             onMouseEnter={handleEnter}
             onMouseLeave={handleLeave}
         >
@@ -208,20 +209,23 @@ function WallpaperCard({ wallpaper }) {
 
 export default function Wallpapers() {
     const { t, lang } = useTranslation()
-    const [search,         setSearch]         = useState('')
-    const [activeType,     setActiveType]     = useState('all')
-    const [activeCategory, setActiveCategory] = useState('all')
+    const { params, update, catalogState, rememberPosition } = useCatalogLocation()
+    const search = params.get('q') || ''
+    const activeType = TYPE_FILTERS.includes(params.get('type')) ? params.get('type') : 'all'
+    const category = params.get('category')
+    const activeCategory = CATEGORIES.some(cat => cat.id === category && wallpapers.some(w => w.category === cat.id && (activeType === 'all' || w.type === activeType))) ? category : 'all'
+    const setSearch = q => update({ q })
+    const setActiveCategory = category => update({ category })
 
     const deferredSearch = useDeferredValue(search)
 
     // Сбрасываем категорию при смене типа
     const handleTypeChange = (type) => {
-        setActiveType(type)
-        setActiveCategory('all')
+        update({ type, category: 'all' })
     }
 
     const filtered = useMemo(() => {
-        const q = deferredSearch.toLowerCase()
+        const q = deferredSearch.trim().toLowerCase()
         return wallpapers.filter(w => {
             const matchSearch = !q ||
                 w.title.toLowerCase().includes(q) ||
@@ -281,6 +285,7 @@ export default function Wallpapers() {
                         type="text"
                         value={search}
                         onChange={e => setSearch(e.target.value)}
+                        aria-label={t('wallpapersPage.searchPlaceholder')}
                         placeholder={t('wallpapersPage.searchPlaceholder')}
                         className="w-full pl-11 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800
                                    rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400
@@ -337,17 +342,19 @@ export default function Wallpapers() {
                     </div>
                 )}
 
+                <p className="mb-4 text-sm text-gray-600 dark:text-gray-400" role="status">{t('catalog.results', { count: filtered.length })}</p>
                 {/* Сетка — 3 в ряд для заметного превью */}
                 {filtered.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filtered.map(w => (
-                            <WallpaperCard key={w.id} wallpaper={w} />
+                            <WallpaperCard key={w.id} wallpaper={w} catalogState={catalogState} rememberPosition={rememberPosition} />
                         ))}
                     </div>
                 ) : (
                     <div className="py-20 text-center text-gray-400 dark:text-gray-600">
                         <p className="text-lg mb-1">{t('wallpapersPage.notFoundTitle')}</p>
                         <p className="text-sm">{t('wallpapersPage.notFoundHint')}</p>
+                        <button type="button" onClick={() => update({ q: '', type: 'all', category: 'all' })} className="mt-5 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">{t('catalog.reset')}</button>
                     </div>
                 )}
 

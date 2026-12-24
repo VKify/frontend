@@ -1,10 +1,14 @@
 import EcosystemHeroVisual from './EcosystemHeroVisual'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { HashLink } from 'react-router-hash-link'
+import { scrollWithOffset } from '../../utils/scroll'
 import { ArrowRight, Download, Sparkles, Shield, Palette, Lock } from 'lucide-react'
 import Button from '../common/Button'
 import InstallButton from '../common/InstallButton'
 import Hero3DCard from './Hero3DCard'
 import config from '../../config'
+import { useInstall } from '../../hooks/useInstall'
+import { availableProducts } from '../../data/products'
 import { useTranslation } from '../../i18n'
 import { scrollToElement } from '../../utils/scroll'
 
@@ -17,6 +21,32 @@ const features = [
 
 export default function Hero({ ecosystem = false }) {
   const { t } = useTranslation()
+  const reduced = useReducedMotion()
+  const { handoff } = useInstall()
+
+  if (ecosystem) return (
+    <section className="relative isolate overflow-hidden border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_80%_35%,#0077ff18,transparent_72%)] dark:bg-[radial-gradient(ellipse_at_80%_35%,#0077ff28,transparent_72%)]" />
+      <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-28 lg:min-h-[min(700px,82vh)] lg:grid-cols-[0.86fr_1.14fr] lg:gap-10 lg:px-8 lg:pb-16 lg:pt-36">
+        <div className="min-w-0">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-blue-600 dark:text-blue-400">{t('ecosystem.tagline')}</p>
+          <h1 className="font-display text-[clamp(2rem,3.8vw,3.9rem)] font-black leading-[1.05] tracking-tight text-gray-950 dark:text-white">{t('ecosystem.hero')}<br /><span className="text-[#0077ff]">{t('ecosystem.heroAccent')}</span></h1>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">{t('ecosystem.subtitle')}</p>
+          <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 sm:mt-6">
+            {features.map(({ Icon, id }) => <span key={id} className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 dark:text-gray-300 sm:text-sm"><Icon className="size-4 shrink-0 text-blue-500" />{t('hero.pills.' + id)}</span>)}
+          </div>
+          <div className="mt-5 flex flex-wrap items-start gap-x-3 gap-y-1 sm:mt-7 sm:gap-y-3">
+            <InstallButton size="md" label={t('common.installFree')} className="w-full sm:w-auto" />
+            <HashLink to="/#products" scroll={scrollWithOffset} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 py-2 text-sm font-semibold text-gray-700 hover:text-blue-600 focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-200 dark:hover:text-blue-400">{t(handoff ? 'ecosystem.otherPlatforms' : 'ecosystem.allProducts')}<ArrowRight className="size-4" /></HashLink>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2 sm:mt-4" aria-label={t('ecosystem.availableHeading')}>
+            {availableProducts.map(product => <HashLink key={product.id} to={product.id === 'lampa' ? '/lampa#lampa-install' : '/browser'} scroll={scrollWithOffset} className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:border-blue-400 dark:border-gray-700 dark:text-gray-300"><span className="size-1.5 rounded-full bg-emerald-500" />{t(product.labelKey)}</HashLink>)}
+          </div>
+        </div>
+        <EcosystemHeroVisual />
+      </div>
+    </section>
+  )
 
   const handleScrollToFeatures = () => {
     scrollToElement(ecosystem ? 'products' : 'features')
@@ -29,7 +59,7 @@ export default function Hero({ ecosystem = false }) {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.15),rgba(255,255,255,0))] dark:bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(0,119,255,0.3),rgba(0,0,0,0))]" />
         
         <motion.div
-          animate={{ 
+          animate={reduced ? undefined : {
             x: [0, 100, 0],
             y: [0, -50, 0],
           }}
@@ -37,7 +67,7 @@ export default function Hero({ ecosystem = false }) {
           className="absolute top-1/4 -left-20 w-[600px] h-[600px] bg-gradient-to-r from-blue-400/30 to-purple-400/30 rounded-full blur-3xl"
         />
         <motion.div
-          animate={{ 
+          animate={reduced ? undefined : {
             x: [0, -100, 0],
             y: [0, 50, 0],
           }}
@@ -171,7 +201,7 @@ export default function Hero({ ecosystem = false }) {
       >
         <span className="text-xs font-medium">{t('common.learnMore')}</span>
         <motion.div
-          animate={{ y: [0, 6, 0] }}
+          animate={reduced ? undefined : { y: [0, 6, 0] }}
           transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         >
           <ArrowRight className="w-4 h-4 rotate-90" />

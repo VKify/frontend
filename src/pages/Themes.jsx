@@ -7,6 +7,7 @@
  */
 import { useState, useMemo, useDeferredValue } from 'react'
 import { Link } from 'react-router-dom'
+import { useCatalogLocation } from '../hooks/useCatalogLocation'
 import { Search, Palette } from 'lucide-react'
 import SEO from '../components/common/SEO'
 import VkMiniPreview from '../components/common/VkMiniPreview'
@@ -25,10 +26,10 @@ function SkeletonCard() {
     )
 }
 
-function ThemeCard({ theme }) {
+function ThemeCard({ theme, catalogState, rememberPosition }) {
     const { t } = useTranslation()
     return (
-        <Link to={`/themes/${theme.id}`} className="group block">
+        <Link to={`/themes/${theme.id}`} state={catalogState} onClick={rememberPosition} className="group block rounded-2xl focus-visible:outline-blue-500">
             <div
                 className="relative rounded-2xl overflow-hidden border border-black/5 dark:border-white/5
                            transition-all duration-150 group-hover:-translate-y-1.5 group-hover:shadow-2xl"
@@ -68,15 +69,19 @@ function ThemeCard({ theme }) {
 
 export default function Themes() {
     const { t } = useTranslation()
-    const [search,         setSearch]         = useState('')
-    const [activeCategory, setActiveCategory] = useState('all')
+    const { params, update, catalogState, rememberPosition } = useCatalogLocation()
+    const search = params.get('q') || ''
+    const category = params.get('category')
+    const activeCategory = themeCategories.some(c => c.id === category) ? category : 'all'
+    const setSearch = q => update({ q })
+    const setActiveCategory = category => update({ category })
     const [isLoading] = useState(false)
 
     // Откладываем фильтрацию чтобы не блокировать ввод
     const deferredSearch = useDeferredValue(search)
 
     const filtered = useMemo(() => themes.filter(t => {
-        const q = deferredSearch.toLowerCase()
+        const q = deferredSearch.trim().toLowerCase()
         const matchSearch = !q ||
             t.name.toLowerCase().includes(q) ||
             t.description.toLowerCase().includes(q) ||
@@ -117,6 +122,7 @@ export default function Themes() {
                         type="text"
                         value={search}
                         onChange={e => setSearch(e.target.value)}
+                        aria-label={t('themesPage.searchPlaceholder')}
                         placeholder={t('themesPage.searchPlaceholder')}
                         className="w-full pl-11 pr-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800
                                    rounded-xl text-gray-900 dark:text-white placeholder:text-gray-400
@@ -151,6 +157,7 @@ export default function Themes() {
                     ))}
                 </div>
 
+                <p className="mb-4 text-sm text-gray-600 dark:text-gray-400" role="status">{t('catalog.results', { count: filtered.length })}</p>
                 {/* Сетка — 4 колонки для читаемых крупных карточек */}
                 {isLoading ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
@@ -158,12 +165,13 @@ export default function Themes() {
                     </div>
                 ) : filtered.length > 0 ? (
                     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-                        {filtered.map(theme => <ThemeCard key={theme.id} theme={theme} />)}
+                        {filtered.map(theme => <ThemeCard key={theme.id} theme={theme} catalogState={catalogState} rememberPosition={rememberPosition} />)}
                     </div>
                 ) : (
                     <div className="py-20 text-center text-gray-400 dark:text-gray-600">
                         <p className="text-lg mb-1">{t('themesPage.notFoundTitle')}</p>
                         <p className="text-sm">{t('themesPage.notFoundHint')}</p>
+                        <button type="button" onClick={() => update({ q: '', category: 'all' })} className="mt-5 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white">{t('catalog.reset')}</button>
                     </div>
                 )}
 

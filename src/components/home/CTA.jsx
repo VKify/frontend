@@ -1,4 +1,8 @@
 import { useState } from 'react'
+import { useInstall } from '../../hooks/useInstall'
+import InstallButton from '../common/InstallButton'
+import { HashLink } from 'react-router-hash-link'
+import { scrollWithOffset } from '../../utils/scroll'
 import { motion } from 'framer-motion'
 import { Download, Heart, ExternalLink, Star, Users, Zap, Palette, Shield, Sparkles, Code2, EyeOff, ShieldCheck, Lock } from 'lucide-react'
 import DonateModal from '../common/DonateModal'
@@ -33,6 +37,7 @@ const trustSignals = [
 
 export default function CTA() {
   const { t } = useTranslation()
+  const { handoff } = useInstall()
   const [isDonateOpen, setIsDonateOpen] = useState(false)
 
   return (
@@ -179,7 +184,7 @@ export default function CTA() {
                 transition={{ delay: 0.5 }}
                 className="flex flex-col items-center gap-6"
               >
-                <div className="flex flex-col sm:flex-row items-center gap-4">
+                {handoff ? <div className="flex flex-col items-center gap-3"><InstallButton size="lg" /><HashLink to="/#products" scroll={scrollWithOffset} className="font-semibold text-white underline underline-offset-4">{t('ecosystem.otherPlatforms')}</HashLink></div> : <div className="flex flex-col sm:flex-row items-center gap-4">
                   <motion.a
                     href={config.links.chromeWebStore}
                     target="_blank"
@@ -209,14 +214,14 @@ export default function CTA() {
                       <span>{t('cta.installFirefox')}</span>
                     </Link>
                   </motion.div>
-                </div>
+                </div>}
 
                 <div className="text-center space-y-1">
                   <p className="text-white/60 text-sm">
-                    {t('cta.installNote')}
+                    {t(handoff ? 'install.desktopHint' : 'cta.installNote')}
                   </p>
                   <p className="text-white/40 text-xs">
-                    {t('cta.browsersNote')}
+                    {!handoff && t('cta.browsersNote')}
                   </p>
                 </div>
               </motion.div>

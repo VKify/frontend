@@ -29,7 +29,8 @@ export default function FloatingMenu({ open, onClose, anchorRef, children, dropU
     const keyboard = event => {
       if (event.key === 'Escape') {
         onClose()
-        anchorRef.current?.querySelector('button')?.focus()
+        const trigger = anchorRef.current?.querySelector('button[aria-haspopup="menu"]') || anchorRef.current?.querySelector('button')
+        trigger?.focus()
       }
       if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
       if (!anchorRef.current?.contains(document.activeElement) && !menuRef.current?.contains(document.activeElement)) return

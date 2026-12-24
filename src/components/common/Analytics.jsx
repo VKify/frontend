@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
+import { isCatalog } from '../../hooks/useCatalogLocation'
 import { config } from '../../config'
 
 const { googleAnalytics: GA_ID, yandexMetrika: YM_ID } = config.analytics
@@ -55,14 +56,16 @@ export default function Analytics() {
     }
   }, [])
 
-  // Отслеживание переходов между страницами
+  // Каталожные URL содержат пользовательский поиск; ручные просмотры
+  // учитываем по странице, без строки фильтров и без повторов при вводе.
+  const url = location.pathname + (isCatalog(location.pathname) ? '' : location.search)
   useEffect(() => {
-    const url = location.pathname + location.search
 
     // Google Analytics
     if (window.gtag && GA_ID) {
       window.gtag('config', GA_ID, {
         page_path: url,
+        page_location: new URL(url, window.location.origin).href,
       })
     }
 
@@ -70,7 +73,7 @@ export default function Analytics() {
     if (window.ym && YM_ID) {
       window.ym(YM_ID, 'hit', url)
     }
-  }, [location])
+  }, [url])
 
   return null
 }

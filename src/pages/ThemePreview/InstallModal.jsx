@@ -1,70 +1,58 @@
-import { X, Sparkles, Check, Download } from 'lucide-react'
-import config from '../../config'
+import { useEffect, useId, useRef } from 'react'
+import { Link } from 'react-router-dom'
+import { HashLink } from 'react-router-hash-link'
+import { X, Sparkles } from 'lucide-react'
+import InstallButton from '../../components/common/InstallButton'
+import { INSTALL_OPTIONS, useInstall } from '../../hooks/useInstall'
 import { useTranslation } from '../../i18n'
+import { scrollWithOffset } from '../../utils/scroll'
 
-export default function InstallModal({ onClose }) {
+export default function InstallModal({ onClose, kind = 'theme' }) {
     const { t } = useTranslation()
+    const { handoff } = useInstall()
+    const dialog = useRef(null)
+    const closeButton = useRef(null)
+    const title = useId()
+    const description = useId()
+
+    useEffect(() => {
+        const node = dialog.current
+        const trigger = document.activeElement
+        const previousOverflow = document.body.style.overflow
+        node.showModal()
+        document.body.style.overflow = 'hidden'
+        closeButton.current?.focus()
+        return () => {
+            if (node.open) node.close()
+            document.body.style.overflow = previousOverflow
+            if (trigger?.isConnected) trigger.focus({ preventScroll: true })
+        }
+    }, [])
+
     return (
-        <div
-            className="fixed inset-0 z-50 hidden md:flex items-center justify-center p-4"
-            onClick={onClose}
-        >
-            <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-
-            <div
-                className="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-3xl shadow-2xl overflow-hidden"
-                onClick={e => e.stopPropagation()}
-                style={{ animation: 'modalIn 0.2s ease-out' }}
-            >
-                <button
-                    onClick={onClose}
-                    className="absolute top-4 right-4 p-1.5 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
-                >
-                    <X className="w-4 h-4" />
+        <dialog ref={dialog} aria-labelledby={title} aria-describedby={description}
+            onCancel={e => { e.preventDefault(); onClose() }}
+            onClick={e => { if (e.target === e.currentTarget) onClose() }}
+            className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-auto rounded-3xl border border-gray-200 bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white">
+            <div className="relative p-6 sm:p-8">
+                <button ref={closeButton} type="button" aria-label={t('install.closeDialog')} onClick={onClose}
+                    className="absolute right-4 top-4 grid size-11 place-items-center rounded-xl text-gray-600 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-gray-300 dark:hover:bg-gray-800">
+                    <X className="size-5" />
                 </button>
-
-                <div className="bg-gradient-to-br from-[#0077ff] to-blue-500 px-8 pt-8 pb-10 text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center mx-auto mb-4 shadow-lg">
-                        <Sparkles className="w-8 h-8 text-white" />
+                <span className="mb-5 grid size-12 place-items-center rounded-2xl bg-blue-500/10 text-[#0077ff]"><Sparkles className="size-6" /></span>
+                <h2 id={title} className="font-display text-2xl font-bold">{t('install.title')}</h2>
+                <p id={description} className="mt-2 text-sm leading-relaxed text-gray-600 dark:text-gray-300">{t(handoff ? 'install.desktopHint' : kind === 'wallpaper' ? 'install.wallpaperSubtitle' : 'install.subtitle')}</p>
+                <div className="mt-6 space-y-3">
+                    <InstallButton block single label={t('common.installFree')} />
+                    {handoff && <HashLink to="/#products" scroll={scrollWithOffset} onClick={onClose} className="block rounded-xl px-4 py-3 text-center text-sm font-semibold text-blue-600 hover:bg-blue-500/10 dark:text-blue-400">{t('ecosystem.otherPlatforms')}</HashLink>}
+                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 py-1 text-xs text-gray-600 dark:text-gray-400">
+                        {INSTALL_OPTIONS.map(opt => opt.internal
+                            ? <Link key={opt.id} to={opt.href} className="underline underline-offset-4" onClick={onClose}>{t('install.for.' + opt.id)}</Link>
+                            : <a key={opt.id} href={opt.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t('install.for.' + opt.id)}</a>)}
                     </div>
-                    <h2 className="text-xl font-black text-white mb-1">{t('install.title')}</h2>
-                    <p className="text-sm text-white/80 leading-relaxed">
-                        {t('install.subtitle')}
-                    </p>
-                </div>
-
-                <div className="px-6 py-6 space-y-3">
-                    {t('install.benefits').map(text => (
-                        <div key={text} className="flex items-center gap-3">
-                            <div className="w-5 h-5 rounded-full bg-[#0077ff]/10 flex items-center justify-center shrink-0">
-                                <Check className="w-3 h-3 text-[#0077ff]" />
-                            </div>
-                            <span className="text-sm text-gray-700 dark:text-gray-300">{text}</span>
-                        </div>
-                    ))}
-
-                    <a
-                        href={config.links.chromeWebStore}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center gap-2 w-full mt-2 py-3.5 bg-[#0077ff] hover:bg-blue-500
-                            text-white text-sm font-bold rounded-2xl transition-colors active:scale-[0.98]"
-                    >
-                        <Download className="w-4 h-4" />
-                        {t('common.installFree')}
-                    </a>
-                    <p className="text-center text-xs text-gray-400 dark:text-gray-500">
-                        {t('install.freeNote')}
-                    </p>
+                    <button type="button" onClick={onClose} className="w-full rounded-xl border border-gray-200 py-3 text-sm font-semibold hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-gray-700 dark:hover:bg-gray-800">{t('install.continuePreview')}</button>
                 </div>
             </div>
-
-            <style>{`
-                @keyframes modalIn {
-                    from { opacity: 0; transform: scale(0.92) translateY(8px); }
-                    to   { opacity: 1; transform: scale(1)    translateY(0);   }
-                }
-            `}</style>
-        </div>
+        </dialog>
     )
 }
