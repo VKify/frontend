@@ -330,15 +330,6 @@ body {
   width: min(91%, 350px);
   height: 100%;
 }
-.platform-artwork-guide {
-  position: absolute;
-  inline-size: 85%;
-  block-size: 65%;
-  background: #dbeafe;
-  border-radius: 100px 100px 0 0;
-  top: 20%;
-}
-.dark .platform-artwork-guide { background: #1b3555; }
 .platform-artwork-device {
   position: relative;
   z-index: 1;

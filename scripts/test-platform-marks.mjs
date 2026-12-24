@@ -51,6 +51,10 @@ async function verify(page,tag,ids,selector){
   check(tag+' actual local platform assets, dimensions and no clipped mark',result.valid)
   check(tag+' required graphical identities present',ids.every(id=>result.results.some(mark=>mark.id===id)))
 }
+async function verifyPlainArtwork(page,tag,selector,expected){
+  const result=await page.$$eval(selector,nodes=>nodes.map(art=>{const field=art.querySelector('.platform-artwork-field'),device=field?.querySelector('.platform-artwork-device'),screen=device?.querySelector('.platform-artwork-screen');if(!field||!device||!screen)return false;const a=art.getBoundingClientRect(),b=screen.getBoundingClientRect();return field.children.length===1&&field.firstElementChild===device&&getComputedStyle(art).backgroundImage==='none'&&getComputedStyle(field).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(field).backgroundImage==='none'&&Math.abs((b.left+b.right-a.left-a.right)/2)<1.5&&b.width>20&&b.height>20&&b.top>=a.top-1&&b.bottom<=a.bottom+1}));
+  check(tag+' clean flat stage, centered device and no decorative siblings',result.length===expected&&result.every(Boolean))
+}
 try{
   check('one desktop mark contracts the exact three platform assets',desktopPlatformIds,['windows','macos','linux'])
   for(const [id,asset] of Object.entries(platformMarks)){
@@ -67,9 +71,10 @@ try{
     for(const width of [320,390,820,1280,1440,1920])for(const lang of ['ru','en'])for(const theme of ['dark','light']){
       const tag=[width,lang,theme].join(' '),{page,context}=await setup({width,lang,theme});await go(page,'/');
       await verify(page,tag+' final roadmap',['android','android-tv','desktop'],'#roadmap [data-product-mark]');
+      await verifyPlainArtwork(page,tag+' roadmap','#roadmap [data-platform-artwork]',3);
       await page.$eval('#roadmap',e=>e.scrollIntoView({block:'start',behavior:'instant'}));
       if(width>=1024)check(tag+' aligned roadmap heading row',await page.$$eval('#roadmap h3',nodes=>new Set(nodes.map(e=>Math.round(e.getBoundingClientRect().top))).size===1));
-      if(width===1440&&lang==='ru'&&theme==='dark'){await capture(page,'home-roadmap-platforms.png');await go(page,'/docs/view');await capture(page,'docs-view-once-shortcut.png')}
+      if([390,1440].includes(width)&&lang==='ru') {await capture(page,'roadmap-clean-'+width+'-'+theme+'.png');for(const id of ['android','android-tv','desktop']){await go(page,'/'+id);await verifyPlainArtwork(page,tag+' '+id+' hero','.platform-device-hero [data-platform-artwork]',1);await verify(page,tag+' '+id+' hero mark',[id],'.platform-device-hero [data-product-mark]');if(width===1440&&theme==='dark')await capture(page,'platform-clean-'+id+'.png')}}
       if(width===320&&lang==='en'&&theme==='light'){await go(page,'/docs');await page.$eval('main a[href="/docs/android"]',e=>window.scrollTo({top:e.getBoundingClientRect().top+scrollY-108,behavior:'instant'}));await capture(page,'docs-platform-marks-mobile.png')}
       await context.close();
     }
@@ -89,6 +94,7 @@ try{
     if(width===1440&&lang==='ru'&&theme==='dark')await capture(page,'docs-lampa-wide-no-phantom.png')
     await go(page,'/')
     await verify(page,tag+' roadmap',['android','android-tv','desktop'],'#roadmap [data-product-mark]')
+    await verifyPlainArtwork(page,tag+' roadmap','#roadmap [data-platform-artwork]',3)
     check(tag+' roadmap uses coherent flat device illustrations',await page.$$eval('#roadmap [data-platform-artwork]',nodes=>{const heights=nodes.map(e=>Math.round(e.getBoundingClientRect().height));return new Set(heights).size===1&&nodes.length===3&&nodes.every(n=>{const a=n.getBoundingClientRect(),b=n.querySelector('.platform-artwork-screen').getBoundingClientRect();return b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom+1})}));
     if(width===390&&lang==='ru'&&theme==='dark'){await page.$eval('#roadmap',e=>e.scrollIntoView({block:'start',behavior:'instant'}));await capture(page,'home-roadmap-mobile.png')}
     check(tag+' home no new horizontal overflow beyond verified 320px baseline',await page.evaluate(width=>document.documentElement.scrollWidth<=innerWidth+(width===320?8:0),width))

@@ -32,7 +32,6 @@ export function PlatformArtwork({ product }) {
   return (
     <div data-platform-artwork={product.id} className="platform-artwork" aria-hidden="true">
       <div className="platform-artwork-field">
-        <div className="platform-artwork-guide" />
         <div className="platform-artwork-device">
           <div className="platform-artwork-screen">
             <ProductMark product={product} artwork />
